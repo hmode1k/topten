@@ -4,6 +4,8 @@
 
 - Project setup: React, Vite and TypeScript starter files and installed packages.
 
+- Shared bottom navigation: one component and stylesheet across Home, Games, and How to Play, with a green active border (`6b9de23`).
+
 - Home screen: responsive Arabic pixel-art layout, mascot, sign-in/profile control, two home actions, leaderboard preview and bottom navigation.
 
 ### Home screen commits
