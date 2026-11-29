@@ -1,17 +1,3 @@
-@font-face {
-  font-family: "Top10 Arabic Pixel";
-  src: url("/assets/fonts/arabic-pixel.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  size-adjust: 200%;
-}
-
-.how-to-play-page {
-  font-family: "Top10 Arabic Pixel", "Trebuchet MS", Tahoma, sans-serif;
-  font-synthesis: none;
-}
-
 .how-to-play-page__content {
   gap: clamp(8px, 1.5svh, 16px);
 }
