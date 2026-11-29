@@ -1,0 +1,46 @@
+# Home screen
+
+## User-facing behavior
+
+- Show the Arabic Top 10 home screen in a responsive, pixel-art layout.
+- Let the player choose “ابدأ اللعب” (Start playing) or “تحدي اليوم” (Today’s challenge).
+- Show an empty leaderboard preview and Arabic bottom navigation matching the design.
+- Show the supplied sign-in artwork in the upper corner; allow a supplied profile photo to replace it after sign-in.
+
+## Components and files
+
+- `src/App.tsx`: home screen structure, navigation and account control.
+- `src/App.css`, `src/index.css`: pixel-art visuals, responsive layout and RTL setup.
+- `public/assets/mascot.png`, `public/assets/login-button.png`: supplied artwork.
+- `index.html`: Arabic document language and page title.
+
+## Data and migrations
+
+- No data integration or database changes for this static screen.
+- Account control accepts an optional image URL for the future signed-in state; authentication is outside this slice.
+
+## Small pieces
+
+1. Create the project plan and progress log.
+2. Build the responsive cabinet frame and background.
+3. Add the mascot hero, Arabic action buttons and leaderboard preview.
+4. Add accessible bottom navigation and sign-in/profile control.
+5. Update document metadata and review the finished slice against the supplied design.
+
+## Verification
+
+- Run `npm run build` after implementation.
+- Lint is intentionally skipped per the user’s request because the lint setup is currently causing errors.
+- No component or browser tests are in the current scripts; the user asked to work without the failing TypeScript lint setup.
+
+## Questions
+
+- None blocking. The top-right corner is used for sign-in, and the profile photo will replace that control when provided.
+
+## Progress
+
+- [x] Plan created.
+- [ ] Cabinet frame and background.
+- [ ] Home screen content.
+- [ ] Navigation and account control.
+- [ ] Final visual review and build.
