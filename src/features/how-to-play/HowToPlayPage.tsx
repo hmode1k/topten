@@ -38,7 +38,11 @@ function HowToPlayPage({ onNavigate }: HowToPlayPageProps) {
   return (
     <main className="games-page how-to-play-page" lang="ar" dir="rtl">
       <div className="games-page__content how-to-play-page__content">
-        <GamesHeader title="كيف ألعب؟" subtitle="3 خطوات وتصبح جاهز" />
+        <GamesHeader
+          title="كيف ألعب؟"
+          subtitle="3 خطوات وتصبح جاهز"
+          mascotSrc="/assets/games-mascot.png"
+        />
         <section className="instruction-steps" aria-label="خطوات اللعب">
           {steps.map((step) => <InstructionStepCard key={step.number} {...step} />)}
         </section>
