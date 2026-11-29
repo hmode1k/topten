@@ -36,6 +36,8 @@ function App() {
             <span className="sparkle sparkle--bottom">+</span>
           </div>
           <h1 className="game-title">توب تن</h1>
+        </div>
+        <div className="home-controls">
           <div className="home-actions">
             <button className="pixel-button pixel-button--play" type="button">
               ابدأ اللعب

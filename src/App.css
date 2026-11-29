@@ -122,9 +122,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: clamp(4px, 1svh, 10px);
+  justify-content: center;
+  gap: clamp(6px, 1svh, 10px);
   padding: clamp(6px, 1.5svh, 20px) clamp(8px, 2vw, 20px);
+  margin: clamp(8px, 1svh, 16px) clamp(8px, 1.5vw, 16px)
+    clamp(10px, 1.5svh, 18px);
   border: clamp(5px, 1svh, 10px) solid var(--ink);
   background-color: var(--purple-deep);
   box-shadow: inset 0 0 0 2px #5632a0;
@@ -171,13 +173,14 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: min(28svh, 285px);
-  flex: 0 0 min(28svh, 285px);
+  height: min(30svh, 285px);
+  min-height: 0;
+  flex: 0 1 min(30svh, 285px);
 }
 
 .mascot {
-  width: min(150px, 34vw, 16svh);
-  max-height: 74%;
+  width: min(200px, 44vw, 27svh);
+  max-height: 92%;
   object-fit: contain;
   image-rendering: pixelated;
   mix-blend-mode: screen;
@@ -203,7 +206,7 @@
 }
 
 .game-title {
-  margin: 0 0 clamp(4px, 1.5svh, 20px);
+  margin: 0;
   color: #fff;
   font-size: clamp(20px, 4.6svh, 50px);
   font-weight: 900;
@@ -216,7 +219,16 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(6px, 1.5vw, 16px);
   width: 100%;
-  margin-block-end: clamp(4px, 1.5svh, 18px);
+  margin-block-end: 0;
+}
+
+.home-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.5svh, 14px);
+  margin-block: 0 clamp(8px, 1.2svh, 14px);
+  padding-inline: clamp(8px, 1.5vw, 16px);
 }
 
 .pixel-button {
@@ -351,7 +363,13 @@
   }
 
   .home-actions {
-    margin-block-end: 4px;
+    gap: 4px;
+  }
+
+  .home-controls {
+    gap: 4px;
+    margin-block: 4px;
+    padding-inline: 4px;
   }
 
   .pixel-button {
