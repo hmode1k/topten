@@ -86,15 +86,17 @@
 }
 
 .arcade {
-  width: min(500px, 100%);
+  width: min(440px, 100%);
   height: calc(100% - clamp(104px, 14svh, 132px));
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 8px 8px;
+  padding: 0 8px 12px;
   background: var(--purple);
   border: 4px solid var(--ink);
-  box-shadow: 0 12px 0 #05030c, 0 0 0 4px #a36dff;
+  border-bottom-width: 8px;
+  border-radius: 10px;
+  box-shadow: 0 5px 0 #05030c;
 }
 
 .arcade__screen {
@@ -109,6 +111,7 @@
   margin: clamp(8px, 1svh, 16px) clamp(8px, 1.5vw, 16px)
     clamp(10px, 1.5svh, 18px);
   border: clamp(5px, 1svh, 10px) solid var(--ink);
+  border-radius: 6px;
   background-color: var(--purple-deep);
   box-shadow: inset 0 0 0 2px #5632a0;
 }
@@ -154,14 +157,14 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: min(30svh, 285px);
+  height: min(34svh, 320px);
   min-height: 0;
-  flex: 0 1 min(30svh, 285px);
+  flex: 0 1 min(34svh, 320px);
 }
 
 .mascot {
-  width: min(200px, 44vw, 27svh);
-  max-height: 92%;
+  width: min(240px, 50vw, 32svh);
+  max-height: 95%;
   object-fit: contain;
   image-rendering: pixelated;
   mix-blend-mode: screen;
@@ -189,9 +192,11 @@
 .game-title {
   margin: 0;
   color: #fff;
-  font-size: clamp(20px, 4.6svh, 50px);
+  font-size: clamp(28px, 5.8svh, 64px);
   font-weight: 900;
   line-height: 1.2;
+  -webkit-text-stroke: clamp(1px, 0.35svh, 3px) var(--ink);
+  paint-order: stroke fill;
   text-shadow: clamp(2px, 0.4svh, 4px) clamp(2px, 0.5svh, 5px) 0 var(--ink);
 }
 
