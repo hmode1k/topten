@@ -11,10 +11,6 @@ function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
     <main className="home-page" lang="ar" dir="rtl">
       <AccountControl />
       <section className="arcade" aria-label="توب تن">
-        <div className="arcade__top" aria-hidden="true">
-          <span className="pixel-studs" />
-          <span className="pixel-studs" />
-        </div>
         <div className="arcade__screen">
           <div className="hero-art" aria-hidden="true">
             <span className="sparkle sparkle--top">+</span>
@@ -36,12 +32,8 @@ function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
             <h2 id="leaderboard-title">المتصدرون</h2>
           </section>
         </div>
-        <BottomNavigation activePage="home" onNavigate={onNavigate} />
-        <div className="arcade__bottom" aria-hidden="true">
-          <span className="pixel-studs" />
-          <span className="pixel-studs" />
-        </div>
       </section>
+      <BottomNavigation activePage="home" layout="page" onNavigate={onNavigate} />
     </main>
   )
 }
