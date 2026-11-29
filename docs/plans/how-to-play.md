@@ -27,6 +27,14 @@ Build the Arabic, right-to-left How to Play screen from `design/03-how-to-play.p
 ## Progress
 
 - [x] Save the design reference and record this plan.
-- [ ] Add route and navigation entry.
-- [ ] Build the reusable instruction cards and stats.
-- [ ] Match the reference and run the production build.
+- [x] Add route and navigation entry.
+- [x] Build the reusable instruction cards and stats.
+- [x] Match the reference and run the production build.
+
+## Result
+
+- Three responsive instruction cards show the answer slots, a sample guess, and correct/incorrect feedback.
+- The stats strip and start button match the supplied design; the button opens Games.
+- The shared bottom navigation can now open How to Play.
+- Production build passed. Tests, lint and dev server were skipped at the user's request.
+- Code commit: `b8df591` (`feat(how-to-play): build instruction page`).

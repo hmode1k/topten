@@ -41,7 +41,7 @@
 
 ## Left
 
-- In progress: How to Play page (`feat/how-to-play`).
+- How to Play page: responsive three-step instruction cards, stats, start action, and bottom-nav route.
 - Add later screens one design at a time.
 
 ## Known issues
