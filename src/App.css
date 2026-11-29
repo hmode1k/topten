@@ -172,13 +172,12 @@
   place-items: center;
   width: 100%;
   height: min(28svh, 285px);
-  min-height: 0;
-  flex: 1 1 auto;
+  flex: 0 0 min(28svh, 285px);
 }
 
 .mascot {
-  width: min(115px, 28vw, 12svh);
-  max-height: 60%;
+  width: min(150px, 34vw, 16svh);
+  max-height: 74%;
   object-fit: contain;
   image-rendering: pixelated;
   mix-blend-mode: screen;
@@ -206,7 +205,7 @@
 .game-title {
   margin: 0 0 clamp(4px, 1.5svh, 20px);
   color: #fff;
-  font-size: clamp(22px, 5svh, 54px);
+  font-size: clamp(20px, 4.6svh, 50px);
   font-weight: 900;
   line-height: 1.2;
   text-shadow: clamp(2px, 0.4svh, 4px) clamp(2px, 0.5svh, 5px) 0 var(--ink);
@@ -221,11 +220,11 @@
 }
 
 .pixel-button {
-  min-height: clamp(38px, 7svh, 74px);
+  min-height: clamp(36px, 6.5svh, 68px);
   border: clamp(2px, 0.5svh, 4px) solid var(--ink);
   box-shadow: 0 4px 0 #150b2f, inset 0 -4px 0 rgb(9 5 21 / 22%);
   color: var(--ink);
-  font-size: clamp(16px, 2.8svh, 27px);
+  font-size: clamp(16px, 2.6svh, 25px);
   font-weight: 900;
   cursor: pointer;
 }
@@ -254,7 +253,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: clamp(36px, 7svh, 72px);
+  min-height: clamp(34px, 6.5svh, 66px);
   border: clamp(2px, 0.5svh, 4px) solid var(--ink);
   background: #40296f;
   box-shadow: 0 5px 0 #150b2f, inset 0 -5px 0 rgb(9 5 21 / 22%);
@@ -263,7 +262,7 @@
 .leaderboard h2 {
   margin: 0;
   color: #f4edff;
-  font-size: clamp(18px, 3svh, 26px);
+  font-size: clamp(17px, 2.8svh, 24px);
   font-weight: 900;
 }
 
@@ -337,11 +336,13 @@
   }
 
   .hero-art {
-    height: 62px;
+    height: 58px;
+    flex-basis: 58px;
   }
 
   .mascot {
-    width: min(52px, 16vw);
+    width: min(70px, 20vw);
+    max-height: 80%;
   }
 
   .game-title {
