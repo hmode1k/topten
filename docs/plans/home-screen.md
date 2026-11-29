@@ -50,5 +50,6 @@
 - `npm run build` passed.
 - Reviewed the page in the browser at a 720px viewport height; the full cabinet, actions, leaderboard and navigation fit without page scrolling.
 - Follow-up sizing fix: `6a2fe7b` (`fix(home): fit home screen to viewport`).
+- Follow-up visual adjustment: `be8f9b0` (`fix(home): shrink mascot artwork`) reduces the mascot to about half its previous visible size.
 - The sign-in button is visual only for now; authentication can pass an `avatarUrl` to `AccountControl` to show a circular profile image.
 - Lint was skipped at the user's request. No tests were run.
