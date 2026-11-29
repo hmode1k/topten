@@ -31,14 +31,14 @@
 
 .games-header {
   display: flex;
-  flex: 0 0 clamp(100px, 18svh, 220px);
+  flex: 0 0 clamp(82px, 14svh, 175px);
   align-items: center;
   gap: clamp(10px, 2vw, 24px);
 }
 
 .games-header__art {
   display: grid;
-  flex: 0 0 clamp(82px, 17vw, 148px);
+  flex: 0 0 clamp(70px, 14vw, 125px);
   height: 100%;
   place-items: center;
 }
@@ -359,11 +359,11 @@
   }
 
   .games-header {
-    flex-basis: clamp(90px, 15svh, 170px);
+    flex-basis: clamp(78px, 12svh, 140px);
   }
 
   .games-header__art {
-    flex-basis: clamp(66px, 14vw, 116px);
+    flex-basis: clamp(58px, 12vw, 100px);
   }
 
   .games-header__copy h1 {
@@ -413,11 +413,11 @@
   }
 
   .games-header {
-    flex-basis: 84px;
+    flex-basis: 68px;
   }
 
   .games-header__art {
-    flex-basis: 60px;
+    flex-basis: 50px;
   }
 
   .games-header__copy h1 {
