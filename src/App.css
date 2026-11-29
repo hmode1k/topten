@@ -177,8 +177,8 @@
 }
 
 .mascot {
-  width: min(230px, 45vw);
-  max-height: 100%;
+  width: min(115px, 28vw, 12svh);
+  max-height: 60%;
   object-fit: contain;
   image-rendering: pixelated;
   mix-blend-mode: screen;
@@ -341,7 +341,7 @@
   }
 
   .mascot {
-    width: min(105px, 30vw);
+    width: min(52px, 16vw);
   }
 
   .game-title {
