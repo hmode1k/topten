@@ -25,6 +25,8 @@
 
 4. `b84362a` — `fix(games): clean up category and challenge cards`
 
+5. `0a9bbc9` — `feat(games): add focused mascot variant`
+
 ## Left
 
 - Add later screens one design at a time.

@@ -65,3 +65,10 @@
 - [x] Place the challenge number badge before its title in RTL order and render it with a pixel grid and stepped edges.
 - [x] Production build passed; tests and the dev server were skipped at the user's request.
 - Code commit: `b84362a` (`fix(games): clean up category and challenge cards`).
+
+## Follow-up: focused games mascot
+
+- [x] Create a games-only sprite from the existing mascot with the message bubble removed and pupils shifted downward toward the challenge list.
+- [x] Keep the home and all-categories headers on the original mascot.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `0a9bbc9` (`feat(games): add focused mascot variant`).
