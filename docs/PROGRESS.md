@@ -46,6 +46,7 @@
 1. `8cdc2c9` — `docs(how-to-play): plan instruction page`
 2. `b8df591` — `feat(how-to-play): build instruction page`
 3. `aa96e8d` — `style(how-to-play): use game mascot and pixel font`
+4. `39d3330` — `revert(how-to-play): restore original font`
 
 ## Left
 

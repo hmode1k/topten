@@ -45,3 +45,10 @@ Build the Arabic, right-to-left How to Play screen from `design/03-how-to-play.p
 - [x] Apply a bundled Arabic pixel font with its OFL license and simplify card edges.
 - [x] Production build passed; tests, lint and the dev server were skipped at the user's request.
 - Code commit: `aa96e8d` (`style(how-to-play): use game mascot and pixel font`).
+
+## Follow-up: restore original typography
+
+- [x] Remove the bundled pixel font and restore the page's original inherited font.
+- [x] Keep the games mascot and cleaner card edges.
+- [x] Production build passed; tests, lint and the dev server were skipped at the user's request.
+- Code commit: `39d3330` (`revert(how-to-play): restore original font`).
