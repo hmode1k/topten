@@ -17,6 +17,8 @@
 
 - `672c7ec` — `fix(home): match games navigation layout`
 
+- `bc5169d` — `fix(home): refine cabinet proportions and title`
+
 - Games and challenge selection: reusable category/challenge components, four sample categories, six sample challenges, a show-all page, and a scrollable challenge list.
 
 ### Games page commits

@@ -62,3 +62,11 @@
 - [x] Narrow the cabinet, leave a clear gap above the navigation, and remove the corner stud decorations.
 - [x] Production build passed; tests and the dev server were skipped at the user's request.
 - Code commit: `672c7ec` (`fix(home): match games navigation layout`).
+
+## Follow-up: cabinet finish
+
+- [x] Narrow the cabinet and reduce empty space around the mascot.
+- [x] Enlarge and outline the title, round the panels, and remove the light outer outline.
+- [x] Refine the cabinet's bottom edge while keeping the bottom navigation unchanged.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `bc5169d` (`fix(home): refine cabinet proportions and title`).
