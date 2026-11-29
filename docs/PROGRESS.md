@@ -27,6 +27,8 @@
 
 5. `0a9bbc9` — `feat(games): add focused mascot variant`
 
+6. `7af5684` — `fix(games): space badge and challenge titles`
+
 ## Left
 
 - Add later screens one design at a time.

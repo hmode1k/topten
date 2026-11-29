@@ -72,3 +72,10 @@
 - [x] Keep the home and all-categories headers on the original mascot.
 - [x] Production build passed; tests and the dev server were skipped at the user's request.
 - Code commit: `0a9bbc9` (`feat(games): add focused mascot variant`).
+
+## Follow-up: mascot and badge spacing
+
+- [x] Slightly enlarge the games mascot.
+- [x] Reserve the challenge badge width, inset and gap so card titles do not overlap it.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `7af5684` (`fix(games): space badge and challenge titles`).
