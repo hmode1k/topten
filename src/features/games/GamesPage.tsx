@@ -35,7 +35,11 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   return (
     <main className="games-page" lang="ar" dir="rtl">
       <div className="games-page__content">
-        <GamesHeader title="ابدأ اللعب" subtitle="اختر لعبة وبعدين التحدي" />
+        <GamesHeader
+          title="ابدأ اللعب"
+          subtitle="اختر لعبة وبعدين التحدي"
+          mascotSrc="/assets/games-mascot.png"
+        />
         <CategorySelector
           categories={categories}
           selectedCategoryId={selectedCategoryId}
