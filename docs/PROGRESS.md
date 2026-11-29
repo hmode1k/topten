@@ -33,6 +33,8 @@
 
 6. `7af5684` — `fix(games): space badge and challenge titles`
 
+7. `0074b28` — `feat(games): add placeholder category challenges`
+
 ## Left
 
 - Add later screens one design at a time.

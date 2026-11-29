@@ -79,3 +79,10 @@
 - [x] Reserve the challenge badge width, inset and gap so card titles do not overlap it.
 - [x] Production build passed; tests and the dev server were skipped at the user's request.
 - Code commit: `7af5684` (`fix(games): space badge and challenge titles`).
+
+## Follow-up: placeholder category content
+
+- [x] Add three additional Minecraft challenges and three each for GTA 6 and Roblox.
+- [x] Make GTA 6 and Roblox selectable so their sample challenge lists can be previewed; keep Fortnite coming soon.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `0074b28` (`feat(games): add placeholder category challenges`).
