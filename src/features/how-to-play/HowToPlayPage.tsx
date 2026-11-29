@@ -55,7 +55,7 @@ function HowToPlayPage({ onNavigate }: HowToPlayPageProps) {
           ابدأ اللعب
         </button>
       </div>
-      <BottomNavigation activePage="how-to-play" layout="page" onNavigate={onNavigate} />
+      <BottomNavigation activePage="how-to-play" onNavigate={onNavigate} />
     </main>
   )
 }

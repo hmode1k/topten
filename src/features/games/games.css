@@ -114,8 +114,7 @@
 }
 
 .category-card:focus-visible,
-.text-button:focus-visible,
-.bottom-nav__item:focus-visible {
+.text-button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
@@ -311,21 +310,6 @@
   color: #c8b9e9;
 }
 
-.bottom-nav--page {
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-end: clamp(8px, 2svh, 20px);
-  width: min(640px, calc(100% - 32px));
-  transform: translateX(50%);
-  border-top: 3px solid var(--games-ink);
-  background: #2b155d;
-  box-shadow: 0 -4px 0 #1a0c36;
-}
-
-.bottom-nav--page .bottom-nav__item {
-  min-height: clamp(48px, 8svh, 74px);
-}
-
 .games-page__content--directory {
   padding-block-end: clamp(92px, 14svh, 132px);
 }
@@ -512,10 +496,6 @@
 
   .text-button {
     font-size: 10px;
-  }
-
-  .bottom-nav--page .bottom-nav__item {
-    min-height: 38px;
   }
 
   .games-page__content:not(.games-page__content--directory) > .games-header {

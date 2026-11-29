@@ -62,7 +62,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
           <ChallengeList challenges={challenges} />
         </section>
       </div>
-      <BottomNavigation activePage="games" layout="page" onNavigate={onNavigate} />
+      <BottomNavigation activePage="games" onNavigate={onNavigate} />
     </main>
   )
 }

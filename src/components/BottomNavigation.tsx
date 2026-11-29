@@ -1,8 +1,9 @@
+import './BottomNavigation.css'
+
 export type AppPage = 'home' | 'games' | 'how-to-play'
 
 type BottomNavigationProps = {
   activePage: AppPage
-  layout?: 'cabinet' | 'page'
   onNavigate: (page: AppPage) => void
 }
 
@@ -16,11 +17,10 @@ const navigationItems = [
 
 function BottomNavigation({
   activePage,
-  layout = 'cabinet',
   onNavigate,
 }: BottomNavigationProps) {
   return (
-    <nav className={`bottom-nav bottom-nav--${layout}`} aria-label="التنقل الرئيسي">
+    <nav className="bottom-nav" aria-label="التنقل الرئيسي">
       {navigationItems.map((item) => {
         const page = item.id === 'home' || item.id === 'games' || item.id === 'how-to-play'
           ? item.id

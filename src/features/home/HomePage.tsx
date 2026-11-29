@@ -33,7 +33,7 @@ function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
           </section>
         </div>
       </section>
-      <BottomNavigation activePage="home" layout="page" onNavigate={onNavigate} />
+      <BottomNavigation activePage="home" onNavigate={onNavigate} />
     </main>
   )
 }
