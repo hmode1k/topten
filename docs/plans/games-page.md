@@ -46,7 +46,7 @@
 ## Progress
 
 - [x] Plan created.
-- [ ] Reusable navigation and screen routing.
+- [x] Reusable navigation and screen routing.
 - [ ] Typed sample data and reusable category/challenge components.
 - [ ] All-categories view and scrollable challenge list.
 - [ ] Final visual review and build.
