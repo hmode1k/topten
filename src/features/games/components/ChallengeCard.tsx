@@ -10,9 +10,11 @@ type ChallengeCardProps = {
 function ChallengeCard({ challenge }: ChallengeCardProps) {
   const unavailable = challenge.status !== 'available'
 
+  const resultClass = challenge.result ? ` challenge-card--${challenge.result}` : ''
+
   return (
-    <article className={`challenge-card${unavailable ? ' challenge-card--soon' : ' challenge-card--available'}`}>
-      <ChallengeNumberBadge available={!unavailable} />
+    <article className={`challenge-card${unavailable ? ' challenge-card--soon' : ''}${resultClass}`}>
+      <ChallengeNumberBadge available={!unavailable} result={challenge.result} />
       <div className="challenge-card__copy">
         <h3>{challenge.title}</h3>
         <p>{challenge.description}</p>

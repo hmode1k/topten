@@ -1,6 +1,7 @@
 export type CategoryStatus = 'available' | 'trending' | 'coming-soon'
 export type ChallengeStatus = 'available' | 'coming-soon'
 export type ChallengeDifficulty = 'easy' | 'medium' | 'hard'
+export type ChallengeResult = 'won' | 'lost'
 
 export type GameCategory = {
   id: string
@@ -16,6 +17,7 @@ export type GameChallenge = {
   difficulty: ChallengeDifficulty
   difficultyLabel: string
   status: ChallengeStatus
+  result?: ChallengeResult
 }
 
 export const categories: GameCategory[] = [
@@ -34,6 +36,7 @@ export const challenges: GameChallenge[] = [
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
     status: 'available',
+    result: 'won',
   },
   {
     id: 'minecraft-blocks',
@@ -89,6 +92,7 @@ export const challenges: GameChallenge[] = [
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
     status: 'available',
+    result: 'lost',
   },
   {
     id: 'minecraft-builds',
@@ -116,6 +120,7 @@ export const challenges: GameChallenge[] = [
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
     status: 'available',
+    result: 'won',
   },
   {
     id: 'gta-missions',
@@ -143,6 +148,7 @@ export const challenges: GameChallenge[] = [
     difficulty: 'easy',
     difficultyLabel: 'سهل',
     status: 'available',
+    result: 'lost',
   },
   {
     id: 'roblox-items',

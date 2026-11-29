@@ -4,6 +4,7 @@
   --games-violet: #7d3be9;
   --games-lilac: #b49be9;
   --games-green: #42dc7f;
+  --games-red: #ff526d;
   position: relative;
   height: 100svh;
   overflow: hidden;
@@ -200,10 +201,15 @@
   border-bottom-width: 8px;
   background: #160d2b;
   box-shadow: 0 4px 0 #05030c;
+  cursor: pointer;
 }
 
-.challenge-card--available {
+.challenge-card--won {
   border-color: var(--games-green);
+}
+
+.challenge-card--lost {
+  border-color: var(--games-red);
 }
 
 .challenge-card--soon {
@@ -233,6 +239,16 @@
 
 .challenge-card__badge--available {
   background: var(--games-green);
+  color: var(--games-ink);
+}
+
+.challenge-card__badge--won {
+  background: var(--games-green);
+  color: var(--games-ink);
+}
+
+.challenge-card__badge--lost {
+  background: var(--games-red);
   color: var(--games-ink);
 }
 
