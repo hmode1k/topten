@@ -4,8 +4,6 @@
 
 - Project setup: React, Vite and TypeScript starter files and installed packages.
 
-## Done
-
 - Home screen: responsive Arabic pixel-art layout, mascot, sign-in/profile control, two home actions, leaderboard preview and bottom navigation.
 
 ### Home screen commits
@@ -17,15 +15,23 @@
 5. `cb8843d` — `fix(home): balance mascot and home layout`
 6. `447a722` — `fix(home): inset central panel and regroup actions`
 
+- Games and challenge selection: reusable category/challenge components, four sample categories, six sample challenges, a show-all page, and a scrollable challenge list.
+
+### Games page commits
+
+1. `97b790b` — `docs(games): plan category and challenge selection`
+2. `8e5f200` — `feat(games): route home actions to game screen`
+3. `9925a69` — `feat(games): add category and challenge selection`
+
 ## Left
 
-- Games and challenge selection: `docs/plans/games-page.md` created; implementation underway.
 - Add later screens one design at a time.
 
 ## Known issues
 
 - The lint command is skipped at the user's request due to existing lint errors.
 - Sign-in is not connected to an authentication provider yet.
+- Games categories and challenges are sample data; Supabase integration is still pending.
 - Tests and a standalone `typecheck` script are not configured in `package.json`.
 
 ## Noticed

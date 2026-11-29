@@ -47,6 +47,13 @@
 
 - [x] Plan created.
 - [x] Reusable navigation and screen routing.
-- [ ] Typed sample data and reusable category/challenge components.
-- [ ] All-categories view and scrollable challenge list.
-- [ ] Final visual review and build.
+- [x] Typed sample data and reusable category/challenge components.
+- [x] All-categories view and scrollable challenge list.
+- [x] Final visual review and build.
+
+## Result
+
+- `npm run build` passed.
+- In the 720px browser preview, Start playing and the Games tab both opened the page, all six sample challenges were visible, and Show all categories opened the category directory.
+- Categories and challenges currently come from typed sample records in `src/features/games/data.ts`; Supabase remains a later integration step.
+- Lint was skipped at the user's request. No tests were run.
