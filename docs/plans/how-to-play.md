@@ -38,3 +38,10 @@ Build the Arabic, right-to-left How to Play screen from `design/03-how-to-play.p
 - The shared bottom navigation can now open How to Play.
 - Production build passed. Tests, lint and dev server were skipped at the user's request.
 - Code commit: `b8df591` (`feat(how-to-play): build instruction page`).
+
+## Follow-up: mascot and typography
+
+- [x] Use the games-page mascot variant.
+- [x] Apply a bundled Arabic pixel font with its OFL license and simplify card edges.
+- [x] Production build passed; tests, lint and the dev server were skipped at the user's request.
+- Code commit: `aa96e8d` (`style(how-to-play): use game mascot and pixel font`).

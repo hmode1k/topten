@@ -39,9 +39,16 @@
 
 9. `f3da76d` — `fix(games): keep unplayed badges gray`
 
+- How to Play page: responsive three-step cards, sample answer/feedback visuals, stats, CTA, and navigation route.
+
+### How to Play commits
+
+1. `8cdc2c9` — `docs(how-to-play): plan instruction page`
+2. `b8df591` — `feat(how-to-play): build instruction page`
+3. `aa96e8d` — `style(how-to-play): use game mascot and pixel font`
+
 ## Left
 
-- How to Play page: responsive three-step instruction cards, stats, start action, and bottom-nav route.
 - Add later screens one design at a time.
 
 ## Known issues
