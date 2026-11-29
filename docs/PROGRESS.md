@@ -4,21 +4,25 @@
 
 - Project setup: React, Vite and TypeScript starter files and installed packages.
 
-## In progress
+## Done
 
-- Home screen (`01-home`): plan created; implementation underway.
+- Home screen: responsive Arabic pixel-art layout, mascot, sign-in/profile control, two home actions, leaderboard preview and bottom navigation.
+
+### Home screen commits
+
+1. `17b486c` — `docs(home): plan the home screen slice`
+2. `502cb92` — `feat(home): build Arabic pixel-art home screen`
 
 ## Left
 
-- Complete the home screen and review it against the supplied design.
 - Add later screens one design at a time.
 
 ## Known issues
 
-- The workspace did not have Git metadata when work began.
 - The lint command is skipped at the user's request due to existing lint errors.
-- No tests or typecheck scripts are configured in `package.json` yet.
+- Sign-in is not connected to an authentication provider yet.
+- Tests and a standalone `typecheck` script are not configured in `package.json`.
 
 ## Noticed
 
-- The existing starter is missing `src/App.tsx`.
+- The existing starter was missing `src/App.tsx`; the home screen now supplies it.

@@ -40,7 +40,14 @@
 ## Progress
 
 - [x] Plan created.
-- [ ] Cabinet frame and background.
-- [ ] Home screen content.
-- [ ] Navigation and account control.
-- [ ] Final visual review and build.
+- [x] Cabinet frame and background.
+- [x] Home screen content.
+- [x] Navigation and account control.
+- [x] Final visual review and build.
+
+## Result
+
+- `npm run build` passed.
+- Reviewed the page in the browser at a narrow viewport and confirmed the account control does not overlap the page while scrolling.
+- The sign-in button is visual only for now; authentication can pass an `avatarUrl` to `AccountControl` to show a circular profile image.
+- Lint was skipped at the user's request. No tests were run.
