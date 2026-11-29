@@ -86,3 +86,11 @@
 - [x] Make GTA 6 and Roblox selectable so their sample challenge lists can be previewed; keep Fortnite coming soon.
 - [x] Production build passed; tests and the dev server were skipped at the user's request.
 - Code commit: `0074b28` (`feat(games): add placeholder category challenges`).
+
+## Follow-up: challenge result states
+
+- [x] Keep unplayed cards on the default dark border and show a pointer cursor on hover.
+- [x] Add green check and border for wins, and red X and border for losses.
+- [x] Add sample outcomes as static data fields for later database replacement.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `dc9288a` (`feat(games): show challenge completion results`).

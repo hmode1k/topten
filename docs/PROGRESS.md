@@ -35,6 +35,8 @@
 
 7. `0074b28` — `feat(games): add placeholder category challenges`
 
+8. `dc9288a` — `feat(games): show challenge completion results`
+
 ## Left
 
 - Add later screens one design at a time.
