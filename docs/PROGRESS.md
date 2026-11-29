@@ -14,6 +14,7 @@
 2. `502cb92` — `feat(home): build Arabic pixel-art home screen`
 3. `6a2fe7b` — `fix(home): fit home screen to viewport`
 4. `be8f9b0` — `fix(home): shrink mascot artwork`
+5. `cb8843d` — `fix(home): balance mascot and home layout`
 
 ## Left
 
