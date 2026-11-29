@@ -1,7 +1,6 @@
 import type { ChallengeResult } from '../data'
 
 type ChallengeNumberBadgeProps = {
-  available: boolean
   result?: ChallengeResult
 }
 
@@ -23,14 +22,14 @@ const resultPixels = {
   ],
 } as const
 
-function ChallengeNumberBadge({ available, result }: ChallengeNumberBadgeProps) {
+function ChallengeNumberBadge({ result }: ChallengeNumberBadgeProps) {
   const pixels = result ? resultPixels[result] : tenPixels
   const viewBox = result === 'lost' ? '0 0 7 7' : '0 0 7 5'
   const label = result === 'won' ? 'فزت بالتحدي' : result === 'lost' ? 'لم تفز بالتحدي' : 'تحدي من 10 أسئلة'
 
   return (
     <span
-      className={`challenge-card__badge${available ? ' challenge-card__badge--available' : ''}${result ? ` challenge-card__badge--${result}` : ''}`}
+      className={`challenge-card__badge${result ? ` challenge-card__badge--${result}` : ''}`}
       role="img"
       aria-label={label}
     >

@@ -224,8 +224,8 @@
   width: clamp(42px, 6svh, 64px);
   aspect-ratio: 1;
   place-items: center;
-  background: #392064;
-  color: #9278d0;
+  background: #4b4659;
+  color: #d2ccdc;
   clip-path: polygon(12% 0, 88% 0, 88% 6%, 94% 6%, 94% 12%, 100% 12%, 100% 88%, 94% 88%, 94% 94%, 88% 94%, 88% 100%, 12% 100%, 12% 94%, 6% 94%, 6% 88%, 0 88%, 0 12%, 6% 12%, 6% 6%, 12% 6%);
   filter: drop-shadow(3px 3px 0 var(--games-ink));
 }
@@ -235,11 +235,6 @@
   width: 62%;
   height: 52%;
   fill: currentColor;
-}
-
-.challenge-card__badge--available {
-  background: var(--games-green);
-  color: var(--games-ink);
 }
 
 .challenge-card__badge--won {

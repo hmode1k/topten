@@ -14,7 +14,7 @@ function ChallengeCard({ challenge }: ChallengeCardProps) {
 
   return (
     <article className={`challenge-card${unavailable ? ' challenge-card--soon' : ''}${resultClass}`}>
-      <ChallengeNumberBadge available={!unavailable} result={challenge.result} />
+      <ChallengeNumberBadge result={challenge.result} />
       <div className="challenge-card__copy">
         <h3>{challenge.title}</h3>
         <p>{challenge.description}</p>
