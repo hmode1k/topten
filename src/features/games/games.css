@@ -31,14 +31,14 @@
 
 .games-header {
   display: flex;
-  flex: 0 0 clamp(105px, 20svh, 240px);
+  flex: 0 0 clamp(100px, 18svh, 220px);
   align-items: center;
   gap: clamp(10px, 2vw, 24px);
 }
 
 .games-header__art {
   display: grid;
-  flex: 0 0 clamp(90px, 20vw, 170px);
+  flex: 0 0 clamp(82px, 17vw, 148px);
   height: 100%;
   place-items: center;
 }
@@ -104,25 +104,12 @@
   line-height: 1.15;
 }
 
-.category-card__status {
-  padding: 1px 8px;
-  background: #21133f;
-  color: #9783c0;
-  font-size: clamp(10px, 1.5svh, 15px);
-  font-weight: 800;
-}
-
 .category-card.is-selected,
 .category-card--available.is-selected {
   border-color: var(--games-green);
   background: var(--games-violet);
   box-shadow: 0 4px 0 #05030c, inset 0 0 0 2px #aa7bff;
   color: #fff;
-}
-
-.category-card.is-selected .category-card__status {
-  background: var(--games-green);
-  color: var(--games-ink);
 }
 
 .category-card:focus-visible,
@@ -226,25 +213,32 @@
 .challenge-card__badge {
   position: absolute;
   inset-block-start: clamp(12px, 1.6svh, 20px);
-  inset-inline-end: clamp(12px, 1.8vw, 22px);
+  inset-inline-start: clamp(12px, 1.8vw, 22px);
   display: grid;
   width: clamp(42px, 6svh, 64px);
   aspect-ratio: 1;
   place-items: center;
   background: #392064;
   color: #9278d0;
-  font-size: clamp(22px, 3svh, 34px);
-  font-weight: 900;
+  clip-path: polygon(12% 0, 88% 0, 88% 6%, 94% 6%, 94% 12%, 100% 12%, 100% 88%, 94% 88%, 94% 94%, 88% 94%, 88% 100%, 12% 100%, 12% 94%, 6% 94%, 6% 88%, 0 88%, 0 12%, 6% 12%, 6% 6%, 12% 6%);
+  filter: drop-shadow(3px 3px 0 var(--games-ink));
 }
 
-.challenge-card--available .challenge-card__badge {
+.challenge-card__badge svg {
+  display: block;
+  width: 62%;
+  height: 52%;
+  fill: currentColor;
+}
+
+.challenge-card__badge--available {
   background: var(--games-green);
   color: var(--games-ink);
 }
 
 .challenge-card__copy {
   min-width: 0;
-  padding-inline-end: clamp(48px, 7svh, 76px);
+  padding-inline-start: clamp(48px, 7svh, 76px);
 }
 
 .challenge-card__copy h3 {
@@ -273,22 +267,10 @@
 }
 
 .challenge-card__footer {
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   color: #b8a9da;
   font-size: clamp(11px, 1.6svh, 16px);
-}
-
-.challenge-status {
-  padding: 3px 9px;
-  background: var(--games-green);
-  color: var(--games-ink);
-  font-weight: 900;
-}
-
-.challenge-status--soon {
-  background: #32205b;
-  color: #aa98d0;
 }
 
 .challenge-difficulty {
@@ -377,11 +359,11 @@
   }
 
   .games-header {
-    flex-basis: clamp(90px, 16svh, 180px);
+    flex-basis: clamp(90px, 15svh, 170px);
   }
 
   .games-header__art {
-    flex-basis: clamp(70px, 16vw, 130px);
+    flex-basis: clamp(66px, 14vw, 116px);
   }
 
   .games-header__copy h1 {
@@ -435,7 +417,7 @@
   }
 
   .games-header__art {
-    flex-basis: 70px;
+    flex-basis: 60px;
   }
 
   .games-header__copy h1 {
@@ -455,10 +437,6 @@
 
   .category-card__name {
     font-size: 13px;
-  }
-
-  .category-card__status {
-    font-size: 9px;
   }
 
   .challenge-card {

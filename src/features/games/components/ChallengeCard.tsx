@@ -1,4 +1,5 @@
 import type { GameChallenge } from '../data'
+import ChallengeNumberBadge from './ChallengeNumberBadge'
 
 const difficultyLevels = { easy: 1, medium: 2, hard: 3 }
 
@@ -11,15 +12,12 @@ function ChallengeCard({ challenge }: ChallengeCardProps) {
 
   return (
     <article className={`challenge-card${unavailable ? ' challenge-card--soon' : ' challenge-card--available'}`}>
-      <span className="challenge-card__badge" aria-hidden="true">10</span>
+      <ChallengeNumberBadge available={!unavailable} />
       <div className="challenge-card__copy">
         <h3>{challenge.title}</h3>
         <p>{challenge.description}</p>
       </div>
       <div className="challenge-card__footer">
-        <span className={`challenge-status${unavailable ? ' challenge-status--soon' : ''}`}>
-          {challenge.statusLabel}
-        </span>
         <span className="challenge-difficulty">
           {challenge.difficultyLabel}
           <span className="difficulty-meter" aria-label={`الصعوبة: ${challenge.difficultyLabel}`}>

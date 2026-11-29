@@ -6,7 +6,6 @@ export type GameCategory = {
   id: string
   name: string
   status: CategoryStatus
-  statusLabel: string
 }
 
 export type GameChallenge = {
@@ -17,14 +16,13 @@ export type GameChallenge = {
   difficulty: ChallengeDifficulty
   difficultyLabel: string
   status: ChallengeStatus
-  statusLabel: string
 }
 
 export const categories: GameCategory[] = [
-  { id: 'minecraft', name: 'ماينكرافت', status: 'available', statusLabel: 'متاح' },
-  { id: 'gta-6', name: 'GTA 6', status: 'trending', statusLabel: 'ترند' },
-  { id: 'fortnite', name: 'فورتنايت', status: 'coming-soon', statusLabel: 'قريباً' },
-  { id: 'roblox', name: 'روبلوكس', status: 'coming-soon', statusLabel: 'قريباً' },
+  { id: 'minecraft', name: 'ماينكرافت', status: 'available' },
+  { id: 'gta-6', name: 'GTA 6', status: 'trending' },
+  { id: 'fortnite', name: 'فورتنايت', status: 'coming-soon' },
+  { id: 'roblox', name: 'روبلوكس', status: 'coming-soon' },
 ]
 
 export const challenges: GameChallenge[] = [
@@ -36,7 +34,6 @@ export const challenges: GameChallenge[] = [
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
     status: 'available',
-    statusLabel: 'متاح',
   },
   {
     id: 'minecraft-blocks',
@@ -46,7 +43,6 @@ export const challenges: GameChallenge[] = [
     difficulty: 'easy',
     difficultyLabel: 'سهل',
     status: 'coming-soon',
-    statusLabel: 'قريباً',
   },
   {
     id: 'minecraft-tools',
@@ -56,7 +52,6 @@ export const challenges: GameChallenge[] = [
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
     status: 'coming-soon',
-    statusLabel: 'قريباً',
   },
   {
     id: 'minecraft-biomes',
@@ -66,7 +61,6 @@ export const challenges: GameChallenge[] = [
     difficulty: 'hard',
     difficultyLabel: 'صعب',
     status: 'coming-soon',
-    statusLabel: 'قريباً',
   },
   {
     id: 'minecraft-ores',
@@ -76,7 +70,6 @@ export const challenges: GameChallenge[] = [
     difficulty: 'easy',
     difficultyLabel: 'سهل',
     status: 'coming-soon',
-    statusLabel: 'قريباً',
   },
   {
     id: 'minecraft-achievements',
@@ -86,7 +79,6 @@ export const challenges: GameChallenge[] = [
     difficulty: 'hard',
     difficultyLabel: 'صعب',
     status: 'coming-soon',
-    statusLabel: 'قريباً',
   },
 ]
 

@@ -18,7 +18,6 @@ function CategoryCard({ category, selected = false, onSelect }: CategoryCardProp
       onClick={() => onSelect?.(category.id)}
     >
       <span className="category-card__name">{category.name}</span>
-      <span className="category-card__status">{category.statusLabel}</span>
     </button>
   )
 }
