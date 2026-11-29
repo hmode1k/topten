@@ -1,13 +1,63 @@
+import { useState } from 'react'
 import BottomNavigation from '../../components/BottomNavigation'
+import AllCategoriesPage from './components/AllCategoriesPage'
+import CategorySelector from './components/CategorySelector'
+import ChallengeList from './components/ChallengeList'
+import GamesHeader from './components/GamesHeader'
+import { categories, getChallengesForCategory } from './data'
+import './games.css'
 
 type GamesPageProps = {
   onNavigate: (page: 'home' | 'games') => void
 }
 
 function GamesPage({ onNavigate }: GamesPageProps) {
+  const [selectedCategoryId, setSelectedCategoryId] = useState('minecraft')
+  const [showAllCategories, setShowAllCategories] = useState(false)
+  const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? categories[0]
+  const challenges = getChallengesForCategory(selectedCategory.id)
+
+  if (showAllCategories) {
+    return (
+      <AllCategoriesPage
+        categories={categories}
+        selectedCategoryId={selectedCategoryId}
+        onBack={() => setShowAllCategories(false)}
+        onSelectCategory={(categoryId) => {
+          setSelectedCategoryId(categoryId)
+          setShowAllCategories(false)
+        }}
+        onNavigate={onNavigate}
+      />
+    )
+  }
+
   return (
     <main className="games-page" lang="ar" dir="rtl">
-      <h1>ابدأ اللعب</h1>
+      <div className="games-page__content">
+        <GamesHeader title="ابدأ اللعب" subtitle="اختر لعبة وبعدين التحدي" />
+        <CategorySelector
+          categories={categories}
+          selectedCategoryId={selectedCategoryId}
+          onSelectCategory={setSelectedCategoryId}
+        />
+        <section className="challenge-section" aria-labelledby="challenge-category-title">
+          <div className="challenge-heading">
+            <h2 id="challenge-category-title">{selectedCategory.name}</h2>
+            <div className="challenge-heading__tools">
+              <span>{challenges.length} تحديات</span>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => setShowAllCategories(true)}
+              >
+                عرض جميع الفئات
+              </button>
+            </div>
+          </div>
+          <ChallengeList challenges={challenges} />
+        </section>
+      </div>
       <BottomNavigation activePage="games" layout="page" onNavigate={onNavigate} />
     </main>
   )
