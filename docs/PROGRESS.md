@@ -52,6 +52,7 @@
 
 ## Left
 
+- In progress: UI-only challenge screen (`feat/challenge-play`).
 - Add later screens one design at a time.
 
 ## Known issues
