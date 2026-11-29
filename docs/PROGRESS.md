@@ -37,6 +37,8 @@
 
 8. `dc9288a` — `feat(games): show challenge completion results`
 
+9. `f3da76d` — `fix(games): keep unplayed badges gray`
+
 ## Left
 
 - Add later screens one design at a time.

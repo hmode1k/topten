@@ -94,3 +94,10 @@
 - [x] Add sample outcomes as static data fields for later database replacement.
 - [x] Production build passed; tests and the dev server were skipped at the user's request.
 - Code commit: `dc9288a` (`feat(games): show challenge completion results`).
+
+## Follow-up: badge state colors
+
+- [x] Make unplayed badges gray regardless of challenge availability.
+- [x] Reserve green badges for wins and red badges for losses.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `f3da76d` (`fix(games): keep unplayed badges gray`).
