@@ -3,8 +3,9 @@ import BottomNavigation, { type AppPage } from '../../components/BottomNavigatio
 import AllCategoriesPage from './components/AllCategoriesPage'
 import CategorySelector from './components/CategorySelector'
 import ChallengeList from './components/ChallengeList'
+import ChallengePlayPage from './ChallengePlayPage'
 import GamesHeader from './components/GamesHeader'
-import { categories, getChallengesForCategory } from './data'
+import { categories, getChallengesForCategory, type GameChallenge } from './data'
 import './games.css'
 
 type GamesPageProps = {
@@ -14,6 +15,7 @@ type GamesPageProps = {
 function GamesPage({ onNavigate }: GamesPageProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState('minecraft')
   const [showAllCategories, setShowAllCategories] = useState(false)
+  const [activeChallenge, setActiveChallenge] = useState<GameChallenge | null>(null)
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? categories[0]
   const challenges = getChallengesForCategory(selectedCategory.id)
 
@@ -27,6 +29,17 @@ function GamesPage({ onNavigate }: GamesPageProps) {
           setSelectedCategoryId(categoryId)
           setShowAllCategories(false)
         }}
+        onNavigate={onNavigate}
+      />
+    )
+  }
+
+  if (activeChallenge) {
+    return (
+      <ChallengePlayPage
+        challenge={activeChallenge}
+        category={selectedCategory}
+        onBack={() => setActiveChallenge(null)}
         onNavigate={onNavigate}
       />
     )
@@ -59,7 +72,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
               </button>
             </div>
           </div>
-          <ChallengeList challenges={challenges} />
+          <ChallengeList challenges={challenges} onSelectChallenge={setActiveChallenge} />
         </section>
       </div>
       <BottomNavigation activePage="games" onNavigate={onNavigate} />

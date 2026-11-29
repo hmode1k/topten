@@ -5,15 +5,21 @@ const difficultyLevels = { easy: 1, medium: 2, hard: 3 }
 
 type ChallengeCardProps = {
   challenge: GameChallenge
+  onSelect: (challenge: GameChallenge) => void
 }
 
-function ChallengeCard({ challenge }: ChallengeCardProps) {
+function ChallengeCard({ challenge, onSelect }: ChallengeCardProps) {
   const unavailable = challenge.status !== 'available'
 
   const resultClass = challenge.result ? ` challenge-card--${challenge.result}` : ''
 
   return (
-    <article className={`challenge-card${unavailable ? ' challenge-card--soon' : ''}${resultClass}`}>
+    <button
+      className={`challenge-card${unavailable ? ' challenge-card--soon' : ''}${resultClass}`}
+      type="button"
+      disabled={unavailable}
+      onClick={() => onSelect(challenge)}
+    >
       <ChallengeNumberBadge result={challenge.result} />
       <div className="challenge-card__copy">
         <h3>{challenge.title}</h3>
@@ -32,7 +38,7 @@ function ChallengeCard({ challenge }: ChallengeCardProps) {
           </span>
         </span>
       </div>
-    </article>
+    </button>
   )
 }
 

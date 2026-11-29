@@ -27,6 +27,12 @@ Build the Arabic, right-to-left challenge screen from `design/04-challenge-play.
 ## Progress
 
 - [x] Save the design reference and record this plan.
-- [ ] Make available challenge cards open the screen.
-- [ ] Build the reusable challenge UI components.
-- [ ] Match the reference and run the production build.
+- [x] Make available challenge cards open the screen.
+- [x] Build the reusable challenge UI components.
+- [x] Match the reference and run the production build.
+
+## Result
+
+- Available challenges open the play UI and the category button returns to the challenge list.
+- The guessing control is intentionally presentational; no answers are accepted or scored yet.
+- `npm.cmd run build` passes. Tests, lint, and the dev server were skipped.

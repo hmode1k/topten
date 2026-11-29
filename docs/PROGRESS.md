@@ -52,7 +52,7 @@
 
 ## Left
 
-- In progress: UI-only challenge screen (`feat/challenge-play`).
+- Challenge play screen: available challenge cards open a UI-only screen with the shared Games header/navigation, five attempt markers, ten answer slots, and a nonfunctional guess input.
 - Add later screens one design at a time.
 
 ## Known issues
