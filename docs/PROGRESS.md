@@ -19,6 +19,7 @@
 
 ## Left
 
+- Games and challenge selection: `docs/plans/games-page.md` created; implementation underway.
 - Add later screens one design at a time.
 
 ## Known issues

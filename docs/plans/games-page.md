@@ -1,0 +1,52 @@
+# Games and challenge selection
+
+## User-facing behavior
+
+- Open the game selection page from the home page's “ابدأ اللعب” button or the bottom “الألعاب” navigation item.
+- Show a small set of category cards across the top, with the selected category highlighted and its challenge count.
+- Open a separate all-categories page from a “عرض جميع الفئات” button; selecting an available category returns to its challenge list.
+- Render challenges from typed data, with six visible in the initial Minecraft sample and a scrollable list for additional items.
+- Keep unavailable categories and challenges visible with their status labels, but disable them.
+- Keep the bottom navigation available and mark Games as active on both game-selection pages.
+
+## Components and files
+
+- `src/App.tsx`: small in-app page switcher and selected-category state.
+- `src/components/AccountControl.tsx`, `src/components/BottomNavigation.tsx`: reusable shared controls.
+- `src/features/home/HomePage.tsx`: extracted home page with navigation callbacks.
+- `src/features/games/data.ts`: typed category and challenge sample data, ready to be replaced by a Supabase repository later.
+- `src/features/games/components/`: page header, category cards/selector, challenge list/cards, and all-categories page.
+- `src/features/games/GamesPage.tsx`: composes category selection and challenge list.
+- `src/features/games/games.css`: page and component styles for the supplied design.
+- `design/02-games.png`: supplied design reference.
+
+## Data and migrations
+
+- Use local typed sample data only; no Supabase client, table, migration, authentication change or new dependency in this slice.
+- Model category and challenge IDs, labels, availability, difficulty, descriptions and category membership so a later Supabase adapter can replace the sample source.
+
+## Small pieces
+
+1. Save the supplied design reference and record this plan.
+2. Extract reusable home/navigation components and route Start playing and Games to the game-selection page.
+3. Add typed sample categories and challenges with reusable category and challenge components.
+4. Add the all-categories page, show-all action and scrollable challenge area.
+5. Compare the finished page with the reference and run the production build.
+
+## Verification
+
+- Run `npm run build` after each implementation piece.
+- Review the game page and all-categories interaction in the local browser.
+- Skip lint as requested by the user. No test script is configured in the project, and no tests are planned for this visual slice.
+
+## Questions
+
+- None blocking. The sample records use the category labels and six Minecraft challenge titles/descriptions visible in the image. Replace them with Supabase-backed data in a later integration step.
+
+## Progress
+
+- [x] Plan created.
+- [ ] Reusable navigation and screen routing.
+- [ ] Typed sample data and reusable category/challenge components.
+- [ ] All-categories view and scrollable challenge list.
+- [ ] Final visual review and build.
