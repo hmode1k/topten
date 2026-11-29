@@ -15,6 +15,7 @@
 3. `6a2fe7b` — `fix(home): fit home screen to viewport`
 4. `be8f9b0` — `fix(home): shrink mascot artwork`
 5. `cb8843d` — `fix(home): balance mascot and home layout`
+6. `447a722` — `fix(home): inset central panel and regroup actions`
 
 ## Left
 
