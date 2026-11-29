@@ -41,6 +41,7 @@
 
 ## Left
 
+- In progress: How to Play page (`feat/how-to-play`).
 - Add later screens one design at a time.
 
 ## Known issues
