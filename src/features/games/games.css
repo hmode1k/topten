@@ -346,13 +346,14 @@
 }
 
 .challenge-play-page__content {
-  gap: clamp(8px, 1.3svh, 14px);
+  gap: clamp(5px, 0.8svh, 9px);
+  padding-block: 2px clamp(88px, 13svh, 116px);
 }
 
 .challenge-play-header {
   display: grid;
   min-height: 0;
-  flex: 0 0 clamp(96px, 15svh, 150px);
+  flex: 0 0 clamp(78px, 11svh, 112px);
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(8px, 1.4vw, 16px);
@@ -366,9 +367,9 @@
 }
 
 .challenge-play-header .games-header__art {
-  width: clamp(58px, 8svh, 76px);
+  width: clamp(48px, 6.5svh, 62px);
   height: 100%;
-  flex: 0 0 clamp(58px, 8svh, 76px);
+  flex: 0 0 clamp(48px, 6.5svh, 62px);
 }
 
 .challenge-play-header .games-header__copy h1 {
@@ -405,7 +406,7 @@
 
 .challenge-attempts {
   display: flex;
-  min-height: clamp(58px, 9svh, 86px);
+  min-height: clamp(50px, 7svh, 68px);
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
@@ -493,7 +494,8 @@
 
 .challenge-guess__controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(92px, 20%, 138px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
   gap: clamp(8px, 1.5vw, 14px);
 }
 
@@ -521,19 +523,32 @@
 }
 
 .challenge-guess__submit {
+  display: grid;
+  width: clamp(46px, 7svh, 62px);
   min-width: 0;
-  min-height: clamp(48px, 8svh, 74px);
-  font-size: clamp(15px, 2.2svh, 22px);
+  min-height: clamp(46px, 7svh, 62px);
+  place-items: center;
+  padding: 8px;
+  border: 3px solid var(--games-ink);
+  border-bottom-width: 7px;
+  background: var(--games-green);
+  box-shadow: 0 4px 0 #05030c;
+  color: var(--games-ink);
+}
+
+.challenge-guess__submit svg {
+  width: 100%;
+  height: 100%;
 }
 
 @media (max-height: 520px) {
   .challenge-play-page__content {
     gap: 5px;
-    padding-block: 4px 58px;
+    padding-block: 2px 76px;
   }
 
   .challenge-play-header {
-    flex-basis: 62px;
+    flex-basis: 56px;
   }
 
   .challenge-play-header .games-header__art {
@@ -560,7 +575,7 @@
   }
 
   .challenge-attempts {
-    min-height: 48px;
+    min-height: 42px;
     padding-block: 5px;
   }
 
@@ -600,6 +615,11 @@
   .challenge-guess__field,
   .challenge-guess__submit {
     min-height: 40px;
+  }
+
+  .challenge-guess__submit {
+    width: 40px;
+    padding: 5px;
   }
 }
 
