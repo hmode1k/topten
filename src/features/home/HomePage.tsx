@@ -1,9 +1,9 @@
 import AccountControl from '../../components/AccountControl'
-import BottomNavigation from '../../components/BottomNavigation'
+import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 
 type HomePageProps = {
   onStartPlaying: () => void
-  onNavigate: (page: 'home' | 'games') => void
+  onNavigate: (page: AppPage) => void
 }
 
 function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {

@@ -1,0 +1,255 @@
+.how-to-play-page__content {
+  gap: clamp(8px, 1.5svh, 16px);
+}
+
+.how-to-play-page .games-header {
+  flex-basis: clamp(116px, 16svh, 184px);
+}
+
+.how-to-play-page .games-header__art {
+  flex-basis: clamp(76px, 12vw, 102px);
+}
+
+.instruction-steps {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.8svh, 18px);
+}
+
+.instruction-step {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: clamp(52px, 7svh, 72px) minmax(0, 1fr) clamp(104px, 24%, 164px);
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 18px);
+  padding: clamp(10px, 1.8svh, 20px) clamp(12px, 2vw, 24px);
+  border: 3px solid var(--games-ink);
+  border-bottom-width: 8px;
+  background: #1a102f;
+  box-shadow: 0 4px 0 #05030c;
+}
+
+.instruction-step__number {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  background: var(--games-violet);
+  color: #fff;
+  font-size: clamp(24px, 4svh, 40px);
+  font-weight: 900;
+  clip-path: polygon(8% 0, 92% 0, 92% 5%, 100% 5%, 100% 92%, 92% 92%, 92% 100%, 8% 100%, 8% 92%, 0 92%, 0 8%, 8% 8%);
+}
+
+.instruction-step__copy {
+  min-width: 0;
+}
+
+.instruction-step__copy h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(17px, 2.6svh, 26px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.instruction-step__copy p {
+  margin: clamp(4px, 1svh, 10px) 0 0;
+  color: #c8b9e9;
+  font-size: clamp(12px, 1.9svh, 18px);
+  line-height: 1.45;
+}
+
+.instruction-example {
+  justify-self: start;
+}
+
+.instruction-example--slots {
+  display: grid;
+  width: min(100%, 150px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.instruction-example--slots span {
+  aspect-ratio: 1;
+  border: 2px dashed #7964ad;
+  background: #21143e;
+}
+
+.instruction-example--guess {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.instruction-example__guess {
+  min-width: 64px;
+  padding: 5px 8px;
+  border: 2px solid var(--games-violet);
+  color: #e6dcfa;
+  font-size: clamp(11px, 1.7svh, 16px);
+  text-align: center;
+}
+
+.instruction-example__swatch {
+  width: clamp(30px, 5svh, 48px);
+  aspect-ratio: 1;
+  background: var(--games-green);
+  box-shadow: 0 0 0 2px var(--games-ink);
+}
+
+.instruction-example--results {
+  display: grid;
+  gap: 6px;
+}
+
+.instruction-result {
+  display: flex;
+  min-width: 82px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: clamp(11px, 1.7svh, 16px);
+  font-weight: 800;
+}
+
+.instruction-result b {
+  font-size: 1.2em;
+}
+
+.instruction-result--correct {
+  background: #20352f;
+  color: var(--games-green);
+}
+
+.instruction-result--wrong {
+  background: #40203a;
+  color: #ff83a0;
+}
+
+.how-to-play-stats {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.5vw, 16px);
+}
+
+.how-to-play-stats__item {
+  display: flex;
+  min-height: clamp(52px, 8svh, 78px);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border: 3px solid var(--games-ink);
+  border-bottom-width: 8px;
+  background: #40296f;
+  box-shadow: 0 4px 0 #05030c;
+  color: #f4edff;
+  font-size: clamp(14px, 2.1svh, 20px);
+  font-weight: 800;
+}
+
+.how-to-play-stats__item strong {
+  color: var(--games-green);
+  font-size: clamp(26px, 4.5svh, 42px);
+  line-height: 1;
+}
+
+.how-to-play-start {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+@media (max-height: 800px) {
+  .how-to-play-page .games-header {
+    flex-basis: clamp(96px, 13svh, 132px);
+  }
+
+  .how-to-play-page .games-header__art {
+    flex-basis: clamp(66px, 10vw, 86px);
+  }
+
+  .instruction-step__copy h2 {
+    font-size: clamp(15px, 2.3svh, 21px);
+  }
+
+  .instruction-step__copy p {
+    font-size: clamp(11px, 1.6svh, 14px);
+  }
+}
+
+@media (max-width: 480px) {
+  .instruction-step {
+    grid-template-columns: 44px minmax(0, 1fr) 76px;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .instruction-step__number {
+    font-size: 24px;
+  }
+
+  .instruction-example--slots {
+    gap: 3px;
+  }
+
+  .instruction-example--slots span {
+    border-width: 1px;
+  }
+
+  .instruction-example__guess {
+    min-width: 44px;
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  .instruction-result {
+    min-width: 70px;
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 520px) {
+  .how-to-play-page__content {
+    gap: 5px;
+    padding-block: 4px 58px;
+  }
+
+  .instruction-steps {
+    gap: 5px;
+  }
+
+  .instruction-step {
+    padding-block: 4px;
+  }
+
+  .instruction-step__copy h2 {
+    font-size: 14px;
+  }
+
+  .instruction-step__copy p {
+    margin-block-start: 2px;
+    font-size: 10px;
+  }
+
+  .how-to-play-stats__item {
+    min-height: 38px;
+    padding: 3px;
+    font-size: 12px;
+  }
+
+  .how-to-play-stats__item strong {
+    font-size: 22px;
+  }
+
+  .how-to-play-start {
+    min-height: 36px;
+    font-size: 14px;
+  }
+}

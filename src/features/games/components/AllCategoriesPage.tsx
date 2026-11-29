@@ -1,4 +1,4 @@
-import BottomNavigation from '../../../components/BottomNavigation'
+import BottomNavigation, { type AppPage } from '../../../components/BottomNavigation'
 import CategoryCard from './CategoryCard'
 import GamesHeader from './GamesHeader'
 import type { GameCategory } from '../data'
@@ -8,7 +8,7 @@ type AllCategoriesPageProps = {
   selectedCategoryId: string
   onBack: () => void
   onSelectCategory: (categoryId: string) => void
-  onNavigate: (page: 'home' | 'games') => void
+  onNavigate: (page: AppPage) => void
 }
 
 function AllCategoriesPage({

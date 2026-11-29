@@ -1,15 +1,19 @@
 import { useState } from 'react'
+import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
-
-type Page = 'home' | 'games'
+import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 
 function App() {
-  const [page, setPage] = useState<Page>('home')
+  const [page, setPage] = useState<AppPage>('home')
 
   if (page === 'games') {
     return <GamesPage onNavigate={setPage} />
+  }
+
+  if (page === 'how-to-play') {
+    return <HowToPlayPage onNavigate={setPage} />
   }
 
   return (

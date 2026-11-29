@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import BottomNavigation from '../../components/BottomNavigation'
+import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import AllCategoriesPage from './components/AllCategoriesPage'
 import CategorySelector from './components/CategorySelector'
 import ChallengeList from './components/ChallengeList'
@@ -8,7 +8,7 @@ import { categories, getChallengesForCategory } from './data'
 import './games.css'
 
 type GamesPageProps = {
-  onNavigate: (page: 'home' | 'games') => void
+  onNavigate: (page: AppPage) => void
 }
 
 function GamesPage({ onNavigate }: GamesPageProps) {

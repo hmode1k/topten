@@ -1,4 +1,4 @@
-type AppPage = 'home' | 'games'
+export type AppPage = 'home' | 'games' | 'how-to-play'
 
 type BottomNavigationProps = {
   activePage: AppPage
@@ -22,7 +22,9 @@ function BottomNavigation({
   return (
     <nav className={`bottom-nav bottom-nav--${layout}`} aria-label="التنقل الرئيسي">
       {navigationItems.map((item) => {
-        const page = item.id === 'home' || item.id === 'games' ? item.id : null
+        const page = item.id === 'home' || item.id === 'games' || item.id === 'how-to-play'
+          ? item.id
+          : null
         const isActive = item.id === activePage
 
         return (
