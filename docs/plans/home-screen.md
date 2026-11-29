@@ -55,3 +55,10 @@
 - Panel spacing correction: `447a722` (`fix(home): inset central panel and regroup actions`) adds a purple inset around the dark hero panel and places the action buttons and leaderboard below it.
 - The sign-in button is visual only for now; authentication can pass an `avatarUrl` to `AccountControl` to show a circular profile image.
 - Lint was skipped at the user's request. No tests were run.
+
+## Follow-up: cabinet and navigation spacing
+
+- [x] Match the home screen navigation to the wide bottom navigation used on the games page.
+- [x] Narrow the cabinet, leave a clear gap above the navigation, and remove the corner stud decorations.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `672c7ec` (`fix(home): match games navigation layout`).

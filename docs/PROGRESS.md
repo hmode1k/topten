@@ -15,6 +15,8 @@
 5. `cb8843d` — `fix(home): balance mascot and home layout`
 6. `447a722` — `fix(home): inset central panel and regroup actions`
 
+- `672c7ec` — `fix(home): match games navigation layout`
+
 - Games and challenge selection: reusable category/challenge components, four sample categories, six sample challenges, a show-all page, and a scrollable challenge list.
 
 ### Games page commits
