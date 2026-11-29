@@ -23,6 +23,8 @@
 2. `8e5f200` — `feat(games): route home actions to game screen`
 3. `9925a69` — `feat(games): add category and challenge selection`
 
+4. `b84362a` — `fix(games): clean up category and challenge cards`
+
 ## Left
 
 - Add later screens one design at a time.

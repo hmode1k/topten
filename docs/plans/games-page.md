@@ -57,3 +57,11 @@
 - In the 720px browser preview, Start playing and the Games tab both opened the page, all six sample challenges were visible, and Show all categories opened the category directory.
 - Categories and challenges currently come from typed sample records in `src/features/games/data.ts`; Supabase remains a later integration step.
 - Lint was skipped at the user's request. No tests were run.
+
+## Follow-up: card cleanup
+
+- [x] Slightly reduce the games header and mascot sizing.
+- [x] Remove category and challenge availability labels while keeping status data for availability behavior.
+- [x] Place the challenge number badge before its title in RTL order and render it with a pixel grid and stepped edges.
+- [x] Production build passed; tests and the dev server were skipped at the user's request.
+- Code commit: `b84362a` (`fix(games): clean up category and challenge cards`).
