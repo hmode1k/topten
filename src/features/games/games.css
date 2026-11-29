@@ -352,6 +352,34 @@
   min-height: clamp(82px, 12svh, 132px);
 }
 
+.games-page__content:not(.games-page__content--directory) > .games-header {
+  height: clamp(96px, 12svh, 132px);
+  min-height: 0;
+  flex: 0 0 auto;
+}
+
+.games-page__content:not(.games-page__content--directory) > .games-header .games-header__art {
+  width: clamp(38px, 4.5svh, 48px);
+  height: clamp(38px, 4.5svh, 48px);
+  flex: 0 0 auto;
+}
+
+.games-page__content:not(.games-page__content--directory) > .games-header .games-header__art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+.games-page__content:not(.games-page__content--directory) > .games-header .games-header__copy h1 {
+  font-size: clamp(28px, 4svh, 44px);
+  line-height: 1.1;
+}
+
+.games-page__content:not(.games-page__content--directory) > .games-header .games-header__copy p {
+  margin-block-start: 4px;
+  font-size: clamp(14px, 1.8svh, 20px);
+}
+
 @media (max-height: 800px) {
   .games-page__content {
     gap: 6px;
@@ -399,6 +427,17 @@
 
   .challenge-card__footer {
     font-size: clamp(10px, 1.3svh, 13px);
+  }
+}
+
+@media (max-height: 800px) {
+  .games-page__content:not(.games-page__content--directory) > .games-header {
+    height: clamp(82px, 11svh, 100px);
+  }
+
+  .games-page__content:not(.games-page__content--directory) > .games-header .games-header__art {
+    width: clamp(36px, 4.2svh, 42px);
+    height: clamp(36px, 4.2svh, 42px);
   }
 }
 
@@ -466,5 +505,14 @@
 
   .bottom-nav--page .bottom-nav__item {
     min-height: 38px;
+  }
+
+  .games-page__content:not(.games-page__content--directory) > .games-header {
+    height: 60px;
+  }
+
+  .games-page__content:not(.games-page__content--directory) > .games-header .games-header__art {
+    width: 32px;
+    height: 32px;
   }
 }
