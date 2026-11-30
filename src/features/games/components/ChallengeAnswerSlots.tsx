@@ -1,14 +1,28 @@
-const answerCount = 10
+import type { DemoAnswer } from '../demoAnswers'
 
-function ChallengeAnswerSlots() {
+type ChallengeAnswerSlotsProps = {
+  answers: DemoAnswer[]
+  foundAnswerIds: string[]
+}
+
+function ChallengeAnswerSlots({ answers, foundAnswerIds }: ChallengeAnswerSlotsProps) {
   return (
     <section className="challenge-answer-grid" aria-label="خانات الإجابات">
-      {Array.from({ length: answerCount }, (_, index) => (
-        <div className="challenge-answer-slot" key={index}>
-          <span className="challenge-answer-slot__number">{index + 1}</span>
-          <span className="challenge-answer-slot__placeholder" aria-hidden="true">؟؟؟</span>
-        </div>
-      ))}
+      {answers.map((answer, index) => {
+        const isAnswered = foundAnswerIds.includes(answer.id)
+
+        return (
+          <div
+            className={`challenge-answer-slot${isAnswered ? ' is-answered' : ''}`}
+            key={answer.id}
+          >
+            <span className="challenge-answer-slot__number">{index + 1}</span>
+            <span className="challenge-answer-slot__placeholder">
+              {isAnswered ? answer.label : '؟؟؟'}
+            </span>
+          </div>
+        )
+      })}
     </section>
   )
 }

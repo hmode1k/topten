@@ -35,7 +35,6 @@ export const challenges: GameChallenge[] = [
     description: 'كريبر، إندرمان، زومبي... كم موب بتعرف؟',
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
-    result: 'won',
   },
   {
     id: 'minecraft-blocks',

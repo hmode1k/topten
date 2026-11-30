@@ -5,7 +5,7 @@ import CategorySelector from './components/CategorySelector'
 import ChallengeList from './components/ChallengeList'
 import ChallengePlayPage from './ChallengePlayPage'
 import GamesHeader from './components/GamesHeader'
-import { categories, getChallengesForCategory, type GameChallenge } from './data'
+import { categories, getChallengesForCategory, type ChallengeResult, type GameChallenge } from './data'
 import './games.css'
 
 type GamesPageProps = {
@@ -16,8 +16,12 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState('minecraft')
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [activeChallenge, setActiveChallenge] = useState<GameChallenge | null>(null)
+  const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? categories[0]
-  const challenges = getChallengesForCategory(selectedCategory.id)
+  const challenges = getChallengesForCategory(selectedCategory.id).map((challenge) => ({
+    ...challenge,
+    result: challengeResults[challenge.id] ?? challenge.result,
+  }))
 
   if (showAllCategories) {
     return (
@@ -41,6 +45,12 @@ function GamesPage({ onNavigate }: GamesPageProps) {
         category={selectedCategory}
         onBack={() => setActiveChallenge(null)}
         onNavigate={onNavigate}
+        onResult={(challengeId, result) => {
+          setChallengeResults((currentResults) => ({
+            ...currentResults,
+            [challengeId]: currentResults[challengeId] === 'won' ? 'won' : result,
+          }))
+        }}
       />
     )
   }
