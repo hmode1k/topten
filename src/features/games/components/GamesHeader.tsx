@@ -4,7 +4,7 @@ type GamesHeaderProps = {
   mascotSrc?: string
 }
 
-function GamesHeader({ title, subtitle, mascotSrc = '/assets/mascot.png' }: GamesHeaderProps) {
+function GamesHeader({ title, subtitle, mascotSrc = '/assets/games-mascot.png' }: GamesHeaderProps) {
   return (
     <header className="games-header">
       <div className="games-header__art" aria-hidden="true">

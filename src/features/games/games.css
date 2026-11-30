@@ -10,12 +10,9 @@
   overflow: hidden;
   padding: 8px 16px;
   background-color: #100820;
-  background-image:
-    radial-gradient(circle, #281147 0 8px, transparent 9px),
-    radial-gradient(circle, #16252d 0 6px, transparent 7px),
-    radial-gradient(circle, #21103c 0 5px, transparent 6px);
-  background-position: 30px 40px, 105px 112px, 0 0;
-  background-size: 160px 160px, 224px 224px, 80px 80px;
+  background-image: url('/background-tile.jpg');
+  background-repeat: repeat;
+  background-position: 0 0;
   color: #f4edff;
   font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
 }
@@ -50,7 +47,6 @@
   max-height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
-  mix-blend-mode: screen;
 }
 
 .games-header__copy {
@@ -322,6 +318,10 @@
 .directory-heading .games-header {
   width: 100%;
   flex: 0 0 auto;
+}
+
+.directory-heading .games-header__art {
+  flex-basis: clamp(60px, 11vw, 105px);
 }
 
 .text-button--back {
@@ -929,4 +929,21 @@
     width: 40px;
     height: 40px;
   }
+}
+
+.games-page__content.games-page__content--main > .games-header .games-header__art {
+  width: clamp(60px, 11vw, 105px);
+  height: 100%;
+  flex-basis: clamp(60px, 11vw, 105px);
+}
+
+.games-page__content.games-page__content--main > .games-header .games-header__art img {
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.directory-heading .games-header__art img,
+.games-page__content.games-page__content--main > .games-header .games-header__art img {
+  width: 60%;
 }

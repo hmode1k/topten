@@ -57,7 +57,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
 
   return (
     <main className="games-page" lang="ar" dir="rtl">
-      <div className="games-page__content">
+      <div className="games-page__content games-page__content--main">
         <GamesHeader
           title="ابدأ اللعب"
           subtitle="اختر لعبة وبعدين التحدي"

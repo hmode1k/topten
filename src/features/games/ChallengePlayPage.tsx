@@ -141,6 +141,11 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
       <BottomNavigation activePage="games" onNavigate={onNavigate} />
       {outcome && (
         <div className="challenge-result-overlay">
+          <audio
+            autoPlay
+            loop={false}
+            src={outcome === 'won' ? '/audio-win.mp3' : '/audio-lose.mp3'}
+          />
           <section
             aria-label={outcome === 'won' ? 'فزت بالتحدي' : 'خسرت التحدي'}
             aria-modal="true"

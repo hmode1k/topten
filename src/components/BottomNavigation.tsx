@@ -8,11 +8,11 @@ type BottomNavigationProps = {
 }
 
 const navigationItems = [
-  { id: 'home', label: 'الرئيسية', icon: '⌂' },
-  { id: 'games', label: 'الألعاب', icon: '▤' },
-  { id: 'today', label: 'اليوم', icon: 'ϟ' },
-  { id: 'leaders', label: 'المتصدرون', icon: '♜' },
-  { id: 'how-to-play', label: 'كيف ألعب', icon: '⚑' },
+  { id: 'how-to-play', label: 'كيف ألعب', icon: '/navicons/howto.svg', activeIcon: '/navicons/howto-green.svg' },
+  { id: 'games', label: 'الألعاب', icon: '/navicons/games.svg', activeIcon: '/navicons/games-green.svg' },
+  { id: 'home', label: 'الرئيسية', icon: '/navicons/home.svg', activeIcon: '/navicons/home-green.svg' },
+  { id: 'today', label: 'اليوم', icon: '/navicons/today.svg', activeIcon: '/navicons/today-green.svg' },
+  { id: 'leaders', label: 'المتصدرون', icon: '/navicons/leaderboard.svg', activeIcon: '/navicons/leaderboard-green.svg' },
 ] as const
 
 function BottomNavigation({
@@ -36,7 +36,12 @@ function BottomNavigation({
             disabled={page === null}
             onClick={() => page && onNavigate(page)}
           >
-            <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+            <img
+              alt=""
+              aria-hidden="true"
+              className="nav-icon"
+              src={isActive ? item.activeIcon : item.icon}
+            />
             <span>{item.label}</span>
           </button>
         )

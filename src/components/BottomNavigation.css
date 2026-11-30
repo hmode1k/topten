@@ -26,15 +26,19 @@
   border: clamp(2px, 0.4svh, 3px) solid #090515;
   border-bottom-width: clamp(4px, 0.7svh, 6px);
   background: #5421a1;
+  box-shadow: 0 4px 0 #150b2f, inset 0 -4px 0 rgb(9 5 21 / 22%);
   color: #f4edff;
   font-size: clamp(8px, 1.6svh, 14px);
   font-weight: 700;
   cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease;
 }
 
 .bottom-nav__item[aria-current="page"] {
   border-color: #42dc7f;
   background: #803ef2;
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #150b2f, inset 0 -3px 0 rgb(9 5 21 / 22%);
 }
 
 .bottom-nav__item:focus-visible {
@@ -43,9 +47,10 @@
 }
 
 .nav-icon {
-  font-family: Arial, sans-serif;
-  font-size: clamp(16px, 4svh, 24px);
-  line-height: 1;
+  display: block;
+  width: clamp(16px, 4svh, 24px);
+  height: clamp(16px, 4svh, 24px);
+  object-fit: contain;
 }
 
 @media (max-height: 520px) {
@@ -65,6 +70,7 @@
   }
 
   .nav-icon {
-    font-size: 14px;
+    width: 14px;
+    height: 14px;
   }
 }

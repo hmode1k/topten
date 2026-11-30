@@ -75,12 +75,9 @@
   padding: 8px 12px;
   overflow: hidden;
   background-color: #100820;
-  background-image:
-    radial-gradient(circle, #281147 0 8px, transparent 9px),
-    radial-gradient(circle, #16252d 0 6px, transparent 7px),
-    radial-gradient(circle, #21103c 0 5px, transparent 6px);
-  background-position: 30px 40px, 105px 112px, 0 0;
-  background-size: 160px 160px, 224px 224px, 80px 80px;
+  background-image: url('/background-tile.jpg');
+  background-repeat: repeat;
+  background-position: 0 0;
   color: #f4edff;
   font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
 }
@@ -163,11 +160,11 @@
 }
 
 .mascot {
-  width: min(240px, 50vw, 32svh);
+  width: min(220px, 46vw, 30svh);
   max-height: 95%;
   object-fit: contain;
   image-rendering: pixelated;
-  mix-blend-mode: screen;
+  transform: translateY(-8px);
 }
 
 .sparkle {
@@ -283,8 +280,9 @@
   }
 
   .mascot {
-    width: min(70px, 20vw);
+    width: min(64px, 18vw);
     max-height: 80%;
+    transform: translateY(-2px);
   }
 
   .game-title {
