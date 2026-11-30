@@ -474,7 +474,7 @@
 .challenge-answer-slot.is-answered .challenge-answer-slot__placeholder {
   overflow: hidden;
   color: var(--games-green);
-  font-size: clamp(14px, 2.4svh, 22px);
+  font-size: clamp(16px, 2.8svh, 26px);
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
