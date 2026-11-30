@@ -526,6 +526,35 @@
   outline-offset: 3px;
 }
 
+.challenge-guess__field.is-correct,
+.challenge-guess__field.is-wrong {
+  outline: 3px solid var(--games-green);
+  outline-offset: 3px;
+}
+
+.challenge-guess__field.is-correct {
+  border-color: var(--games-green);
+}
+
+.challenge-guess__field.is-wrong {
+  border-color: var(--games-red);
+  outline-color: var(--games-red);
+  animation: challenge-guess-shake 320ms steps(2, end);
+}
+
+@keyframes challenge-guess-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .challenge-guess__field.is-wrong {
+    animation: none;
+  }
+}
+
 .challenge-guess__field:disabled {
   opacity: 0.65;
 }

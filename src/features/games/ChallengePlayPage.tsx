@@ -4,7 +4,7 @@ import type { GameCategory, GameChallenge, ChallengeResult } from './data'
 import { demoChallengeAnswers, type DemoAnswer } from './demoAnswers'
 import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
 import ChallengeAttempts from './components/ChallengeAttempts'
-import ChallengeGuessInput from './components/ChallengeGuessInput'
+import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
 
 const maxStrikes = 5
@@ -78,14 +78,14 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
   const [strikes, setStrikes] = useState(0)
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
 
-  function submitGuess(guess: string) {
-    if (!answers || !guess.trim()) return
+  function submitGuess(guess: string): GuessResult {
+    if (!answers || !guess.trim()) return null
 
     const exactFound = answers.find(
       (answer) => foundAnswerIds.includes(answer.id)
         && [answer.label, ...answer.aliases].some((name) => normalizeGuess(name) === normalizeGuess(guess)),
     )
-    if (exactFound) return
+    if (exactFound) return null
 
     const answer = answerForGuess(guess, answers, foundAnswerIds)
     if (answer) {
@@ -97,7 +97,7 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
         onResult(challenge.id, 'won')
       }
 
-      return
+      return 'correct'
     }
 
     const nextStrikes = strikes + 1
@@ -106,6 +106,8 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
       setOutcome('lost')
       onResult(challenge.id, 'lost')
     }
+
+    return 'wrong'
   }
 
   function retryChallenge() {

@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+
+export type GuessResult = 'correct' | 'wrong' | null
 
 type ChallengeGuessInputProps = {
   prompt: string
   disabled?: boolean
-  onGuess: (guess: string) => void
+  onGuess: (guess: string) => GuessResult
 }
 
 function ChallengeGuessInput({
@@ -12,13 +14,21 @@ function ChallengeGuessInput({
   onGuess,
 }: ChallengeGuessInputProps) {
   const [guess, setGuess] = useState('')
+  const [guessResult, setGuessResult] = useState<GuessResult>(null)
+  const feedbackTimeout = useRef<number | undefined>(undefined)
+
+  useEffect(() => () => window.clearTimeout(feedbackTimeout.current), [])
 
   function submitGuess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (disabled) return
 
-    onGuess(guess)
+    const result = onGuess(guess)
     setGuess('')
+    setGuessResult(null)
+    window.requestAnimationFrame(() => setGuessResult(result))
+    window.clearTimeout(feedbackTimeout.current)
+    feedbackTimeout.current = window.setTimeout(() => setGuessResult(null), 700)
   }
 
   return (
@@ -28,7 +38,7 @@ function ChallengeGuessInput({
         <input
           aria-label="اكتب اسم إجابتك"
           autoComplete="off"
-          className="challenge-guess__field"
+          className={`challenge-guess__field${guessResult ? ` is-${guessResult}` : ''}`}
           disabled={disabled}
           onChange={(event) => setGuess(event.target.value)}
           placeholder="اكتب اسم موب..."
