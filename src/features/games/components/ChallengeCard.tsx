@@ -9,15 +9,12 @@ type ChallengeCardProps = {
 }
 
 function ChallengeCard({ challenge, onSelect }: ChallengeCardProps) {
-  const unavailable = challenge.status !== 'available'
-
   const resultClass = challenge.result ? ` challenge-card--${challenge.result}` : ''
 
   return (
     <button
-      className={`challenge-card${unavailable ? ' challenge-card--soon' : ''}${resultClass}`}
+      className={`challenge-card${resultClass}`}
       type="button"
-      disabled={unavailable}
       onClick={() => onSelect(challenge)}
     >
       <ChallengeNumberBadge result={challenge.result} />

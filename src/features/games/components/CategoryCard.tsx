@@ -7,13 +7,10 @@ type CategoryCardProps = {
 }
 
 function CategoryCard({ category, selected = false, onSelect }: CategoryCardProps) {
-  const unavailable = category.status !== 'available'
-
   return (
     <button
-      className={`category-card category-card--${category.status}${selected ? ' is-selected' : ''}`}
+      className={`category-card${selected ? ' is-selected' : ''}`}
       type="button"
-      disabled={unavailable}
       aria-pressed={selected}
       onClick={() => onSelect?.(category.id)}
     >

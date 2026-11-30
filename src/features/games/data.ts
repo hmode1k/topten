@@ -1,12 +1,12 @@
-export type CategoryStatus = 'available' | 'trending' | 'coming-soon'
-export type ChallengeStatus = 'available' | 'coming-soon'
+
+
 export type ChallengeDifficulty = 'easy' | 'medium' | 'hard'
 export type ChallengeResult = 'won' | 'lost'
 
 export type GameCategory = {
   id: string
   name: string
-  status: CategoryStatus
+
 }
 
 export type GameChallenge = {
@@ -16,15 +16,15 @@ export type GameChallenge = {
   description: string
   difficulty: ChallengeDifficulty
   difficultyLabel: string
-  status: ChallengeStatus
+
   result?: ChallengeResult
 }
 
 export const categories: GameCategory[] = [
-  { id: 'minecraft', name: 'ماينكرافت', status: 'available' },
-  { id: 'gta-6', name: 'GTA 6', status: 'available' },
-  { id: 'fortnite', name: 'فورتنايت', status: 'coming-soon' },
-  { id: 'roblox', name: 'روبلوكس', status: 'available' },
+  { id: 'minecraft', name: 'ماينكرافت' },
+  { id: 'gta-6', name: 'GTA 6' },
+  { id: 'fortnite', name: 'فورتنايت' },
+  { id: 'roblox', name: 'روبلوكس' },
 ]
 
 export const challenges: GameChallenge[] = [
@@ -35,7 +35,6 @@ export const challenges: GameChallenge[] = [
     description: 'كريبر، إندرمان، زومبي... كم موب بتعرف؟',
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
-    status: 'available',
     result: 'won',
   },
   {
@@ -45,7 +44,6 @@ export const challenges: GameChallenge[] = [
     description: 'أشهر البلوكات اللي بنستخدمها كل يوم.',
     difficulty: 'easy',
     difficultyLabel: 'سهل',
-    status: 'coming-soon',
   },
   {
     id: 'minecraft-tools',
@@ -54,7 +52,6 @@ export const challenges: GameChallenge[] = [
     description: 'من السيف الخشبي للنترايت.',
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
-    status: 'coming-soon',
   },
   {
     id: 'minecraft-biomes',
@@ -63,7 +60,6 @@ export const challenges: GameChallenge[] = [
     description: 'غابات، صحارى، وجبال متجمدة.',
     difficulty: 'hard',
     difficultyLabel: 'صعب',
-    status: 'coming-soon',
   },
   {
     id: 'minecraft-ores',
@@ -72,7 +68,6 @@ export const challenges: GameChallenge[] = [
     description: 'الموارد اللي بنحفر عليها.',
     difficulty: 'easy',
     difficultyLabel: 'سهل',
-    status: 'coming-soon',
   },
   {
     id: 'minecraft-achievements',
@@ -81,7 +76,6 @@ export const challenges: GameChallenge[] = [
     description: 'الإنجازات الأصعب بالعالم.',
     difficulty: 'hard',
     difficultyLabel: 'صعب',
-    status: 'coming-soon',
   },
   // Placeholder challenges for testing category selection and scrolling.
   {
@@ -91,7 +85,6 @@ export const challenges: GameChallenge[] = [
     description: 'أسئلة سريعة عن النجاة والاستكشاف.',
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
-    status: 'available',
     result: 'lost',
   },
   {
@@ -101,7 +94,6 @@ export const challenges: GameChallenge[] = [
     description: 'خمّن تفاصيل البناء من التلميحات.',
     difficulty: 'easy',
     difficultyLabel: 'سهل',
-    status: 'available',
   },
   {
     id: 'minecraft-secrets',
@@ -110,7 +102,6 @@ export const challenges: GameChallenge[] = [
     description: 'تحديات إضافية لتجربة قائمة أطول.',
     difficulty: 'hard',
     difficultyLabel: 'صعب',
-    status: 'coming-soon',
   },
   {
     id: 'gta-cars',
@@ -119,7 +110,6 @@ export const challenges: GameChallenge[] = [
     description: 'تعرّف على السيارات من تلميحات قصيرة.',
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
-    status: 'available',
     result: 'won',
   },
   {
@@ -129,7 +119,6 @@ export const challenges: GameChallenge[] = [
     description: 'رتّب أشهر المهمات في تحدٍ سريع.',
     difficulty: 'hard',
     difficultyLabel: 'صعب',
-    status: 'available',
   },
   {
     id: 'gta-characters',
@@ -138,7 +127,6 @@ export const challenges: GameChallenge[] = [
     description: 'تحديات تجريبية عن شخصيات اللعبة.',
     difficulty: 'easy',
     difficultyLabel: 'سهل',
-    status: 'coming-soon',
   },
   {
     id: 'roblox-games',
@@ -147,7 +135,6 @@ export const challenges: GameChallenge[] = [
     description: 'اكتشف الألعاب من وصفها المختصر.',
     difficulty: 'easy',
     difficultyLabel: 'سهل',
-    status: 'available',
     result: 'lost',
   },
   {
@@ -157,7 +144,6 @@ export const challenges: GameChallenge[] = [
     description: 'تحديات تجريبية عن العناصر داخل اللعبة.',
     difficulty: 'medium',
     difficultyLabel: 'متوسط',
-    status: 'available',
   },
   {
     id: 'roblox-avatars',
@@ -166,7 +152,6 @@ export const challenges: GameChallenge[] = [
     description: 'اختبر أفكارك عن الشخصيات والتصاميم.',
     difficulty: 'hard',
     difficultyLabel: 'صعب',
-    status: 'coming-soon',
   },
 ]
 
