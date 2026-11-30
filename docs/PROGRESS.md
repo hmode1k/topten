@@ -58,9 +58,21 @@
 ## Known issues
 
 - The lint command is skipped at the user's request due to existing lint errors.
-- Sign-in is not connected to an authentication provider yet.
-- Games categories and challenges are sample data; Supabase integration is still pending.
-- Tests and a standalone `typecheck` script are not configured in `package.json`.
+- No automated tests yet (vitest and testing-library are installed but there is no `test` script or test files).
+- Anonymous (guest) sign-ins are unlimited, so hearts can be reset with a new guest account. Postponed on purpose; fix is CAPTCHA (Turnstile) in Supabase Auth.
+- Reloading the page during a challenge ends that run (the run id is not saved), and opening the home screen in another tab closes any open run.
+- No security headers yet (CSP, frame-ancestors); depends on where the site is hosted.
+- Supabase dashboard settings to check: only `public` is an exposed schema, Site URL and Redirect URLs list only the real domain, minimum password length is 8.
+- Challenge answers are added directly in Supabase (not through migrations) so they stay out of the public repo. Only `minecraft-mobs` has demo answers in migrations.
+
+### Security hardening commits (branch `fix/security-hardening`)
+
+1. `chore(security)` — ignore `.env` files, add `.env.example`
+2. `fix(game)` — guess limited to 80 characters (migration `202611300005`)
+3. `fix(game)` — removed the `pagehide` handler that ended runs on tab switch
+4. `fix(app)` — friendly screen when Supabase env vars are missing
+5. `fix(auth)` — 8-character passwords, name length cap, guest upgrade message
+6. `chore` — `typecheck` script and this file
 
 ## Noticed
 
