@@ -330,7 +330,7 @@
 
 .challenge-play-page__content {
   gap: clamp(5px, 0.8svh, 9px);
-  padding-block: 0 clamp(98px, 14svh, 126px);
+  padding-block: 0 clamp(124px, 16svh, 150px);
   transform: translateY(-8px);
 }
 
