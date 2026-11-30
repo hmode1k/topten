@@ -142,30 +142,30 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
       {outcome && (
         <div className="challenge-result-overlay">
           <section
-            aria-labelledby="challenge-result-title"
+            aria-label={outcome === 'won' ? 'فزت بالتحدي' : 'خسرت التحدي'}
             aria-modal="true"
             className={`challenge-result-card is-${outcome}`}
             role="dialog"
           >
-            <span className="challenge-result-card__eyebrow">
-              {outcome === 'won' ? 'أحسنت!' : 'انتهت اللعبة'}
-            </span>
-            <h2 id="challenge-result-title">
-              {outcome === 'won' ? 'فزت بالتحدي!' : 'خسرت التحدي'}
-            </h2>
-            <p>
-              {outcome === 'won'
-                ? 'وجدت جميع الإجابات العشر.'
-                : `وجدت ${foundAnswerIds.length} من ${answers?.length ?? 10} إجابات.`}
-            </p>
-            <div className="challenge-result-card__actions">
-              <button className="pixel-button pixel-button--play" onClick={retryChallenge} type="button">
-                العب مرة أخرى
-              </button>
-              <button className="challenge-play-back" onClick={onBack} type="button">
-                العودة للتحديات
-              </button>
-            </div>
+            <video
+              aria-hidden="true"
+              autoPlay
+              className="challenge-result-card__video"
+              playsInline
+              src={outcome === 'won' ? '/videos/win-card.webm' : '/videos/lose-full.webm'}
+            />
+            <button
+              aria-label="العب مرة ثانية"
+              className="challenge-result-card__action challenge-result-card__action--retry"
+              onClick={retryChallenge}
+              type="button"
+            />
+            <button
+              aria-label="كل التحديات"
+              className="challenge-result-card__action challenge-result-card__action--back"
+              onClick={onBack}
+              type="button"
+            />
           </section>
         </div>
       )}
