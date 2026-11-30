@@ -4,7 +4,7 @@ import type { GameCategory, GameChallenge, ChallengeResult } from './data'
 import { demoChallengeAnswers, type DemoAnswer } from './demoAnswers'
 import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
 import ChallengeAttempts from './components/ChallengeAttempts'
-import ChallengeGuessInput, { type ChallengeGuessFeedback } from './components/ChallengeGuessInput'
+import ChallengeGuessInput from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
 
 const maxStrikes = 5
@@ -78,15 +78,14 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
   const [strikes, setStrikes] = useState(0)
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
 
-  function submitGuess(guess: string): ChallengeGuessFeedback {
-    if (!answers) return { kind: 'info', message: 'قائمة الإجابات التجريبية غير متوفرة لهذا التحدي بعد.' }
-    if (!guess.trim()) return { kind: 'info', message: 'اكتب تخمينك أولاً.' }
+  function submitGuess(guess: string) {
+    if (!answers || !guess.trim()) return
 
     const exactFound = answers.find(
       (answer) => foundAnswerIds.includes(answer.id)
         && [answer.label, ...answer.aliases].some((name) => normalizeGuess(name) === normalizeGuess(guess)),
     )
-    if (exactFound) return { kind: 'info', message: 'لقد وجدنا هذه الإجابة بالفعل.' }
+    if (exactFound) return
 
     const answer = answerForGuess(guess, answers, foundAnswerIds)
     if (answer) {
@@ -96,10 +95,9 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
       if (nextFoundIds.length === answers.length) {
         setOutcome('won')
         onResult(challenge.id, 'won')
-        return { kind: 'success', message: 'إجابة صحيحة! أكملت التحدي.' }
       }
 
-      return { kind: 'success', message: `إجابة صحيحة: ${answer.label}` }
+      return
     }
 
     const nextStrikes = strikes + 1
@@ -107,10 +105,7 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
     if (nextStrikes >= maxStrikes) {
       setOutcome('lost')
       onResult(challenge.id, 'lost')
-      return { kind: 'error', message: 'إجابة خاطئة. انتهت المحاولات.' }
     }
-
-    return { kind: 'error', message: `إجابة خاطئة. ${nextStrikes} من ${maxStrikes} أخطاء.` }
   }
 
   function retryChallenge() {
@@ -138,9 +133,6 @@ function ChallengePlayPage({ challenge, category, onBack, onNavigate, onResult }
         <ChallengeGuessInput
           prompt={challenge.description}
           disabled={!answers || outcome !== null}
-          initialFeedback={!answers
-            ? { kind: 'info', message: 'الإجابات التجريبية متوفرة حالياً لتحدي توب 10 موب فقط.' }
-            : undefined}
           onGuess={submitGuess}
         />
       </div>

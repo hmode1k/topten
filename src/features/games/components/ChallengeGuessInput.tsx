@@ -1,31 +1,23 @@
 import { useState, type FormEvent } from 'react'
 
-export type ChallengeGuessFeedback = {
-  message: string
-  kind: 'success' | 'error' | 'info'
-}
-
 type ChallengeGuessInputProps = {
   prompt: string
   disabled?: boolean
-  initialFeedback?: ChallengeGuessFeedback
-  onGuess: (guess: string) => ChallengeGuessFeedback
+  onGuess: (guess: string) => void
 }
 
 function ChallengeGuessInput({
   prompt,
   disabled = false,
-  initialFeedback,
   onGuess,
 }: ChallengeGuessInputProps) {
   const [guess, setGuess] = useState('')
-  const [feedback, setFeedback] = useState<ChallengeGuessFeedback | undefined>(initialFeedback)
 
   function submitGuess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (disabled) return
 
-    setFeedback(onGuess(guess))
+    onGuess(guess)
     setGuess('')
   }
 
@@ -54,11 +46,6 @@ function ChallengeGuessInput({
           </svg>
         </button>
       </form>
-      {feedback && (
-        <p className={`challenge-guess__feedback is-${feedback.kind}`} role="status">
-          {feedback.message}
-        </p>
-      )}
     </section>
   )
 }
