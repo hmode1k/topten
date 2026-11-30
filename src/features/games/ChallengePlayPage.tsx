@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import type { GameCategory, GameChallenge, ChallengeResult } from './data'
 import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
@@ -6,7 +6,6 @@ import ChallengeAttempts from './components/ChallengeAttempts'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
-import { abandonChallengeRun } from '../hearts/api'
 
 const answerSlotCount = 10
 
@@ -26,17 +25,6 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
-
-  useEffect(() => {
-    function abandonOnPageExit() {
-      void abandonChallengeRun(runId).catch(() => {
-        // The next authenticated request will close any unfinished run if page exit interrupts this call.
-      })
-    }
-
-    window.addEventListener('pagehide', abandonOnPageExit)
-    return () => window.removeEventListener('pagehide', abandonOnPageExit)
-  }, [runId])
 
   async function submitGuess(guess: string): Promise<GuessResult> {
     if (!guess.trim() || outcome !== null) return null
