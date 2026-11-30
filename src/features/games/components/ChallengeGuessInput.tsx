@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 export type GuessResult = 'correct' | 'wrong' | null
 
+// Keep in sync with the length check in supabase/migrations/202611300005_limit_guess_length.sql
+export const MAX_GUESS_LENGTH = 80
+
 type ChallengeGuessInputProps = {
   prompt: string
   disabled?: boolean
@@ -50,6 +53,7 @@ function ChallengeGuessInput({
           autoComplete="off"
           className={`challenge-guess__field${guessResult ? ` is-${guessResult}` : ''}`}
           disabled={disabled || submitting}
+          maxLength={MAX_GUESS_LENGTH}
           onChange={(event) => setGuess(event.target.value)}
           placeholder="اكتب تخمينك..."
           type="text"
