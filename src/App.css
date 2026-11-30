@@ -166,7 +166,7 @@
   inset-block-start: 10px;
   inset-inline-start: 10px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
   max-width: calc(100vw - 20px);
   padding: 7px 9px;
@@ -192,7 +192,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
+  gap: 2px;
 }
 
 .home-player-status__name {
@@ -201,7 +201,7 @@
   color: #fff;
   font-size: clamp(18px, 2.8svh, 23px);
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1;
   text-overflow: ellipsis;
   text-shadow: 2px 2px 0 var(--ink);
   white-space: nowrap;
@@ -209,14 +209,20 @@
 
 .home-player-status__hearts {
   display: block;
-  width: clamp(82px, 24vw, 112px);
+  width: clamp(78px, 23vw, 104px);
   height: auto;
   image-rendering: pixelated;
 }
 
+.home-player-status__meter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .home-player-status__loading {
   display: block;
-  width: clamp(82px, 24vw, 112px);
+  width: clamp(78px, 23vw, 104px);
   height: 38px;
   border: 3px solid var(--ink);
   background: #21163f;
@@ -225,11 +231,12 @@
 
 .home-player-status__reset {
   color: #c9b6f2;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1.2;
   text-shadow: 1px 1px 0 var(--ink);
+  white-space: nowrap;
 }
 
 .account-control--profile img {

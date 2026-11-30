@@ -93,18 +93,20 @@ function PlayerStatusBar() {
       <AccountControl />
       <div className="home-player-status__details">
         <span className="home-player-status__name" title={displayName}>{displayName}</span>
-        {hearts === null ? (
-          <span aria-label={loadFailed ? 'تعذّر تحميل القلوب' : 'جارٍ تحميل القلوب'} className="home-player-status__loading" />
-        ) : (
-          <img
-            alt={`${hearts} من 3 قلوب`}
-            className="home-player-status__hearts"
-            src={`/assets/hearts-${hearts}.png`}
-          />
-        )}
-        <span className="home-player-status__reset" dir="ltr" lang="en">
-          Reset in: {resetCountdown || '—'}
-        </span>
+        <div className="home-player-status__meter">
+          {hearts === null ? (
+            <span aria-label={loadFailed ? 'تعذّر تحميل القلوب' : 'جارٍ تحميل القلوب'} className="home-player-status__loading" />
+          ) : (
+            <img
+              alt={`${hearts} من 3 قلوب`}
+              className="home-player-status__hearts"
+              src={`/assets/hearts-${hearts}.png`}
+            />
+          )}
+          <span className="home-player-status__reset" dir="ltr" lang="en">
+            Reset in: {resetCountdown || '—'}
+          </span>
+        </div>
       </div>
     </section>
   )
