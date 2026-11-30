@@ -29,8 +29,9 @@ function PlayerStatusBar() {
   }, [userId])
 
   const metadataName = user?.user_metadata?.display_name
+  // user_metadata is editable by the player, so treat it as display text only and cap its length.
   const displayName = typeof metadataName === 'string' && metadataName.trim()
-    ? metadataName.trim()
+    ? metadataName.trim().slice(0, 30)
     : user?.email?.split('@')[0] || 'ضيف'
 
   return (

@@ -9,6 +9,9 @@ type AuthDialogProps = {
 
 type FormMode = 'sign-in' | 'sign-up'
 
+const MIN_PASSWORD_LENGTH = 8
+const MAX_DISPLAY_NAME_LENGTH = 20
+
 function AuthDialog({ initialView, user }: AuthDialogProps) {
   const [view, setView] = useState(initialView)
   const [mode, setMode] = useState<FormMode>('sign-in')
@@ -33,6 +36,10 @@ function AuthDialog({ initialView, user }: AuthDialogProps) {
       setError('كلمتا السر غير متطابقتين.')
       return
     }
+    if (mode === 'sign-up' && password.length < MIN_PASSWORD_LENGTH) {
+      setError(`كلمة السر لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`)
+      return
+    }
     setBusy(true)
     setError('')
 
@@ -51,6 +58,9 @@ function AuthDialog({ initialView, user }: AuthDialogProps) {
       setError(response.error.message)
     } else if (mode === 'sign-up' && !isGuest && !('session' in response.data && response.data.session)) {
       setError('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل.')
+    } else if (mode === 'sign-up' && isGuest && response.data.user?.new_email) {
+      // Upgrading a guest: the email only becomes active after the player opens the confirmation link.
+      setError('أرسلنا رابط تأكيد إلى بريدك الإلكتروني. افتحه لإكمال تسجيل حسابك.')
     }
     setBusy(false)
   }
@@ -125,6 +135,7 @@ function AuthDialog({ initialView, user }: AuthDialogProps) {
                   <input
                     autoComplete="nickname"
                     id="auth-display-name"
+                    maxLength={MAX_DISPLAY_NAME_LENGTH}
                     onChange={(event) => setDisplayName(event.target.value)}
                     placeholder="اكتب اسمك (اختياري)"
                     type="text"
@@ -146,7 +157,7 @@ function AuthDialog({ initialView, user }: AuthDialogProps) {
               <input
                 autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                 id="auth-password"
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
                 onChange={(event) => { setPassword(event.target.value); setError('') }}
                 placeholder="كلمة السر (6 أحرف على الأقل)"
                 required
@@ -159,7 +170,7 @@ function AuthDialog({ initialView, user }: AuthDialogProps) {
                   <input
                     autoComplete="new-password"
                     id="auth-confirm-password"
-                    minLength={6}
+                    minLength={MIN_PASSWORD_LENGTH}
                     onChange={(event) => { setConfirmPassword(event.target.value); setError('') }}
                     placeholder="أعد كتابة كلمة السر"
                     required
