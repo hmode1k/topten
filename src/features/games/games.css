@@ -474,10 +474,15 @@
 .challenge-answer-slot.is-answered .challenge-answer-slot__placeholder {
   overflow: hidden;
   color: var(--games-green);
-  font-size: clamp(12px, 1.9svh, 18px);
+  font-size: clamp(14px, 2.4svh, 22px);
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.challenge-answer-slot.is-answered .challenge-answer-slot__number {
+  background: var(--games-green);
+  color: var(--games-ink);
 }
 
 .challenge-guess {
