@@ -1,0 +1,189 @@
+import { useState, type FormEvent } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { supabase } from '../../lib/supabase'
+
+type AuthDialogProps = {
+  initialView: 'welcome' | 'form'
+  user: User | null
+}
+
+type FormMode = 'sign-in' | 'sign-up'
+
+function AuthDialog({ initialView, user }: AuthDialogProps) {
+  const [view, setView] = useState(initialView)
+  const [mode, setMode] = useState<FormMode>('sign-in')
+  const [displayName, setDisplayName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleGuest() {
+    setBusy(true)
+    setError('')
+    const { error: guestError } = await supabase.auth.signInAnonymously()
+    if (guestError) setError(guestError.message)
+    setBusy(false)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (mode === 'sign-up' && password !== confirmPassword) {
+      setError('كلمتا السر غير متطابقتين.')
+      return
+    }
+    setBusy(true)
+    setError('')
+
+    const isGuest = user?.is_anonymous === true
+    const response = mode === 'sign-up' && isGuest
+      ? await supabase.auth.updateUser({ email, password, data: { display_name: displayName.trim() } })
+      : mode === 'sign-up'
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: displayName.trim() } },
+          })
+        : await supabase.auth.signInWithPassword({ email, password })
+
+    if (response.error) {
+      setError(response.error.message)
+    } else if (mode === 'sign-up' && !isGuest && !('session' in response.data && response.data.session)) {
+      setError('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل.')
+    }
+    setBusy(false)
+  }
+
+  async function handleGoogle() {
+    setBusy(true)
+    setError('')
+    const response = user?.is_anonymous
+      ? await supabase.auth.linkIdentity({ provider: 'google' })
+      : await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin },
+        })
+    if (response.error) {
+      setError(response.error.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth-overlay" role="presentation">
+      <section
+        aria-labelledby="auth-title"
+        aria-modal="true"
+        className="auth-dialog"
+        dir="rtl"
+        lang="ar"
+        role="dialog"
+      >
+        {initialView === 'welcome' && view === 'form' && (
+          <button aria-label="رجوع" className="auth-dialog__close" onClick={() => setView('welcome')} type="button">
+            ‹
+          </button>
+        )}
+        {view === 'welcome' ? (
+          <div className="auth-welcome">
+            <h2 id="auth-title">أهلاً بك!</h2>
+            <p>سجّل دخولك لحفظ نتائجك، أو ابدأ اللعب كضيف.</p>
+            <button className="auth-primary" onClick={() => setView('form')} type="button">
+              تسجيل الدخول أو إنشاء حساب
+            </button>
+            <button className="auth-secondary" disabled={busy} onClick={handleGuest} type="button">
+              {busy ? 'لحظة من فضلك…' : 'المتابعة كضيف'}
+            </button>
+          </div>
+        ) : (
+          <>
+            <header className="auth-dialog__header">
+              <h2 id="auth-title">سجّل دخولك</h2>
+              <p>احفظ نتائجك وادخل قائمة المتصدرين</p>
+            </header>
+            <div className="auth-tabs" role="tablist" aria-label="نوع الحساب">
+              <button
+                aria-selected={mode === 'sign-up'}
+                className={mode === 'sign-up' ? 'is-active' : ''}
+                onClick={() => { setMode('sign-up'); setError('') }}
+                role="tab"
+                type="button"
+              >إنشاء حساب جديد</button>
+              <button
+                aria-selected={mode === 'sign-in'}
+                className={mode === 'sign-in' ? 'is-active' : ''}
+                onClick={() => { setMode('sign-in'); setError('') }}
+                role="tab"
+                type="button"
+              >دخول</button>
+            </div>
+            <form className="auth-form" onSubmit={handleSubmit}>
+              {mode === 'sign-up' && (
+                <>
+                  <label htmlFor="auth-display-name">اسم اللاعب</label>
+                  <input
+                    autoComplete="nickname"
+                    id="auth-display-name"
+                    onChange={(event) => setDisplayName(event.target.value)}
+                    placeholder="اكتب اسمك (اختياري)"
+                    type="text"
+                    value={displayName}
+                  />
+                </>
+              )}
+              <label htmlFor="auth-email">البريد الإلكتروني</label>
+              <input
+                autoComplete="email"
+                id="auth-email"
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="اكتب بريدك الإلكتروني"
+                required
+                type="email"
+                value={email}
+              />
+              <label htmlFor="auth-password">كلمة السر</label>
+              <input
+                autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+                id="auth-password"
+                minLength={6}
+                onChange={(event) => { setPassword(event.target.value); setError('') }}
+                placeholder="كلمة السر (6 أحرف على الأقل)"
+                required
+                type="password"
+                value={password}
+              />
+              {mode === 'sign-up' && (
+                <>
+                  <label htmlFor="auth-confirm-password">تأكيد كلمة السر</label>
+                  <input
+                    autoComplete="new-password"
+                    id="auth-confirm-password"
+                    minLength={6}
+                    onChange={(event) => { setConfirmPassword(event.target.value); setError('') }}
+                    placeholder="أعد كتابة كلمة السر"
+                    required
+                    type="password"
+                    value={confirmPassword}
+                  />
+                </>
+              )}
+              {error && <p aria-live="polite" className="auth-error">{error}</p>}
+              <button className="auth-primary" disabled={busy} type="submit">
+                {busy ? 'لحظة من فضلك…' : mode === 'sign-in' ? 'دخول' : 'إنشاء حساب'}
+              </button>
+            </form>
+            <div className="auth-divider"><span>أو</span></div>
+            <button className="auth-google" disabled={busy} onClick={handleGoogle} type="button">
+              <span aria-hidden="true" className="auth-google__mark">G</span>
+              المتابعة باستخدام Google
+            </button>
+          </>
+        )}
+        {error && view === 'welcome' && <p aria-live="polite" className="auth-error">{error}</p>}
+      </section>
+    </div>
+  )
+}
+
+export default AuthDialog

@@ -5,16 +5,16 @@ type AccountControlProps = {
 function AccountControl({ avatarUrl }: AccountControlProps) {
   if (avatarUrl) {
     return (
-      <button className="account-control account-control--profile" type="button" aria-label="الملف الشخصي">
+      <div className="account-control account-control--profile" aria-label="الملف الشخصي">
         <img src={avatarUrl} alt="" />
-      </button>
+      </div>
     )
   }
 
   return (
-    <button className="account-control" type="button" aria-label="تسجيل الدخول">
-      <img src="/assets/login-button.png" alt="" />
-    </button>
+    <div className="account-control account-control--placeholder" aria-hidden="true">
+      <span aria-hidden="true" />
+    </div>
   )
 }
 

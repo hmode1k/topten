@@ -6,14 +6,16 @@ const difficultyLevels = { easy: 1, medium: 2, hard: 3 }
 type ChallengeCardProps = {
   challenge: GameChallenge
   onSelect: (challenge: GameChallenge) => void
+  disabled?: boolean
 }
 
-function ChallengeCard({ challenge, onSelect }: ChallengeCardProps) {
+function ChallengeCard({ challenge, onSelect, disabled = false }: ChallengeCardProps) {
   const resultClass = challenge.result ? ` challenge-card--${challenge.result}` : ''
 
   return (
     <button
       className={`challenge-card${resultClass}`}
+      disabled={disabled}
       type="button"
       onClick={() => onSelect(challenge)}
     >

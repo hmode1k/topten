@@ -1,5 +1,5 @@
-import AccountControl from '../../components/AccountControl'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
+import PlayerStatusBar from '../../components/PlayerStatusBar'
 
 type HomePageProps = {
   onStartPlaying: () => void
@@ -9,7 +9,7 @@ type HomePageProps = {
 function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
   return (
     <main className="home-page" lang="ar" dir="rtl">
-      <AccountControl />
+      <PlayerStatusBar />
       <section className="arcade" aria-label="توب تن">
         <div className="arcade__screen">
           <div className="hero-art" aria-hidden="true">

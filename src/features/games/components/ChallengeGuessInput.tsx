@@ -5,7 +5,7 @@ export type GuessResult = 'correct' | 'wrong' | null
 type ChallengeGuessInputProps = {
   prompt: string
   disabled?: boolean
-  onGuess: (guess: string) => GuessResult
+  onGuess: (guess: string) => GuessResult | Promise<GuessResult>
 }
 
 function ChallengeGuessInput({
@@ -15,20 +15,30 @@ function ChallengeGuessInput({
 }: ChallengeGuessInputProps) {
   const [guess, setGuess] = useState('')
   const [guessResult, setGuessResult] = useState<GuessResult>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const feedbackTimeout = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(feedbackTimeout.current), [])
 
-  function submitGuess(event: FormEvent<HTMLFormElement>) {
+  async function submitGuess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (disabled) return
+    if (disabled || submitting || !guess.trim()) return
 
-    const result = onGuess(guess)
-    setGuess('')
-    setGuessResult(null)
-    window.requestAnimationFrame(() => setGuessResult(result))
-    window.clearTimeout(feedbackTimeout.current)
-    feedbackTimeout.current = window.setTimeout(() => setGuessResult(null), 700)
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      const result = await onGuess(guess)
+      setGuess('')
+      setGuessResult(null)
+      window.requestAnimationFrame(() => setGuessResult(result))
+      window.clearTimeout(feedbackTimeout.current)
+      feedbackTimeout.current = window.setTimeout(() => setGuessResult(null), 700)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'تعذّر إرسال التخمين.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -39,16 +49,16 @@ function ChallengeGuessInput({
           aria-label="اكتب اسم إجابتك"
           autoComplete="off"
           className={`challenge-guess__field${guessResult ? ` is-${guessResult}` : ''}`}
-          disabled={disabled}
+          disabled={disabled || submitting}
           onChange={(event) => setGuess(event.target.value)}
-          placeholder="اكتب اسم موب..."
+          placeholder="اكتب تخمينك..."
           type="text"
           value={guess}
         />
         <button
           aria-label="جرّب"
           className="pixel-button pixel-button--play challenge-guess__submit"
-          disabled={disabled}
+          disabled={disabled || submitting}
           type="submit"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -56,6 +66,7 @@ function ChallengeGuessInput({
           </svg>
         </button>
       </form>
+      {submitError && <p className="challenge-guess__error" role="alert">{submitError}</p>}
     </section>
   )
 }

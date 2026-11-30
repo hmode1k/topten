@@ -1,26 +1,42 @@
 import { useState } from 'react'
 import type { AppPage } from './components/BottomNavigation'
 import './App.css'
+import { useAuth } from './auth/AuthContext'
+import AuthDialog from './features/auth/AuthDialog'
 import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 
 function App() {
+  const { user, loading } = useAuth()
   const [page, setPage] = useState<AppPage>('home')
 
+  if (loading) {
+    return <main className="auth-loading" lang="ar" dir="rtl">لحظة من فضلك…</main>
+  }
+
   if (page === 'games') {
-    return <GamesPage onNavigate={setPage} />
+    return <>
+      <GamesPage onNavigate={setPage} />
+      {!user && <AuthDialog initialView="welcome" user={user} />}
+    </>
   }
 
   if (page === 'how-to-play') {
-    return <HowToPlayPage onNavigate={setPage} />
+    return <>
+      <HowToPlayPage onNavigate={setPage} />
+      {!user && <AuthDialog initialView="welcome" user={user} />}
+    </>
   }
 
   return (
-    <HomePage
-      onStartPlaying={() => setPage('games')}
-      onNavigate={setPage}
-    />
+    <>
+      <HomePage
+        onStartPlaying={() => setPage('games')}
+        onNavigate={setPage}
+      />
+      {!user && <AuthDialog initialView="welcome" user={user} />}
+    </>
   )
 }
 

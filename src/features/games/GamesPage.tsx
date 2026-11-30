@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import AllCategoriesPage from './components/AllCategoriesPage'
 import CategorySelector from './components/CategorySelector'
 import ChallengeList from './components/ChallengeList'
 import ChallengePlayPage from './ChallengePlayPage'
 import GamesHeader from './components/GamesHeader'
-import { categories, getChallengesForCategory, type ChallengeResult, type GameChallenge } from './data'
+import {
+  fetchChallengeProgress,
+  fetchPublishedCategories,
+  fetchPublishedChallenges,
+  startChallengeRun,
+} from './catalog'
+import { abandonChallengeRun } from '../hearts/api'
+import type { ChallengeResult, GameCategory, GameChallenge } from './data'
 import './games.css'
 
 type GamesPageProps = {
@@ -13,21 +20,116 @@ type GamesPageProps = {
 }
 
 function GamesPage({ onNavigate }: GamesPageProps) {
-  const [selectedCategoryId, setSelectedCategoryId] = useState('minecraft')
+  const [categories, setCategories] = useState<GameCategory[]>([])
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
+  const [categoriesError, setCategoriesError] = useState('')
+  const [challenges, setChallenges] = useState<GameChallenge[]>([])
+  const [challengesLoading, setChallengesLoading] = useState(false)
+  const [challengesError, setChallengesError] = useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [activeChallenge, setActiveChallenge] = useState<GameChallenge | null>(null)
+  const [activeRunId, setActiveRunId] = useState<string | null>(null)
+  const [startingChallenge, setStartingChallenge] = useState(false)
+  const [startError, setStartError] = useState('')
   const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
-  const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? categories[0]
-  const challenges = getChallengesForCategory(selectedCategory.id).map((challenge) => ({
+  const startPending = useRef(false)
+  const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? null
+  const displayedChallenges = challenges.map((challenge) => ({
     ...challenge,
-    result: challengeResults[challenge.id] ?? challenge.result,
+    result: challengeResults[challenge.id],
   }))
+
+  useEffect(() => {
+    let current = true
+    setCategoriesLoading(true)
+    setCategoriesError('')
+
+    fetchPublishedCategories()
+      .then((rows) => {
+        if (!current) return
+        setCategories(rows)
+        setSelectedCategoryId((selectedId) =>
+          selectedId && rows.some((category) => category.id === selectedId)
+            ? selectedId
+            : rows[0]?.id ?? null,
+        )
+      })
+      .catch((error: unknown) => {
+        if (current) setCategoriesError(error instanceof Error ? error.message : 'تعذّر تحميل الفئات.')
+      })
+      .finally(() => {
+        if (current) setCategoriesLoading(false)
+      })
+
+    return () => { current = false }
+  }, [refreshKey])
+
+  useEffect(() => {
+    let current = true
+    fetchChallengeProgress()
+      .then((progress) => { if (current) setChallengeResults(progress) })
+      .catch((error: unknown) => {
+        if (current) console.error('Could not load challenge progress:', error)
+      })
+    return () => { current = false }
+  }, [refreshKey])
+
+  useEffect(() => {
+    if (!selectedCategoryId) {
+      setChallenges([])
+      return
+    }
+
+    let current = true
+    setChallengesLoading(true)
+    setChallengesError('')
+    setChallenges([])
+
+    fetchPublishedChallenges(selectedCategoryId)
+      .then((rows) => { if (current) setChallenges(rows) })
+      .catch((error: unknown) => {
+        if (current) setChallengesError(error instanceof Error ? error.message : 'تعذّر تحميل التحديات.')
+      })
+      .finally(() => { if (current) setChallengesLoading(false) })
+
+    return () => { current = false }
+  }, [selectedCategoryId, refreshKey])
+
+  async function handleStartChallenge(challenge: GameChallenge) {
+    if (startPending.current) return
+    startPending.current = true
+    setStartingChallenge(true)
+    setStartError('')
+    try {
+      const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
+      setChallengeResults(await fetchChallengeProgress())
+      setActiveRunId(runId)
+      setActiveChallenge(challenge)
+    } catch (error) {
+      setStartError(error instanceof Error ? error.message : 'تعذّر بدء التحدي.')
+    } finally {
+      startPending.current = false
+      setStartingChallenge(false)
+    }
+  }
+
+  function leaveActiveRun() {
+    if (activeRunId) {
+      void abandonChallengeRun(activeRunId).catch((error: unknown) => {
+        console.error('Could not abandon challenge run:', error)
+      })
+    }
+    setActiveChallenge(null)
+    setActiveRunId(null)
+  }
 
   if (showAllCategories) {
     return (
       <AllCategoriesPage
         categories={categories}
-        selectedCategoryId={selectedCategoryId}
+        selectedCategoryId={selectedCategoryId ?? ''}
         onBack={() => setShowAllCategories(false)}
         onSelectCategory={(categoryId) => {
           setSelectedCategoryId(categoryId)
@@ -38,13 +140,15 @@ function GamesPage({ onNavigate }: GamesPageProps) {
     )
   }
 
-  if (activeChallenge) {
+  if (activeChallenge && selectedCategory) {
     return (
       <ChallengePlayPage
+        key={activeRunId}
         challenge={activeChallenge}
         category={selectedCategory}
-        onBack={() => setActiveChallenge(null)}
-        onNavigate={onNavigate}
+        runId={activeRunId!}
+        onBack={leaveActiveRun}
+        onNavigate={(page) => { leaveActiveRun(); onNavigate(page) }}
         onResult={(challengeId, result) => {
           setChallengeResults((currentResults) => ({
             ...currentResults,
@@ -63,26 +167,54 @@ function GamesPage({ onNavigate }: GamesPageProps) {
           subtitle="اختر لعبة وبعدين التحدي"
           mascotSrc="/assets/games-mascot.png"
         />
-        <CategorySelector
-          categories={categories}
-          selectedCategoryId={selectedCategoryId}
-          onSelectCategory={setSelectedCategoryId}
-        />
+        {categoriesLoading ? (
+          <p className="catalog-status" role="status">جارٍ تحميل الفئات…</p>
+        ) : categoriesError ? (
+          <div className="catalog-error" role="alert">
+            <span>تعذّر تحميل الفئات: {categoriesError}</span>
+            <button className="text-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>إعادة المحاولة</button>
+          </div>
+        ) : categories.length === 0 ? (
+          <p className="catalog-status">لا توجد فئات منشورة حالياً.</p>
+        ) : (
+          <CategorySelector
+            categories={categories}
+            selectedCategoryId={selectedCategoryId ?? ''}
+            onSelectCategory={setSelectedCategoryId}
+          />
+        )}
         <section className="challenge-section" aria-labelledby="challenge-category-title">
           <div className="challenge-heading">
-            <h2 id="challenge-category-title">{selectedCategory.name}</h2>
+            <h2 id="challenge-category-title">{selectedCategory?.name ?? 'التحديات'}</h2>
             <div className="challenge-heading__tools">
               <span>{challenges.length} تحديات</span>
-              <button
-                className="text-button"
-                type="button"
-                onClick={() => setShowAllCategories(true)}
-              >
-                عرض جميع الفئات
-              </button>
+              {categories.length > 1 && (
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => setShowAllCategories(true)}
+                >عرض جميع الفئات</button>
+              )}
             </div>
           </div>
-          <ChallengeList challenges={challenges} onSelectChallenge={setActiveChallenge} />
+          {challengesLoading ? (
+            <p className="catalog-status" role="status">جارٍ تحميل التحديات…</p>
+          ) : challengesError ? (
+            <div className="catalog-error" role="alert">
+              <span>تعذّر تحميل التحديات: {challengesError}</span>
+              <button className="text-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>إعادة المحاولة</button>
+            </div>
+          ) : (
+            <>
+              {startError && <div className="catalog-error" role="alert">{startError}</div>}
+              {startingChallenge && <p className="catalog-status" role="status">جارٍ بدء التحدي…</p>}
+              <ChallengeList
+                challenges={displayedChallenges}
+                disabled={startingChallenge}
+                onSelectChallenge={handleStartChallenge}
+              />
+            </>
+          )}
         </section>
       </div>
       <BottomNavigation activePage="games" onNavigate={onNavigate} />
