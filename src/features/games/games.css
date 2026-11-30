@@ -589,29 +589,29 @@
 }
 
 .challenge-result-overlay {
-  position: absolute;
+  position: fixed;
   z-index: 10;
   inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  padding: 8px;
-  background: #090515;
+  padding: 16px;
+  background: rgb(9 5 21 / 78%);
 }
 
 .challenge-result-card {
   position: relative;
-  width: min(92vw, 560px);
+  width: min(92vw, 480px);
   aspect-ratio: 1280 / 1400;
-  overflow: visible;
+  overflow: hidden;
   padding: 0;
   border: 0;
   background: transparent;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
 }
 
 .challenge-result-card.is-lost {
-  width: min(96vw, 724px);
-  aspect-ratio: 2560 / 2120;
+  width: min(92vw, 480px);
 }
 
 .challenge-result-card__video {
@@ -621,6 +621,14 @@
   width: 100%;
   height: 100%;
   object-fit: fill;
+}
+
+.challenge-result-card.is-lost .challenge-result-card__video {
+  inset: auto;
+  top: -27.5%;
+  left: -52.5%;
+  width: 205%;
+  height: 155%;
 }
 
 .challenge-result-card__action {
@@ -645,18 +653,18 @@
 }
 
 .challenge-result-card.is-lost .challenge-result-card__action {
-  inset-inline-start: 28.5%;
-  width: 43%;
+  inset-inline-start: 6.5%;
+  width: 87%;
 }
 
 .challenge-result-card.is-lost .challenge-result-card__action--retry {
-  inset-block-start: 64%;
-  height: 8%;
+  inset-block-start: 70.5%;
+  height: 11%;
 }
 
 .challenge-result-card.is-lost .challenge-result-card__action--back {
-  inset-block-start: 72.5%;
-  height: 7%;
+  inset-block-start: 84.5%;
+  height: 9%;
 }
 
 .challenge-result-card__action:focus-visible {
