@@ -173,6 +173,10 @@
   border: 3px solid var(--ink);
   background: rgb(18 8 32 / 92%);
   box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #40296f;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .home-player-status .account-control {

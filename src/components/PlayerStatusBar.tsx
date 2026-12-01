@@ -3,7 +3,11 @@ import { useAuth } from '../auth/AuthContext'
 import { fetchPlayerHearts } from '../features/hearts/api'
 import AccountControl from './AccountControl'
 
-function PlayerStatusBar() {
+type PlayerStatusBarProps = {
+  onOpenProfile: () => void
+}
+
+function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
   const { user } = useAuth()
   const [hearts, setHearts] = useState<0 | 1 | 2 | 3 | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
@@ -35,7 +39,7 @@ function PlayerStatusBar() {
     : user?.email?.split('@')[0] || 'ضيف'
 
   return (
-    <section aria-label="حالة اللاعب" className="home-player-status" dir="rtl">
+    <button aria-label="الملف الشخصي" className="home-player-status" dir="rtl" onClick={onOpenProfile} type="button">
       <AccountControl />
       <div className="home-player-status__details">
         <span className="home-player-status__name" title={displayName}>{displayName}</span>
@@ -51,7 +55,7 @@ function PlayerStatusBar() {
           )}
         </div>
       </div>
-    </section>
+    </button>
   )
 }
 
