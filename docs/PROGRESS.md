@@ -85,3 +85,8 @@
 - Guests see a "progress not saved" notice and a button that opens the login/register dialog; real accounts see a log out button.
 - "آخر الألعاب" is intentionally empty placeholders for now.
 - Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`.
+
+## Stats freeze after a win
+
+- Migration `202612010001_freeze_stats_after_win.sql` adds a trigger: once a challenge is won (`has_won`), replays no longer change games, wins, losses or last result for it.
+- Needs to be run in Supabase. Older losses already recorded after a win are not removed.
