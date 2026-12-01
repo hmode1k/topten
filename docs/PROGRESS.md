@@ -77,3 +77,11 @@
 ## Noticed
 
 - The existing starter was missing `src/App.tsx`; the home screen now supplies it.
+
+## Profile page (branch `feat/profile-page`)
+
+- Tap the player box on the home screen to open the profile. No bottom nav; a back button sits opposite the avatar and name.
+- Stats come from the existing `challenge_progress` rows (no migration): played = sum of `games_played`, won = number of challenges with `has_won`, lost = sum of `losses`, win rate = won / played.
+- Guests see a "progress not saved" notice and a button that opens the login/register dialog; real accounts see a log out button.
+- "آخر الألعاب" is intentionally empty placeholders for now.
+- Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`.

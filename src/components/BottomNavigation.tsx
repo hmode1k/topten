@@ -1,6 +1,6 @@
 import './BottomNavigation.css'
 
-export type AppPage = 'home' | 'games' | 'how-to-play'
+export type AppPage = 'home' | 'games' | 'how-to-play' | 'profile'
 
 type BottomNavigationProps = {
   activePage: AppPage

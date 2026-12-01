@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 type AuthDialogProps = {
   initialView: 'welcome' | 'form'
   user: User | null
+  onClose?: () => void
 }
 
 type FormMode = 'sign-in' | 'sign-up'
@@ -12,7 +13,7 @@ type FormMode = 'sign-in' | 'sign-up'
 const MIN_PASSWORD_LENGTH = 8
 const MAX_DISPLAY_NAME_LENGTH = 20
 
-function AuthDialog({ initialView, user }: AuthDialogProps) {
+function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const [view, setView] = useState(initialView)
   const [mode, setMode] = useState<FormMode>('sign-in')
   const [displayName, setDisplayName] = useState('')
@@ -90,7 +91,12 @@ function AuthDialog({ initialView, user }: AuthDialogProps) {
         lang="ar"
         role="dialog"
       >
-        {initialView === 'welcome' && view === 'form' && (
+        {onClose && (
+          <button aria-label="إغلاق" className="auth-dialog__close" onClick={onClose} type="button">
+            ×
+          </button>
+        )}
+        {!onClose && initialView === 'welcome' && view === 'form' && (
           <button aria-label="رجوع" className="auth-dialog__close" onClick={() => setView('welcome')} type="button">
             ‹
           </button>

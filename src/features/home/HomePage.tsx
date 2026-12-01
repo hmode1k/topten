@@ -9,7 +9,7 @@ type HomePageProps = {
 function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
   return (
     <main className="home-page" lang="ar" dir="rtl">
-      <PlayerStatusBar />
+      <PlayerStatusBar onOpenProfile={() => onNavigate('profile')} />
       <section className="arcade" aria-label="توب تن">
         <div className="arcade__screen">
           <div className="hero-art" aria-hidden="true">

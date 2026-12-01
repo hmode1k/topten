@@ -5,6 +5,7 @@ import { useAuth } from './auth/AuthContext'
 import AuthDialog from './features/auth/AuthDialog'
 import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
+import ProfilePage from './features/profile/ProfilePage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 
 function App() {
@@ -20,6 +21,15 @@ function App() {
       <GamesPage onNavigate={setPage} />
       {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
+  }
+
+  if (page === 'profile') {
+    return (
+      <>
+        <ProfilePage onBack={() => setPage('home')} />
+        {!user && <AuthDialog initialView="welcome" user={user} />}
+      </>
+    )
   }
 
   if (page === 'how-to-play') {
