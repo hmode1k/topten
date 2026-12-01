@@ -1,5 +1,6 @@
 .profile-page {
   --ink: #090515;
+  --green: #42dc7f;
   position: relative;
   height: 100svh;
   overflow: hidden;
@@ -249,6 +250,12 @@
 
 .profile-cta {
   width: 100%;
+  font-family: inherit;
+}
+
+.profile-cta.pixel-button--play {
+  background: #42dc7f;
+  color: #090515;
 }
 
 .profile-cta--logout {
