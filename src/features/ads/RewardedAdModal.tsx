@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from 'react'
+import { AD_START_TIMEOUT_MS, VAST_TAG_URL } from './adConfig'
+import { loadImaSdk } from './loadImaSdk'
+import './ads.css'
+
+type AdStatus = 'loading' | 'playing' | 'completed' | 'skipped' | 'unavailable' | 'blocked'
+
+const STATUS_TEXT: Record<AdStatus, string> = {
+  loading: 'جارٍ تحميل الإعلان…',
+  playing: 'شاهد الإعلان للنهاية',
+  completed: 'اكتمل الإعلان ✔',
+  skipped: 'تم تخطي الإعلان',
+  unavailable: 'ما في إعلان متاح هلق، جرّب بعد شوي.',
+  blocked: 'تعذّر تحميل الإعلان. يمكن عندك مانع إعلانات.',
+}
+
+type RewardedAdModalProps = {
+  onClose: () => void
+}
+
+function RewardedAdModal({ onClose }: RewardedAdModalProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [status, setStatus] = useState<AdStatus>('loading')
+  const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
+
+  useEffect(() => {
+    const container = containerRef.current
+    const video = videoRef.current
+    if (!container || !video) return
+
+    let active = true
+    let adsManager: ImaAdsManager | null = null
+    let adsLoader: ImaAdsLoader | null = null
+    let displayContainer: ImaAdDisplayContainer | null = null
+    let startTimer: number | undefined
+
+    function finish(next: AdStatus) {
+      if (!active) return
+      window.clearTimeout(startTimer)
+      setStatus(next)
+    }
+
+    loadImaSdk()
+      .then((ima) => {
+        if (!active || !container || !video) return
+
+        // Must run inside a user gesture on iOS; the modal opens from a tap, so this is fine.
+        displayContainer = new ima.AdDisplayContainer(container, video)
+        displayContainer.initialize()
+        adsLoader = new ima.AdsLoader(displayContainer)
+
+        adsLoader.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (event) => {
+          console.error('Ad error:', event.getError?.().getMessage())
+          finish('unavailable')
+        })
+
+        adsLoader.addEventListener(ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, (event) => {
+          if (!active || !event.getAdsManager) return
+          adsManager = event.getAdsManager(video)
+
+          adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => {
+            console.error('Ad error:', errorEvent.getError?.().getMessage())
+            finish('unavailable')
+          })
+          adsManager.addEventListener(ima.AdEvent.Type.STARTED, () => {
+            window.clearTimeout(startTimer)
+            if (active) setStatus('playing')
+          })
+          adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => finish('completed'))
+          adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => finish('skipped'))
+
+          try {
+            adsManager.init(container.clientWidth, container.clientHeight, ima.ViewMode.NORMAL)
+            adsManager.start()
+          } catch (error) {
+            console.error('Could not start the ad:', error)
+            finish('unavailable')
+          }
+        })
+
+        const request = new ima.AdsRequest()
+        request.adTagUrl = VAST_TAG_URL
+        request.linearAdSlotWidth = container.clientWidth
+        request.linearAdSlotHeight = container.clientHeight
+        adsLoader.requestAds(request)
+
+        startTimer = window.setTimeout(() => finish('unavailable'), AD_START_TIMEOUT_MS)
+      })
+      .catch((error: unknown) => {
+        console.error('Could not load the ad player:', error)
+        finish('blocked')
+      })
+
+    return () => {
+      active = false
+      window.clearTimeout(startTimer)
+      adsManager?.destroy()
+      adsLoader?.destroy()
+      displayContainer?.destroy()
+    }
+  }, [])
+
+  return (
+    <div className="ad-modal" role="dialog" aria-modal="true" aria-label="إعلان" dir="rtl" lang="ar">
+      <div className="ad-modal__bar">
+        <span className="ad-modal__status" role="status">{STATUS_TEXT[status]}</span>
+        <button className="ad-modal__close" onClick={onClose} type="button">
+          {finished ? 'إغلاق' : 'إلغاء'}
+        </button>
+      </div>
+      <div className="ad-modal__stage" ref={containerRef}>
+        <video className="ad-modal__video" playsInline ref={videoRef} />
+      </div>
+    </div>
+  )
+}
+
+export default RewardedAdModal
