@@ -25,6 +25,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
   // TEST ONLY: shows the technical reason on screen so it can be read on a phone.
   const [detail, setDetail] = useState('')
   const [rawReply, setRawReply] = useState('')
+  const [eventLog, setEventLog] = useState<string[]>([])
   const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
 
   useEffect(() => {
@@ -37,6 +38,24 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
     let adsLoader: ImaAdsLoader | null = null
     let displayContainer: ImaAdDisplayContainer | null = null
     let startTimer: number | undefined
+
+    const startedAt = Date.now()
+    function note(text: string) {
+      if (!active) return
+      const seconds = ((Date.now() - startedAt) / 1000).toFixed(1)
+      setEventLog((previous) => [...previous.slice(-12), `${seconds}s ${text}`])
+    }
+
+    // TEST ONLY: read the ad reply once to show where a click on the ad is supposed to lead.
+    fetch(VAST_TAG_URL)
+      .then((response) => response.text())
+      .then((body) => {
+        const doc = new DOMParser().parseFromString(body, 'text/xml')
+        const click = doc.getElementsByTagName('ClickThrough')[0]?.textContent?.trim()
+        const wrapper = doc.getElementsByTagName('VASTAdTagURI')[0]?.textContent?.trim()
+        note(click ? `ClickThrough: ${click.slice(0, 120)}` : wrapper ? 'wrapper tag (no ClickThrough here)' : 'NO ClickThrough in the reply')
+      })
+      .catch(() => note('could not read the reply for ClickThrough'))
 
     function fail(source: string, event?: ImaEvent) {
       const error = event?.getError?.()
@@ -81,6 +100,17 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
             window.clearTimeout(startTimer)
             if (active) setStatus('playing')
           })
+          const types = ima.AdEvent.Type
+          const logged: Array<[string | undefined, string]> = [
+            [types.LOADED, 'loaded'],
+            [types.CLICK, 'CLICK event from the ad'],
+            [types.PAUSED ?? types.AD_PAUSED, 'paused'],
+            [types.RESUMED, 'resumed'],
+            [types.SKIPPABLE_STATE_CHANGED, 'skip button state changed'],
+          ]
+          for (const [type, label] of logged) {
+            if (type) adsManager.addEventListener(type, () => note(label))
+          }
           adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => finish('completed'))
           adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => finish('skipped'))
 
@@ -123,6 +153,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
         </button>
       </div>
       {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
+      {eventLog.length > 0 && <pre className="ad-modal__log" dir="ltr">{eventLog.join('\n')}</pre>}
       {rawReply && <pre className="ad-modal__raw" dir="ltr">{rawReply}</pre>}
       <div className="ad-modal__stage">
         <video className="ad-modal__video" playsInline ref={videoRef} />

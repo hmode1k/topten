@@ -40,7 +40,7 @@ interface ImaNamespace {
   AdsRequest: new () => ImaAdsRequest
   AdsManagerLoadedEvent: { Type: { ADS_MANAGER_LOADED: string } }
   AdErrorEvent: { Type: { AD_ERROR: string } }
-  AdEvent: { Type: { COMPLETE: string; SKIPPED: string; ALL_ADS_COMPLETED: string; STARTED: string } }
+  AdEvent: { Type: { COMPLETE: string; SKIPPED: string; ALL_ADS_COMPLETED: string; STARTED: string; CLICK: string; AD_PAUSED?: string; PAUSED?: string; RESUMED?: string; LOADED: string; SKIPPABLE_STATE_CHANGED: string } }
   ViewMode: { NORMAL: string }
 }
 
