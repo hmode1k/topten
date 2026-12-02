@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import type { GameCategory, GameChallenge, ChallengeResult } from './data'
 import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
@@ -8,6 +8,9 @@ import GamesHeader from './components/GamesHeader'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
 
 const answerSlotCount = 10
+
+// Counts history steps we undo ourselves, so that our own "back" is not mistaken for the player's.
+let ignoredPops = 0
 
 type ChallengePlayPageProps = {
   challenge: GameChallenge
@@ -25,6 +28,69 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
+  const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
+  const outcomeRef = useRef<ChallengeResult | null>(null)
+  const onBackRef = useRef(onBack)
+
+  useEffect(() => {
+    outcomeRef.current = outcome
+    onBackRef.current = onBack
+  }, [outcome, onBack])
+
+  // While the run is still open, leaving costs a heart, so the browser asks before closing or reloading the tab.
+  // (Browsers show their own fixed wording here; it cannot be customised.)
+  useEffect(() => {
+    if (outcome !== null) return
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [outcome])
+
+  // The browser's back button: add one history step to stand on, and when the player goes back
+  // put it straight back and ask first, instead of leaving the challenge.
+  useEffect(() => {
+    let pushed = false
+    // Pushed on a timer so React StrictMode's quick mount/unmount in development only pushes once.
+    const timer = window.setTimeout(() => {
+      window.history.pushState({ challengeGuard: true }, '')
+      pushed = true
+    }, 0)
+
+    function handlePopState() {
+      if (ignoredPops > 0) {
+        ignoredPops -= 1
+        return
+      }
+      if (!pushed) return
+      pushed = false
+      if (outcomeRef.current === null) {
+        window.history.pushState({ challengeGuard: true }, '')
+        pushed = true
+        setPendingLeave({ run: () => onBackRef.current() })
+      } else {
+        onBackRef.current()
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('popstate', handlePopState)
+      if (pushed && (window.history.state as { challengeGuard?: boolean } | null)?.challengeGuard) {
+        ignoredPops += 1
+        window.history.back()
+      }
+    }
+  }, [])
+
+  // Leaving an unfinished run asks first; a finished run (won or lost) leaves straight away.
+  function requestLeave(run: () => void) {
+    if (outcome === null) setPendingLeave({ run })
+    else run()
+  }
 
   async function submitGuess(guess: string): Promise<GuessResult> {
     if (!guess.trim() || outcome !== null) return null
@@ -80,7 +146,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
             subtitle={`لقيت ${answers.filter((answer) => answer !== null).length} من ${answerSlotCount}`}
             mascotSrc="/assets/games-mascot.png"
           />
-          <button className="challenge-play-back" onClick={onBack} type="button">
+          <button className="challenge-play-back" onClick={() => requestLeave(onBack)} type="button">
             <span>{category.name}</span>
             <span aria-hidden="true">›</span>
           </button>
@@ -94,7 +160,40 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
         />
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
       </div>
-      <BottomNavigation activePage="games" onNavigate={onNavigate} />
+      <BottomNavigation activePage="games" onNavigate={(page) => requestLeave(() => onNavigate(page))} />
+      {pendingLeave && (
+        <div
+          className="leave-confirm"
+          onKeyDown={(event) => { if (event.key === 'Escape') setPendingLeave(null) }}
+          role="presentation"
+        >
+          <section
+            aria-describedby="leave-confirm-body"
+            aria-labelledby="leave-confirm-title"
+            aria-modal="true"
+            className="leave-confirm__card"
+            role="dialog"
+          >
+            <h2 id="leave-confirm-title">بدك تطلع؟</h2>
+            <p id="leave-confirm-body">إذا طلعت من التحدي هلق رح تخسر قلب.</p>
+            <button
+              autoFocus
+              className="pixel-button pixel-button--play leave-confirm__button"
+              onClick={() => setPendingLeave(null)}
+              type="button"
+            >
+              كمّل اللعب
+            </button>
+            <button
+              className="pixel-button leave-confirm__button leave-confirm__button--leave"
+              onClick={() => pendingLeave.run()}
+              type="button"
+            >
+              اطلع وخسّر قلب
+            </button>
+          </section>
+        </div>
+      )}
       {outcome && (
         <div className="challenge-result-overlay">
           <audio
