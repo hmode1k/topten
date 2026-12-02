@@ -58,3 +58,16 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+.ad-modal__raw {
+  max-height: 45svh;
+  margin: 0;
+  overflow: auto;
+  padding: 8px 14px;
+  background: #170d33;
+  color: #d8ceff;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

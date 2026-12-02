@@ -24,6 +24,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
   const [status, setStatus] = useState<AdStatus>('loading')
   // TEST ONLY: shows the technical reason on screen so it can be read on a phone.
   const [detail, setDetail] = useState('')
+  const [rawReply, setRawReply] = useState('')
   const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
 
   useEffect(() => {
@@ -43,6 +44,15 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
       console.error('Ad error:', text)
       if (active) setDetail(text)
       finish('unavailable')
+      // TEST ONLY: ask the ad server again, without playing anything, to show exactly what it replies.
+      fetch(VAST_TAG_URL)
+        .then(async (response) => {
+          const body = await response.text()
+          if (active) setRawReply(`HTTP ${response.status} ${response.headers.get('content-type') ?? ''}\n\n${body.slice(0, 4000) || '(empty body)'}`)
+        })
+        .catch((fetchError: unknown) => {
+          if (active) setRawReply(`Could not read the reply (the browser may block it): ${fetchError instanceof Error ? fetchError.message : String(fetchError)}`)
+        })
     }
 
     function finish(next: AdStatus) {
@@ -113,6 +123,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
         </button>
       </div>
       {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
+      {rawReply && <pre className="ad-modal__raw" dir="ltr">{rawReply}</pre>}
       <div className="ad-modal__stage" ref={containerRef}>
         <video className="ad-modal__video" playsInline ref={videoRef} />
       </div>
