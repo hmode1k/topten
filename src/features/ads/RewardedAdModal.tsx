@@ -124,8 +124,10 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
       </div>
       {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
       {rawReply && <pre className="ad-modal__raw" dir="ltr">{rawReply}</pre>}
-      <div className="ad-modal__stage" ref={containerRef}>
+      <div className="ad-modal__stage">
         <video className="ad-modal__video" playsInline ref={videoRef} />
+        {/* Google draws the ad controls (skip, learn more) inside this layer, so it must sit above the video. */}
+        <div className="ad-modal__layer" ref={containerRef} />
       </div>
     </div>
   )

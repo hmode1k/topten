@@ -71,3 +71,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.ad-modal__video {
+  z-index: 0;
+}
+
+.ad-modal__layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
