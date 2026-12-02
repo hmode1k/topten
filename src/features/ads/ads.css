@@ -48,3 +48,13 @@
   width: 100%;
   height: 100%;
 }
+
+.ad-modal__detail {
+  margin: 0;
+  padding: 8px 14px;
+  background: #3b1530;
+  color: #ffb3c8;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

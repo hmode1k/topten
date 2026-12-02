@@ -3,7 +3,7 @@ type ImaEventHandler = (event: ImaEvent) => void
 
 interface ImaEvent {
   type: string
-  getError?: () => { getMessage: () => string }
+  getError?: () => { getMessage: () => string; getErrorCode: () => number }
   getAdsManager?: (video: HTMLVideoElement) => ImaAdsManager
 }
 
