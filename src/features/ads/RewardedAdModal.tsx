@@ -22,6 +22,8 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<AdStatus>('loading')
+  // TEST ONLY: shows the technical reason on screen so it can be read on a phone.
+  const [detail, setDetail] = useState('')
   const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
 
   useEffect(() => {
@@ -34,6 +36,14 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
     let adsLoader: ImaAdsLoader | null = null
     let displayContainer: ImaAdDisplayContainer | null = null
     let startTimer: number | undefined
+
+    function fail(source: string, event?: ImaEvent) {
+      const error = event?.getError?.()
+      const text = error ? `${source}: ${error.getErrorCode()} ${error.getMessage()}` : source
+      console.error('Ad error:', text)
+      if (active) setDetail(text)
+      finish('unavailable')
+    }
 
     function finish(next: AdStatus) {
       if (!active) return
@@ -50,19 +60,13 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
         displayContainer.initialize()
         adsLoader = new ima.AdsLoader(displayContainer)
 
-        adsLoader.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (event) => {
-          console.error('Ad error:', event.getError?.().getMessage())
-          finish('unavailable')
-        })
+        adsLoader.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (event) => fail('loader', event))
 
         adsLoader.addEventListener(ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, (event) => {
           if (!active || !event.getAdsManager) return
           adsManager = event.getAdsManager(video)
 
-          adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => {
-            console.error('Ad error:', errorEvent.getError?.().getMessage())
-            finish('unavailable')
-          })
+          adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => fail('manager', errorEvent))
           adsManager.addEventListener(ima.AdEvent.Type.STARTED, () => {
             window.clearTimeout(startTimer)
             if (active) setStatus('playing')
@@ -74,8 +78,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
             adsManager.init(container.clientWidth, container.clientHeight, ima.ViewMode.NORMAL)
             adsManager.start()
           } catch (error) {
-            console.error('Could not start the ad:', error)
-            finish('unavailable')
+            fail(`start: ${error instanceof Error ? error.message : String(error)}`)
           }
         })
 
@@ -85,10 +88,10 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
         request.linearAdSlotHeight = container.clientHeight
         adsLoader.requestAds(request)
 
-        startTimer = window.setTimeout(() => finish('unavailable'), AD_START_TIMEOUT_MS)
+        startTimer = window.setTimeout(() => fail('timeout: no ad started'), AD_START_TIMEOUT_MS)
       })
       .catch((error: unknown) => {
-        console.error('Could not load the ad player:', error)
+        setDetail(`sdk: ${error instanceof Error ? error.message : String(error)}`)
         finish('blocked')
       })
 
@@ -109,6 +112,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
           {finished ? 'إغلاق' : 'إلغاء'}
         </button>
       </div>
+      {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
       <div className="ad-modal__stage" ref={containerRef}>
         <video className="ad-modal__video" playsInline ref={videoRef} />
       </div>
