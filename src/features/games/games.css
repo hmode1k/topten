@@ -1020,6 +1020,17 @@
   font-size: 18px;
 }
 
+
+.leave-confirm__button {
+  --ink: #090515;
+  border-color: #090515;
+  color: #090515;
+}
+
+.leave-confirm__button.pixel-button--play {
+  background: #42dc7f;
+}
+
 .leave-confirm__button--leave {
   border-color: #090515;
   background: #3b1530;
