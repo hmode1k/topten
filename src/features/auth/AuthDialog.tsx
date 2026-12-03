@@ -12,6 +12,7 @@ type FormMode = 'sign-in' | 'sign-up'
 
 const MIN_PASSWORD_LENGTH = 8
 const MAX_DISPLAY_NAME_LENGTH = 20
+const ACCEPT_TERMS_ERROR = 'لازم توافق على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب.'
 
 function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const [view, setView] = useState(initialView)
@@ -20,6 +21,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -33,6 +35,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (mode === 'sign-up' && !accepted) {
+      setError(ACCEPT_TERMS_ERROR)
+      return
+    }
     if (mode === 'sign-up' && password !== confirmPassword) {
       setError('كلمتا السر غير متطابقتين.')
       return
@@ -67,6 +73,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   }
 
   async function handleGoogle() {
+    if (mode === 'sign-up' && !accepted) {
+      setError(ACCEPT_TERMS_ERROR)
+      return
+    }
     setBusy(true)
     setError('')
     const response = user?.is_anonymous
@@ -165,7 +175,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
                 id="auth-password"
                 minLength={MIN_PASSWORD_LENGTH}
                 onChange={(event) => { setPassword(event.target.value); setError('') }}
-                placeholder="كلمة السر (6 أحرف على الأقل)"
+                placeholder={`كلمة السر (${MIN_PASSWORD_LENGTH} أحرف على الأقل)`}
                 required
                 type="password"
                 value={password}
@@ -185,6 +195,20 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
                   />
                 </>
               )}
+              {mode === 'sign-up' && (
+                <label className="auth-accept" htmlFor="auth-accept-terms">
+                  <input
+                    checked={accepted}
+                    id="auth-accept-terms"
+                    onChange={(event) => { setAccepted(event.target.checked); setError('') }}
+                    required
+                    type="checkbox"
+                  />
+                  <span>
+                    أوافق على <a href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a> و<a href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
+                  </span>
+                </label>
+              )}
               {error && <p aria-live="polite" className="auth-error">{error}</p>}
               <button className="auth-primary" disabled={busy} type="submit">
                 {busy ? 'لحظة من فضلك…' : mode === 'sign-in' ? 'دخول' : 'إنشاء حساب'}
@@ -195,6 +219,11 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
               <span aria-hidden="true" className="auth-google__mark">G</span>
               المتابعة باستخدام Google
             </button>
+            {mode === 'sign-in' && (
+              <p className="auth-legal-note">
+                بالمتابعة توافق على <a href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a> و<a href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
+              </p>
+            )}
           </>
         )}
         {error && view === 'welcome' && <p aria-live="polite" className="auth-error">{error}</p>}

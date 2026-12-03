@@ -10,7 +10,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade and the redirect links on the real domain.
 - [ ] 4. **Password reset ("forgot password") flow.** Check whether it exists; build it if not.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
-- [ ] 6. **Finish the legal side.** Fill in the contact email in `public/privacy.html` and `public/terms.html`, get them reviewed, and add a "by continuing you agree to the Terms and Privacy Policy" line to the sign-up dialog.
+- [ ] 6. **Finish the legal side.** Get the privacy policy and terms reviewed (contact email and the sign-up "I accept" checkbox are done).
 - [ ] 7. **Real content check.** Enough categories and challenges with real answers in Supabase; no demo-only data visible to players.
 - [ ] 8. **Supabase dashboard checks.** Only `public` exposed, Site URL and Redirect URLs list only the real domain(s) (including the new student-pack domain), minimum password length 8.
 - [ ] 9. **End-to-end phone testing** (Android Chrome and iPhone Safari): sign up, play, win, lose, leave, ads, profile, settings, log out.
