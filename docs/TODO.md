@@ -12,7 +12,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
 - [ ] 6. **Finish the legal side.** Fill in the contact email in `public/privacy.html` and `public/terms.html`, get them reviewed, and add a "by continuing you agree to the Terms and Privacy Policy" line to the sign-up dialog.
 - [ ] 7. **Real content check.** Enough categories and challenges with real answers in Supabase; no demo-only data visible to players.
-- [ ] 8. **Supabase dashboard checks.** Only `public` exposed, Site URL and Redirect URLs list only the real domain(s) (including the new student-pack domain), minimum password length 8. Run migrations `202611300005` and `202612010001`.
+- [ ] 8. **Supabase dashboard checks.** Only `public` exposed, Site URL and Redirect URLs list only the real domain(s) (including the new student-pack domain), minimum password length 8.
 - [ ] 9. **End-to-end phone testing** (Android Chrome and iPhone Safari): sign up, play, win, lose, leave, ads, profile, settings, log out.
 
 ## Tier 2 — should be done for launch
@@ -53,7 +53,7 @@ Tick the box when an item is merged to `main`.
 
 - Security hardening (guess length limit, `.env` ignored, pagehide handler removed, config error screen).
 - Profile page with stats, win-rate bar, guest/logged-in states.
-- Stats freeze after a win (migration `202612010001` still to run).
+- Stats freeze after a win (migrations `202611300005` and `202612010001` run in Supabase).
 - Warning before leaving an unfinished challenge (in-app back, nav, browser back, tab close).
 - Settings modal on the home screen: gear button, sound switch, language buttons (English disabled), log in / log out.
 - English Privacy Policy and Terms of Use as public pages (`/privacy.html`, `/terms.html`), linked from settings.
