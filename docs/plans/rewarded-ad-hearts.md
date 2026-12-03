@@ -11,7 +11,7 @@
 - React ad modal, challenge selection, and Supabase API.
 - RLS-protected ad session table and atomic claim function.
 - Authenticated Supabase Edge Function with start/claim actions.
-- `VITE_REWARDED_AD_TAG_URL` in `.env.local` (documented in `.env.example`).
+- VAST provider tag configured in `src/features/ads/adConfig.ts`.
 
 ## Pieces
 1. [x] Add server-side session and atomic reward migration.
