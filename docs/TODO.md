@@ -10,7 +10,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade and the redirect links on the real domain.
 - [ ] 4. **Password reset ("forgot password") flow.** Check whether it exists; build it if not.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
-- [ ] 6. **Settings page.** A settings button (language, sounds on/off, privacy policy, terms, contact/about, anything else legally needed). Includes writing the privacy policy and terms pages and an ads/data notice.
+- [ ] 6. **Settings page.** Done: gear + modal (sound switch, legal links, log in/out), English privacy policy and terms at `/privacy.html` and `/terms.html`. Still to do: fill in the contact email in both pages, have a lawyer or template service review them, and add a short "by continuing you agree" link in the sign-up dialog.
 - [ ] 7. **Real content check.** Enough categories and challenges with real answers in Supabase; no demo-only data visible to players.
 - [ ] 8. **Supabase dashboard checks.** Only `public` exposed, Site URL and Redirect URLs list only the real domain(s) (including the new student-pack domain), minimum password length 8. Run migration `202611300005` and `202612010001`.
 - [ ] 9. **End-to-end phone testing** (Android Chrome and iPhone Safari): sign up, play, win, lose, leave, ads, profile, log out.

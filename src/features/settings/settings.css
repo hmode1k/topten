@@ -123,7 +123,10 @@
 }
 
 .settings-link {
+  display: grid;
+  place-items: center;
   font-size: 14px;
+  text-decoration: none;
 }
 
 .settings-account {
@@ -150,13 +153,4 @@
 .settings-account:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.settings-legal {
-  margin: 8px 0 4px;
-  color: #e4d8ff;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.6;
-  text-align: center;
 }
