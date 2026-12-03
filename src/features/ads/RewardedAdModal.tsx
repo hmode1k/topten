@@ -17,7 +17,7 @@ const STATUS_TEXT: Record<AdStatus, string> = {
 
 type RewardedAdModalProps = {
   onClose: () => void
-  onReward: (sessionId: string) => Promise<void>
+  onReward?: (sessionId: string) => Promise<void>
 }
 
 function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
@@ -56,11 +56,11 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
       setStatus(next)
     }
 
-    beginAdReward()
-      .then((sessionId) => {
-        rewardSessionId = sessionId
-        return loadImaSdk()
-      })
+    const prepareAd = onReward
+      ? beginAdReward().then((sessionId) => { rewardSessionId = sessionId })
+      : Promise.resolve()
+
+    prepareAd.then(() => loadImaSdk())
       .then((ima) => {
         if (!active || !container || !video) return
         if (!VAST_TAG_URL) throw new Error('VITE_REWARDED_AD_TAG_URL is not configured.')
@@ -91,8 +91,10 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
             }
             rewardClaimed = true
             try {
-              if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
-              await onReward(rewardSessionId)
+              if (onReward) {
+                if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
+                await onReward(rewardSessionId)
+              }
               finish(outcome)
             } catch (error) {
               rewardClaimed = false
