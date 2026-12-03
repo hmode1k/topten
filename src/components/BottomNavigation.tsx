@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import RewardedAdModal from '../features/ads/RewardedAdModal'
 import './BottomNavigation.css'
 
 export type AppPage = 'home' | 'games' | 'how-to-play' | 'profile'
@@ -21,8 +19,6 @@ function BottomNavigation({
   activePage,
   onNavigate,
 }: BottomNavigationProps) {
-  const [adOpen, setAdOpen] = useState(false)
-
   return (
     <>
     <nav className="bottom-nav" aria-label="التنقل الرئيسي">
@@ -38,11 +34,8 @@ function BottomNavigation({
             key={item.id}
             type="button"
             aria-current={isActive ? 'page' : undefined}
-            disabled={page === null && item.id !== 'leaders'}
-            onClick={() => {
-              if (item.id === 'leaders') setAdOpen(true)
-              else if (page) onNavigate(page)
-            }}
+            disabled={page === null}
+            onClick={() => page && onNavigate(page)}
           >
             <img
               alt=""
@@ -55,7 +48,6 @@ function BottomNavigation({
         )
       })}
     </nav>
-    {adOpen && <RewardedAdModal onClose={() => setAdOpen(false)} />}
     </>
   )
 }
