@@ -26,6 +26,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
   const [status, setStatus] = useState<AdStatus>('loading')
   const [detail, setDetail] = useState('')
   const [rewardError, setRewardError] = useState('')
+  const [diagnosticLines, setDiagnosticLines] = useState<string[]>([])
   const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
 
   useEffect(() => {
@@ -42,9 +43,19 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
     let adStartedAt = 0
     let rewardSessionId: string | null = null
 
+    function addDiagnostic(message: string) {
+      const line = `${new Date().toLocaleTimeString()} ${message}`
+      console.info('[IMA]', line)
+      if (active) setDiagnosticLines((current) => [...current, line].slice(-30))
+    }
+
     function fail(source: string, event?: ImaEvent) {
       const error = event?.getError?.()
-      const text = error ? `${source}: ${error.getErrorCode()} ${error.getMessage()}` : source
+      const vastCode = error?.getVastErrorCode?.()
+      const text = error
+        ? `${source}: IMA ${error.getErrorCode()}${vastCode ? ` / VAST ${vastCode}` : ''} ${error.getMessage()}`
+        : source
+      addDiagnostic(`ERROR ${text}`)
       console.error('Ad error:', text)
       if (active) setDetail(text)
       finish('unavailable')
@@ -60,10 +71,12 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
       ? beginAdReward().then((sessionId) => { rewardSessionId = sessionId })
       : Promise.resolve()
 
+    addDiagnostic('Ad modal opened.')
     prepareAd.then(() => loadImaSdk())
       .then((ima) => {
         if (!active || !container || !video) return
         if (!VAST_TAG_URL) throw new Error('VAST ad tag is not configured.')
+        addDiagnostic('IMA SDK ready; requesting VAST tag.')
 
         // Must run inside a user gesture on iOS; the modal opens from a tap, so this is fine.
         displayContainer = new ima.AdDisplayContainer(container, video)
@@ -74,12 +87,29 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
 
         adsLoader.addEventListener(ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, (event) => {
           if (!active || !event.getAdsManager) return
+          addDiagnostic('Ads manager loaded.')
           adsManager = event.getAdsManager(video)
 
           adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => fail('manager', errorEvent))
+          adsManager.addEventListener(ima.AdEvent.Type.LOADED, () => addDiagnostic('Ad creative loaded.'))
+          adsManager.addEventListener(ima.AdEvent.Type.LOG, (event) => {
+            const adError = event.getAdData?.()?.adError
+            if (adError && typeof adError === 'object') {
+              const imaError = adError as ImaAdError
+              const code = typeof imaError.getErrorCode === 'function' ? imaError.getErrorCode() : 'unknown'
+              const vastCode = typeof imaError.getVastErrorCode === 'function' ? imaError.getVastErrorCode() : undefined
+              const message = typeof imaError.getMessage === 'function' ? imaError.getMessage() : 'No message provided.'
+              addDiagnostic(`Non-fatal IMA error ${code}${vastCode ? ` / VAST ${vastCode}` : ''}: ${message}`)
+            } else {
+              const data = event.getAdData?.()
+              const keys = data ? Object.keys(data).join(', ') : 'no extra details'
+              addDiagnostic(`IMA LOG event: ${keys}`)
+            }
+          })
           adsManager.addEventListener(ima.AdEvent.Type.STARTED, () => {
             window.clearTimeout(startTimer)
             adStartedAt = Date.now()
+            addDiagnostic('Ad playback started.')
             if (active) setStatus('playing')
           })
           async function qualifyAd(outcome: 'completed' | 'skipped') {
@@ -104,6 +134,13 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
           }
           adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => { void qualifyAd('completed') })
           adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => { void qualifyAd('skipped') })
+          adsManager.addEventListener(ima.AdEvent.Type.ALL_ADS_COMPLETED, () => {
+            addDiagnostic('All ads completed (or the response contained no playable ad).')
+            if (!adStartedAt) {
+              setDetail('IMA returned no playable ad. Check the diagnostics below for no-fill or response errors.')
+              finish('unavailable')
+            }
+          })
 
           try {
             adsManager.init(container.clientWidth, container.clientHeight, ima.ViewMode.NORMAL)
@@ -117,12 +154,15 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
         request.adTagUrl = VAST_TAG_URL
         request.linearAdSlotWidth = container.clientWidth
         request.linearAdSlotHeight = container.clientHeight
+        addDiagnostic(`VAST request sent to ${new URL(VAST_TAG_URL).host}.`)
         adsLoader.requestAds(request)
 
         startTimer = window.setTimeout(() => fail('timeout: no ad started'), AD_START_TIMEOUT_MS)
       })
       .catch((error: unknown) => {
-        setDetail(`sdk: ${error instanceof Error ? error.message : String(error)}`)
+        const message = `sdk: ${error instanceof Error ? error.message : String(error)}`
+        addDiagnostic(`ERROR ${message}`)
+        setDetail(message)
         finish('blocked')
       })
 
@@ -145,6 +185,10 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
       </div>
       {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
       {rewardError && <p className="ad-modal__detail" role="alert">{rewardError}</p>}
+      <details className="ad-modal__diagnostics" open={status === 'unavailable' || status === 'blocked'}>
+        <summary>تشخيص الإعلان</summary>
+        <pre>{diagnosticLines.join('\n') || 'بانتظار أحداث الإعلان…'}</pre>
+      </details>
       <div className="ad-modal__stage">
         <video className="ad-modal__video" playsInline ref={videoRef} />
         {/* Google draws the ad controls (skip, learn more) inside this layer, so it must sit above the video. */}
