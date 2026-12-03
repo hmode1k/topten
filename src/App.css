@@ -614,3 +614,37 @@
   }
 
 }
+
+.auth-accept {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+  color: #f4edff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.auth-accept input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #42dc7f;
+}
+
+.auth-accept a,
+.auth-legal-note a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.auth-legal-note {
+  margin: 10px 0 0;
+  color: #d8ceff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
