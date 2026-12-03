@@ -1,0 +1,40 @@
+:root { color-scheme: dark; }
+body {
+  margin: 0;
+  background: #100820 url('/background-tile.jpg') repeat;
+  color: #f4edff;
+  font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+  line-height: 1.65;
+}
+main {
+  box-sizing: border-box;
+  width: min(760px, 100% - 24px);
+  margin: 16px auto 40px;
+  padding: 20px clamp(16px, 4vw, 32px) 28px;
+  border: 4px solid #090515;
+  border-top-color: #a36dff;
+  background: #2d176b;
+  box-shadow: 0 8px 0 #05030c;
+}
+.back {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+  border: 3px solid #090515;
+  background: #5421a1;
+  box-shadow: 0 4px 0 #150b2f;
+  color: #fff;
+  font-weight: 900;
+  text-decoration: none;
+}
+h1 { margin: 0 0 4px; font-size: clamp(26px, 5vw, 34px); text-shadow: 3px 3px 0 #090515; }
+h2 { margin: 28px 0 6px; font-size: 20px; color: #42dc7f; }
+p, li { color: #e4d8ff; font-size: 16px; }
+ul { padding-inline-start: 22px; }
+a { color: #9fd0ff; }
+.updated { color: #bfaef0; font-size: 14px; }
+.note {
+  padding: 10px 14px;
+  border: 3px dashed #7b5bd6;
+  background: #241250;
+}
