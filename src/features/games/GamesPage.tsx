@@ -5,13 +5,14 @@ import CategorySelector from './components/CategorySelector'
 import ChallengeList from './components/ChallengeList'
 import ChallengePlayPage from './ChallengePlayPage'
 import GamesHeader from './components/GamesHeader'
+import RewardedAdModal from '../ads/RewardedAdModal'
 import {
   fetchChallengeProgress,
   fetchPublishedCategories,
   fetchPublishedChallenges,
   startChallengeRun,
 } from './catalog'
-import { abandonChallengeRun } from '../hearts/api'
+import { abandonChallengeRun, claimAdReward } from '../hearts/api'
 import type { ChallengeResult, GameCategory, GameChallenge } from './data'
 import './games.css'
 
@@ -33,6 +34,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   const [activeRunId, setActiveRunId] = useState<string | null>(null)
   const [startingChallenge, setStartingChallenge] = useState(false)
   const [startError, setStartError] = useState('')
+  const [challengeAwaitingHeart, setChallengeAwaitingHeart] = useState<GameChallenge | null>(null)
   const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
   const startPending = useRef(false)
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? null
@@ -104,6 +106,10 @@ function GamesPage({ onNavigate }: GamesPageProps) {
     setStartError('')
     try {
       const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
+      if (!runId) {
+        setChallengeAwaitingHeart(challenge)
+        return
+      }
       setChallengeResults(await fetchChallengeProgress())
       setActiveRunId(runId)
       setActiveChallenge(challenge)
@@ -113,6 +119,18 @@ function GamesPage({ onNavigate }: GamesPageProps) {
       startPending.current = false
       setStartingChallenge(false)
     }
+  }
+
+  async function rewardHeartAndResumeChallenge(sessionId: string) {
+    const challenge = challengeAwaitingHeart
+    if (!challenge) throw new Error('لم يتم اختيار تحدٍّ.')
+    await claimAdReward(sessionId)
+    const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
+    if (!runId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
+    setChallengeResults(await fetchChallengeProgress())
+    setActiveRunId(runId)
+    setActiveChallenge(challenge)
+    setChallengeAwaitingHeart(null)
   }
 
   function leaveActiveRun() {
@@ -218,6 +236,12 @@ function GamesPage({ onNavigate }: GamesPageProps) {
         </section>
       </div>
       <BottomNavigation activePage="games" onNavigate={onNavigate} />
+      {challengeAwaitingHeart && (
+        <RewardedAdModal
+          onClose={() => setChallengeAwaitingHeart(null)}
+          onReward={rewardHeartAndResumeChallenge}
+        />
+      )}
     </main>
   )
 }

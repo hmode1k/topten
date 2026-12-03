@@ -7,6 +7,8 @@ import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGue
 import GamesHeader from './components/GamesHeader'
 import { useSoundEnabled } from '../settings/soundSettings'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
+import RewardedAdModal from '../ads/RewardedAdModal'
+import { claimAdReward } from '../hearts/api'
 
 const answerSlotCount = 10
 
@@ -29,6 +31,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
+  const [heartPromptOpen, setHeartPromptOpen] = useState(false)
   const soundOn = useSoundEnabled()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
@@ -128,6 +131,10 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     setRestartError('')
     try {
       const nextRunId = await startChallengeRun(challenge.id, crypto.randomUUID())
+      if (!nextRunId) {
+        setHeartPromptOpen(true)
+        return
+      }
       setRunId(nextRunId)
       setAnswers(Array(answerSlotCount).fill(null))
       setStrikes(0)
@@ -137,6 +144,17 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     } finally {
       setRestarting(false)
     }
+  }
+
+  async function rewardHeartAndRetry(sessionId: string) {
+    await claimAdReward(sessionId)
+    const nextRunId = await startChallengeRun(challenge.id, crypto.randomUUID())
+    if (!nextRunId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
+    setRunId(nextRunId)
+    setAnswers(Array(answerSlotCount).fill(null))
+    setStrikes(0)
+    setOutcome(null)
+    setHeartPromptOpen(false)
   }
 
   return (
@@ -161,6 +179,12 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           onGuess={submitGuess}
         />
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
+      {heartPromptOpen && (
+        <RewardedAdModal
+          onClose={() => setHeartPromptOpen(false)}
+          onReward={rewardHeartAndRetry}
+        />
+      )}
       </div>
       <BottomNavigation activePage="games" onNavigate={(page) => requestLeave(() => onNavigate(page))} />
       {pendingLeave && (
