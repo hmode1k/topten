@@ -33,6 +33,11 @@
   line-height: 1.7;
 }
 
+.no-hearts-dialog .no-hearts-dialog__watch {
+  background-color: var(--green, #42dc7f);
+  color: #090515;
+}
+
 .no-hearts-dialog__cancel {
   min-height: 44px;
   border: 2px solid #9276cf;

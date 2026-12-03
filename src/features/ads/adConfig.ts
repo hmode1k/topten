@@ -1,5 +1,5 @@
 export const VAST_TAG_URL =
-  'https://s.magsrv.com/v1/vast.php?idz=6119712'
+  'https://troubled-entertainment.com/dNmqFVzvd.GuNfvHZvGQUB/leEmP9zuxZ/UslzkzPhTxcM2/O-DIU/1ANrDBUVtaNuzjYr4/N/TBUa0BOQSnZcsKagW/1/pFd_DH0Qxo'
 
 export const IMA_SDK_URL = 'https://imasdk.googleapis.com/js/sdkloader/ima3.js'
 
