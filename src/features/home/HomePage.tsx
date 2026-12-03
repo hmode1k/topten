@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import PlayerStatusBar from '../../components/PlayerStatusBar'
+import SettingsButton from '../settings/SettingsButton'
+import SettingsModal from '../settings/SettingsModal'
 
 type HomePageProps = {
   onStartPlaying: () => void
@@ -7,9 +10,12 @@ type HomePageProps = {
 }
 
 function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
   return (
     <main className="home-page" lang="ar" dir="rtl">
       <PlayerStatusBar onOpenProfile={() => onNavigate('profile')} />
+      <SettingsButton onClick={() => setSettingsOpen(true)} />
       <section className="arcade" aria-label="توب تن">
         <div className="arcade__screen">
           <div className="hero-art" aria-hidden="true">
@@ -34,6 +40,7 @@ function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
         </div>
       </section>
       <BottomNavigation activePage="home" onNavigate={onNavigate} />
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </main>
   )
 }

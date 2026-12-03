@@ -5,6 +5,7 @@ import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
 import ChallengeAttempts from './components/ChallengeAttempts'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
+import { useSoundEnabled } from '../settings/soundSettings'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
 
 const answerSlotCount = 10
@@ -28,6 +29,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
+  const soundOn = useSoundEnabled()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
   const onBackRef = useRef(onBack)
@@ -196,11 +198,13 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       )}
       {outcome && (
         <div className="challenge-result-overlay">
-          <audio
-            autoPlay
-            loop={false}
-            src={outcome === 'won' ? '/audio-win.mp3' : '/audio-lose.mp3'}
-          />
+          {soundOn && (
+            <audio
+              autoPlay
+              loop={false}
+              src={outcome === 'won' ? '/audio-win.mp3' : '/audio-lose.mp3'}
+            />
+          )}
           <section
             aria-label={outcome === 'won' ? 'فزت بالتحدي' : 'خسرت التحدي'}
             aria-modal="true"
@@ -211,6 +215,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
               aria-hidden="true"
               autoPlay
               className="challenge-result-card__video"
+              muted={!soundOn}
               playsInline
               src={outcome === 'won' ? '/videos/win-card.webm' : '/videos/lose-full.webm'}
             />
