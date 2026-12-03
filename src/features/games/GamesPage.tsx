@@ -6,6 +6,7 @@ import ChallengeList from './components/ChallengeList'
 import ChallengePlayPage from './ChallengePlayPage'
 import GamesHeader from './components/GamesHeader'
 import RewardedAdModal from '../ads/RewardedAdModal'
+import NoHeartsPrompt from '../ads/NoHeartsPrompt'
 import {
   fetchChallengeProgress,
   fetchPublishedCategories,
@@ -35,6 +36,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   const [startingChallenge, setStartingChallenge] = useState(false)
   const [startError, setStartError] = useState('')
   const [challengeAwaitingHeart, setChallengeAwaitingHeart] = useState<GameChallenge | null>(null)
+  const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
   const startPending = useRef(false)
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? null
@@ -131,6 +133,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
     setActiveRunId(runId)
     setActiveChallenge(challenge)
     setChallengeAwaitingHeart(null)
+    setWatchingHeartAd(false)
   }
 
   function leaveActiveRun() {
@@ -236,9 +239,15 @@ function GamesPage({ onNavigate }: GamesPageProps) {
         </section>
       </div>
       <BottomNavigation activePage="games" onNavigate={onNavigate} />
-      {challengeAwaitingHeart && (
-        <RewardedAdModal
+      {challengeAwaitingHeart && !watchingHeartAd && (
+        <NoHeartsPrompt
           onClose={() => setChallengeAwaitingHeart(null)}
+          onWatchAd={() => setWatchingHeartAd(true)}
+        />
+      )}
+      {challengeAwaitingHeart && watchingHeartAd && (
+        <RewardedAdModal
+          onClose={() => { setWatchingHeartAd(false); setChallengeAwaitingHeart(null) }}
           onReward={rewardHeartAndResumeChallenge}
         />
       )}

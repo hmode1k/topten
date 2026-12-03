@@ -8,6 +8,7 @@ import GamesHeader from './components/GamesHeader'
 import { useSoundEnabled } from '../settings/soundSettings'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
+import NoHeartsPrompt from '../ads/NoHeartsPrompt'
 import { claimAdReward } from '../hearts/api'
 
 const answerSlotCount = 10
@@ -32,6 +33,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
   const [heartPromptOpen, setHeartPromptOpen] = useState(false)
+  const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const soundOn = useSoundEnabled()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
@@ -155,6 +157,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     setStrikes(0)
     setOutcome(null)
     setHeartPromptOpen(false)
+    setWatchingHeartAd(false)
   }
 
   return (
@@ -179,9 +182,15 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           onGuess={submitGuess}
         />
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
-      {heartPromptOpen && (
-        <RewardedAdModal
+      {heartPromptOpen && !watchingHeartAd && (
+        <NoHeartsPrompt
           onClose={() => setHeartPromptOpen(false)}
+          onWatchAd={() => setWatchingHeartAd(true)}
+        />
+      )}
+      {heartPromptOpen && watchingHeartAd && (
+        <RewardedAdModal
+          onClose={() => { setWatchingHeartAd(false); setHeartPromptOpen(false) }}
           onReward={rewardHeartAndRetry}
         />
       )}
