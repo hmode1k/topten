@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import RewardedAdModal from '../features/ads/RewardedAdModal'
 import './BottomNavigation.css'
 
 export type AppPage = 'home' | 'games' | 'how-to-play' | 'profile'
@@ -21,9 +19,6 @@ function BottomNavigation({
   activePage,
   onNavigate,
 }: BottomNavigationProps) {
-  // TEST ONLY: the leaderboard button opens the rewarded ad while we try the ad network.
-  const [adOpen, setAdOpen] = useState(false)
-
   return (
     <>
     <nav className="bottom-nav" aria-label="التنقل الرئيسي">
@@ -39,8 +34,8 @@ function BottomNavigation({
             key={item.id}
             type="button"
             aria-current={isActive ? 'page' : undefined}
-            disabled={page === null && item.id !== 'leaders'}
-            onClick={() => (item.id === 'leaders' ? setAdOpen(true) : page && onNavigate(page))}
+            disabled={page === null}
+            onClick={() => page && onNavigate(page)}
           >
             <img
               alt=""
@@ -53,7 +48,6 @@ function BottomNavigation({
         )
       })}
     </nav>
-    {adOpen && <RewardedAdModal onClose={() => setAdOpen(false)} />}
     </>
   )
 }

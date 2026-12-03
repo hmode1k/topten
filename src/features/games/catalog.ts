@@ -73,14 +73,13 @@ export async function checkChallengeGuess(
   return data as ChallengeGuessFeedback
 }
 
-export async function startChallengeRun(challengeId: string, requestId: string): Promise<string> {
+export async function startChallengeRun(challengeId: string, requestId: string): Promise<string | null> {
   const { data, error } = await supabase.rpc('start_challenge_run', {
     p_challenge_id: challengeId,
     p_client_request_id: requestId,
   })
   if (error) throw new Error(error.message)
-  if (!data) throw new Error('خلصت قلوبك. انتظر تجددها قبل بدء تحدٍّ جديد.')
-  return data
+  return data as string | null
 }
 
 export async function fetchChallengeProgress(): Promise<Record<string, 'won' | 'lost'>> {

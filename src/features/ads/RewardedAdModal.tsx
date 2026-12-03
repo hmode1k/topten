@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AD_START_TIMEOUT_MS, VAST_TAG_URL } from './adConfig'
+import { beginAdReward } from '../hearts/api'
 import { loadImaSdk } from './loadImaSdk'
 import './ads.css'
 
@@ -7,7 +8,7 @@ type AdStatus = 'loading' | 'playing' | 'completed' | 'skipped' | 'unavailable' 
 
 const STATUS_TEXT: Record<AdStatus, string> = {
   loading: 'جارٍ تحميل الإعلان…',
-  playing: 'شاهد الإعلان للنهاية',
+  playing: 'شاهد الإعلان حتى يظهر زر التخطي واضغطه، أو أكمل الإعلان',
   completed: 'اكتمل الإعلان ✔',
   skipped: 'تم تخطي الإعلان',
   unavailable: 'ما في إعلان متاح هلق، جرّب بعد شوي.',
@@ -16,16 +17,15 @@ const STATUS_TEXT: Record<AdStatus, string> = {
 
 type RewardedAdModalProps = {
   onClose: () => void
+  onReward: (sessionId: string) => Promise<void>
 }
 
-function RewardedAdModal({ onClose }: RewardedAdModalProps) {
+function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<AdStatus>('loading')
-  // TEST ONLY: shows the technical reason on screen so it can be read on a phone.
   const [detail, setDetail] = useState('')
-  const [rawReply, setRawReply] = useState('')
-  const [eventLog, setEventLog] = useState<string[]>([])
+  const [rewardError, setRewardError] = useState('')
   const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
 
   useEffect(() => {
@@ -38,24 +38,9 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
     let adsLoader: ImaAdsLoader | null = null
     let displayContainer: ImaAdDisplayContainer | null = null
     let startTimer: number | undefined
-
-    const startedAt = Date.now()
-    function note(text: string) {
-      if (!active) return
-      const seconds = ((Date.now() - startedAt) / 1000).toFixed(1)
-      setEventLog((previous) => [...previous.slice(-12), `${seconds}s ${text}`])
-    }
-
-    // TEST ONLY: read the ad reply once to show where a click on the ad is supposed to lead.
-    fetch(VAST_TAG_URL)
-      .then((response) => response.text())
-      .then((body) => {
-        const doc = new DOMParser().parseFromString(body, 'text/xml')
-        const click = doc.getElementsByTagName('ClickThrough')[0]?.textContent?.trim()
-        const wrapper = doc.getElementsByTagName('VASTAdTagURI')[0]?.textContent?.trim()
-        note(click ? `ClickThrough: ${click.slice(0, 120)}` : wrapper ? 'wrapper tag (no ClickThrough here)' : 'NO ClickThrough in the reply')
-      })
-      .catch(() => note('could not read the reply for ClickThrough'))
+    let rewardClaimed = false
+    let adStartedAt = 0
+    let rewardSessionId: string | null = null
 
     function fail(source: string, event?: ImaEvent) {
       const error = event?.getError?.()
@@ -63,15 +48,6 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
       console.error('Ad error:', text)
       if (active) setDetail(text)
       finish('unavailable')
-      // TEST ONLY: ask the ad server again, without playing anything, to show exactly what it replies.
-      fetch(VAST_TAG_URL)
-        .then(async (response) => {
-          const body = await response.text()
-          if (active) setRawReply(`HTTP ${response.status} ${response.headers.get('content-type') ?? ''}\n\n${body.slice(0, 4000) || '(empty body)'}`)
-        })
-        .catch((fetchError: unknown) => {
-          if (active) setRawReply(`Could not read the reply (the browser may block it): ${fetchError instanceof Error ? fetchError.message : String(fetchError)}`)
-        })
     }
 
     function finish(next: AdStatus) {
@@ -80,9 +56,14 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
       setStatus(next)
     }
 
-    loadImaSdk()
+    beginAdReward()
+      .then((sessionId) => {
+        rewardSessionId = sessionId
+        return loadImaSdk()
+      })
       .then((ima) => {
         if (!active || !container || !video) return
+        if (!VAST_TAG_URL) throw new Error('VITE_REWARDED_AD_TAG_URL is not configured.')
 
         // Must run inside a user gesture on iOS; the modal opens from a tap, so this is fine.
         displayContainer = new ima.AdDisplayContainer(container, video)
@@ -98,21 +79,29 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
           adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => fail('manager', errorEvent))
           adsManager.addEventListener(ima.AdEvent.Type.STARTED, () => {
             window.clearTimeout(startTimer)
+            adStartedAt = Date.now()
             if (active) setStatus('playing')
           })
-          const types = ima.AdEvent.Type
-          const logged: Array<[string | undefined, string]> = [
-            [types.LOADED, 'loaded'],
-            [types.CLICK, 'CLICK event from the ad'],
-            [types.PAUSED ?? types.AD_PAUSED, 'paused'],
-            [types.RESUMED, 'resumed'],
-            [types.SKIPPABLE_STATE_CHANGED, 'skip button state changed'],
-          ]
-          for (const [type, label] of logged) {
-            if (type) adsManager.addEventListener(type, () => note(label))
+          async function qualifyAd(outcome: 'completed' | 'skipped') {
+            if (!active || rewardClaimed || !adStartedAt) return
+            if (outcome === 'skipped' && Date.now() - adStartedAt < 5_000) {
+              setRewardError('يجب مشاهدة الإعلان حتى يظهر زر التخطي ثم الضغط عليه.')
+              finish('unavailable')
+              return
+            }
+            rewardClaimed = true
+            try {
+              if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
+              await onReward(rewardSessionId)
+              finish(outcome)
+            } catch (error) {
+              rewardClaimed = false
+              setRewardError(error instanceof Error ? error.message : 'تعذّر إضافة القلب.')
+              finish('unavailable')
+            }
           }
-          adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => finish('completed'))
-          adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => finish('skipped'))
+          adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => { void qualifyAd('completed') })
+          adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => { void qualifyAd('skipped') })
 
           try {
             adsManager.init(container.clientWidth, container.clientHeight, ima.ViewMode.NORMAL)
@@ -153,8 +142,7 @@ function RewardedAdModal({ onClose }: RewardedAdModalProps) {
         </button>
       </div>
       {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
-      {eventLog.length > 0 && <pre className="ad-modal__log" dir="ltr">{eventLog.join('\n')}</pre>}
-      {rawReply && <pre className="ad-modal__raw" dir="ltr">{rawReply}</pre>}
+      {rewardError && <p className="ad-modal__detail" role="alert">{rewardError}</p>}
       <div className="ad-modal__stage">
         <video className="ad-modal__video" playsInline ref={videoRef} />
         {/* Google draws the ad controls (skip, learn more) inside this layer, so it must sit above the video. */}

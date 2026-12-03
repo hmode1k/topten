@@ -52,6 +52,7 @@
 
 ## Left
 
+- Rewarded ad hearts: code is wired in the working tree; apply the migration and deploy the Edge Function using `docs/rewarded-ad-hearts-deploy.md`. `npm run lint` is currently blocked because the installed Oxlint native binding is invalid on this machine. Generic VAST client events are not server-signed proof (details in the slice plan).
 - Challenge play screen: available challenge cards open a UI-only screen with the shared Games header/navigation, five attempt markers, ten answer slots, and a nonfunctional guess input.
 - Add later screens one design at a time.
 
