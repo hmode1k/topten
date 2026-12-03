@@ -63,7 +63,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
     prepareAd.then(() => loadImaSdk())
       .then((ima) => {
         if (!active || !container || !video) return
-        if (!VAST_TAG_URL) throw new Error('VITE_REWARDED_AD_TAG_URL is not configured.')
+        if (!VAST_TAG_URL) throw new Error('VAST ad tag is not configured.')
 
         // Must run inside a user gesture on iOS; the modal opens from a tap, so this is fine.
         displayContainer = new ima.AdDisplayContainer(container, video)
