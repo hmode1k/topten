@@ -87,6 +87,13 @@
 - "آخر الألعاب" is intentionally empty placeholders for now.
 - Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`.
 
+## Remove ad diagnostics (branch `fix/remove-ad-diagnostics`)
+
+- The green "تشخيص الإعلان" debug panel is gone from the rewarded ad modal. Failed ads still show the short red error line and log to the console.
+- Commits: `fa0cb1a` docs(ads): plan removing the ad diagnostics panel; `b158d18` fix(ads): remove diagnostics panel from the ad modal; then the CSS cleanup and this docs update.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+- Noticed: `docs/plans/rewarded-ad-hearts.md` and migration `202612030001` still describe the one-ad-heart-per-day limit; the limit was removed by running a new `claim_ad_heart` in Supabase directly, with no migration file yet.
+
 ## Stats freeze after a win
 
 - Migration `202612010001_freeze_stats_after_win.sql` adds a trigger: once a challenge is won (`has_won`), replays no longer change games, wins, losses or last result for it.
