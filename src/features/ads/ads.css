@@ -114,27 +114,6 @@
   overflow-wrap: anywhere;
 }
 
-.ad-modal__diagnostics {
-  max-height: 28svh;
-  flex: 0 0 auto;
-  overflow: auto;
-  padding: 6px 12px;
-  background: #0d2a1c;
-  color: #9af0bf;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.ad-modal__diagnostics summary {
-  cursor: pointer;
-}
-
-.ad-modal__diagnostics pre {
-  margin: 6px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .ad-modal__raw {
   max-height: 45svh;
   margin: 0;
