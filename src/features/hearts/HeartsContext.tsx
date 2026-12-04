@@ -1,0 +1,109 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useAuth } from '../../auth/AuthContext'
+import { fetchPlayerHearts, type PlayerHeartSnapshot } from './api'
+
+type Hearts = PlayerHeartSnapshot['hearts']
+
+type HeartsContextValue = {
+  /** The player's hearts, or null until they have been loaded for the first time. */
+  hearts: Hearts | null
+  loadFailed: boolean
+  /** Reads the hearts from the server again and updates the saved value. Returns what the server said. */
+  refreshHearts: () => Promise<PlayerHeartSnapshot | null>
+  /** Changes the saved value straight away (for example -1 when a challenge starts); follow with refreshHearts. */
+  adjustHearts: (delta: number) => void
+  /** Sets the saved value to a number the server just told us. */
+  applyHearts: (value: number) => void
+}
+
+const HeartsContext = createContext<HeartsContextValue | null>(null)
+
+// Hearts are re-read when the tab comes back after this long, in case they refilled or changed elsewhere.
+const STALE_AFTER_MS = 60_000
+
+function clampHearts(value: number): Hearts {
+  return Math.max(0, Math.min(3, Math.round(value))) as Hearts
+}
+
+export function HeartsProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+  // The saved value belongs to one player, so it is never shown after the account changes.
+  const [saved, setSaved] = useState<{ userId: string; snapshot: PlayerHeartSnapshot } | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const userIdRef = useRef(userId)
+  const latestRequest = useRef(0)
+  const lastLoadedAt = useRef(0)
+
+  useEffect(() => {
+    userIdRef.current = userId
+  }, [userId])
+
+  const refreshHearts = useCallback(async () => {
+    const requestUser = userIdRef.current
+    if (!requestUser) return null
+    const mine = ++latestRequest.current
+    try {
+      const snapshot = await fetchPlayerHearts()
+      // Ignore the answer if a newer change or request happened meanwhile, or the account changed.
+      if (mine === latestRequest.current && userIdRef.current === requestUser) {
+        setSaved({ userId: requestUser, snapshot })
+        setLoadFailed(false)
+        lastLoadedAt.current = Date.now()
+      }
+      return snapshot
+    } catch (error) {
+      console.error('Could not load player hearts:', error)
+      if (mine === latestRequest.current && userIdRef.current === requestUser) setLoadFailed(true)
+      return null
+    }
+  }, [])
+
+  const adjustHearts = useCallback((delta: number) => {
+    latestRequest.current += 1 // an older request still in flight must not overwrite this
+    setSaved((current) => {
+      if (!current || current.userId !== userIdRef.current) return current
+      return { ...current, snapshot: { ...current.snapshot, hearts: clampHearts(current.snapshot.hearts + delta) } }
+    })
+  }, [])
+
+  const applyHearts = useCallback((value: number) => {
+    latestRequest.current += 1
+    setSaved((current) => {
+      const owner = userIdRef.current
+      if (!owner) return current
+      const base = current?.userId === owner ? current.snapshot : { hearts: 3 as Hearts, first_heart_lost_at: null }
+      return { userId: owner, snapshot: { ...base, hearts: clampHearts(value) } }
+    })
+  }, [])
+
+  // Load once when a player is known (and again if the account changes).
+  useEffect(() => {
+    setLoadFailed(false)
+    if (userId) void refreshHearts()
+  }, [userId, refreshHearts])
+
+  useEffect(() => {
+    function handleVisibility() {
+      if (document.visibilityState === 'visible' && Date.now() - lastLoadedAt.current > STALE_AFTER_MS) {
+        void refreshHearts()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => document.removeEventListener('visibilitychange', handleVisibility)
+  }, [refreshHearts])
+
+  const hearts = saved && saved.userId === userId ? saved.snapshot.hearts : null
+  const value = useMemo(
+    () => ({ hearts, loadFailed, refreshHearts, adjustHearts, applyHearts }),
+    [hearts, loadFailed, refreshHearts, adjustHearts, applyHearts],
+  )
+
+  return <HeartsContext.Provider value={value}>{children}</HeartsContext.Provider>
+}
+
+export function useHearts(): HeartsContextValue {
+  const value = useContext(HeartsContext)
+  if (!value) throw new Error('useHearts must be used inside HeartsProvider')
+  return value
+}
