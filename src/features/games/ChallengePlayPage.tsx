@@ -53,7 +53,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     let current = true
     fetchPlayerHearts()
       .then(({ hearts }) => {
-        if (current && hearts < 3) setHeartsLeft(hearts)
+        if (current && hearts !== 3) setHeartsLeft(hearts)
       })
       .catch((error: unknown) => console.error('Could not load hearts for the lose screen:', error))
     return () => { current = false }
