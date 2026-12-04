@@ -9,7 +9,8 @@ import { useSoundEnabled } from '../settings/soundSettings'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
-import { claimAdReward, fetchPlayerHearts } from '../hearts/api'
+import { claimAdReward } from '../hearts/api'
+import { useHearts } from '../hearts/HeartsContext'
 import { hasModalGuard, isProgrammaticPop, markProgrammaticBack } from '../../lib/navigationGuard'
 import LoseHeartBreak from './components/LoseHeartBreak'
 
@@ -35,6 +36,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [heartsLeft, setHeartsLeft] = useState<0 | 1 | 2 | null>(null)
   const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const soundOn = useSoundEnabled()
+  const { adjustHearts, applyHearts, refreshHearts } = useHearts()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
   const onBackRef = useRef(onBack)
@@ -51,13 +53,12 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       return
     }
     let current = true
-    fetchPlayerHearts()
-      .then(({ hearts }) => {
-        if (current && hearts !== 3) setHeartsLeft(hearts)
-      })
-      .catch((error: unknown) => console.error('Could not load hearts for the lose screen:', error))
+    // Ask the server (and update the saved hearts) so the lose screen shows the real number left.
+    void refreshHearts().then((snapshot) => {
+      if (current && snapshot && snapshot.hearts !== 3) setHeartsLeft(snapshot.hearts)
+    })
     return () => { current = false }
-  }, [outcome])
+  }, [outcome, refreshHearts])
 
   // While the run is still open, leaving costs a heart, so the browser asks before closing or reloading the tab.
   // (Browsers show their own fixed wording here; it cannot be customised.)
@@ -127,6 +128,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
 
       if (feedback.won) {
         setOutcome('won')
+        void refreshHearts() // a win gives the heart back
         onResult(challenge.id, 'won')
       }
 
@@ -147,9 +149,12 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     try {
       const nextRunId = await startChallengeRun(challenge.id, crypto.randomUUID())
       if (!nextRunId) {
+        applyHearts(0)
         setHeartPromptOpen(true)
         return
       }
+      adjustHearts(-1)
+      void refreshHearts()
       setRunId(nextRunId)
       setAnswers(Array(answerSlotCount).fill(null))
       setStrikes(0)
@@ -162,9 +167,11 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   }
 
   async function rewardHeartAndRetry(sessionId: string) {
-    await claimAdReward(sessionId)
+    applyHearts(await claimAdReward(sessionId))
     const nextRunId = await startChallengeRun(challenge.id, crypto.randomUUID())
     if (!nextRunId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
+    adjustHearts(-1)
+    void refreshHearts()
     setRunId(nextRunId)
     setAnswers(Array(answerSlotCount).fill(null))
     setStrikes(0)

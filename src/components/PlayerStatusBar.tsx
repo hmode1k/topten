@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { fetchPlayerHearts } from '../features/hearts/api'
+import { useHearts } from '../features/hearts/HeartsContext'
 import AccountControl from './AccountControl'
 
 type PlayerStatusBarProps = {
@@ -9,28 +8,7 @@ type PlayerStatusBarProps = {
 
 function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
   const { user } = useAuth()
-  const [hearts, setHearts] = useState<0 | 1 | 2 | 3 | null>(null)
-  const [loadFailed, setLoadFailed] = useState(false)
-  const userId = user?.id
-
-  useEffect(() => {
-    let current = true
-    setHearts(null)
-    setLoadFailed(false)
-    if (!userId) return () => { current = false }
-
-    fetchPlayerHearts()
-      .then((snapshot) => {
-        if (!current) return
-        setHearts(snapshot.hearts)
-      })
-      .catch((error: unknown) => {
-        console.error('Could not load player hearts:', error)
-        if (current) setLoadFailed(true)
-      })
-
-    return () => { current = false }
-  }, [userId])
+  const { hearts, loadFailed } = useHearts()
 
   const metadataName = user?.user_metadata?.display_name
   // user_metadata is editable by the player, so treat it as display text only and cap its length.
