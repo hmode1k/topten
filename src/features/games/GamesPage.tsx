@@ -15,14 +15,18 @@ import {
 } from './catalog'
 import { abandonChallengeRun, claimAdReward } from '../hearts/api'
 import { useHearts } from '../hearts/HeartsContext'
-import type { ChallengeResult, GameCategory, GameChallenge } from './data'
+import { DAILY_CATEGORY_ID, type ChallengeResult, type GameCategory, type GameChallenge } from './data'
 import './games.css'
 
 type GamesPageProps = {
   onNavigate: (page: AppPage) => void
+  /** Today's daily challenge picked on the home screen; it is started as soon as the categories are loaded. */
+  dailyToStart?: GameChallenge | null
+  /** Called once the daily challenge has been taken over, so the home screen's choice is not used again. */
+  onDailyStartHandled?: () => void
 }
 
-function GamesPage({ onNavigate }: GamesPageProps) {
+function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: GamesPageProps) {
   const [categories, setCategories] = useState<GameCategory[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
   const [categoriesLoading, setCategoriesLoading] = useState(true)
@@ -41,7 +45,12 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
   const { adjustHearts, applyHearts, refreshHearts } = useHearts()
   const startPending = useRef(false)
+  const dailyStartHandled = useRef(false)
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? null
+  // The play screen shows the challenge's own category (the daily one when started from the home screen).
+  const activeCategory = activeChallenge
+    ? categories.find((category) => category.id === activeChallenge.categoryId) ?? selectedCategory
+    : null
   const displayedChallenges = challenges.map((challenge) => ({
     ...challenge,
     result: challengeResults[challenge.id],
@@ -102,6 +111,20 @@ function GamesPage({ onNavigate }: GamesPageProps) {
 
     return () => { current = false }
   }, [selectedCategoryId, refreshKey])
+
+  // Opened from the home screen's daily challenge button: start that challenge once the categories are known.
+  useEffect(() => {
+    if (!dailyToStart || categoriesLoading || dailyStartHandled.current) return
+    dailyStartHandled.current = true
+    onDailyStartHandled?.()
+    if (!categories.some((category) => category.id === DAILY_CATEGORY_ID)) {
+      setStartError('تعذّر فتح تحدي اليوم. جرّب مرة ثانية.')
+      return
+    }
+    // Back from the challenge lands on the daily category, where the earlier days are.
+    setSelectedCategoryId(DAILY_CATEGORY_ID)
+    void handleStartChallenge(dailyToStart)
+  }, [dailyToStart, categoriesLoading, categories, onDailyStartHandled])
 
   async function handleStartChallenge(challenge: GameChallenge) {
     if (startPending.current) return
@@ -169,12 +192,12 @@ function GamesPage({ onNavigate }: GamesPageProps) {
     )
   }
 
-  if (activeChallenge && selectedCategory) {
+  if (activeChallenge && activeCategory) {
     return (
       <ChallengePlayPage
         key={activeRunId}
         challenge={activeChallenge}
-        category={selectedCategory}
+        category={activeCategory}
         runId={activeRunId!}
         onBack={leaveActiveRun}
         onNavigate={(page) => { leaveActiveRun(); onNavigate(page) }}
