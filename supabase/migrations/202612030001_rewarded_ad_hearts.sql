@@ -29,7 +29,6 @@ begin
   if not found or session_row.claimed_at is not null then raise exception 'Reward session is invalid or already used.'; end if;
   if session_row.started_at > clock_timestamp() - interval '5 seconds' then raise exception 'Ad watch time is too short.'; end if;
   if session_row.started_at < clock_timestamp() - interval '15 minutes' then raise exception 'Reward session expired.'; end if;
-  if exists(select 1 from public.heart_events where user_id=uid and event_type='ad_reward' and created_at >= date_trunc('day', clock_timestamp() at time zone 'UTC') at time zone 'UTC') then raise exception 'Daily ad reward limit reached.'; end if;
   insert into public.player_hearts(user_id) values(uid) on conflict(user_id) do nothing;
   perform private.refill_player_hearts(uid);
   update public.player_hearts set balance=least(3,balance+1),updated_at=clock_timestamp() where user_id=uid and balance<3 returning balance into new_balance;
