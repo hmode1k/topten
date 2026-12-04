@@ -1,5 +1,12 @@
 import { supabase } from '../../lib/supabase'
-import { difficultyLabels, type ChallengeDifficulty, type GameCategory, type GameChallenge } from './data'
+import {
+  DAILY_CATEGORY_ID,
+  difficultyLabels,
+  type ChallengeDifficulty,
+  type ChallengeResult,
+  type GameCategory,
+  type GameChallenge,
+} from './data'
 
 type ChallengeCatalogRow = {
   id: string
@@ -7,6 +14,31 @@ type ChallengeCatalogRow = {
   title: string
   description: string
   difficulty: ChallengeDifficulty
+  daily_date: string | null
+}
+
+type TodayChallengeResponse = {
+  challenge: {
+    id: string
+    title: string
+    description: string
+    difficulty: ChallengeDifficulty
+    daily_date: string
+  } | null
+  result: ChallengeResult | null
+  seconds_until_next: number
+}
+
+export type TodayChallenge = {
+  /** Today's daily challenge, or null when none is scheduled for today. */
+  challenge: GameChallenge | null
+  /** The player's result for it, or null if they have not played it yet. */
+  result: ChallengeResult | null
+  secondsUntilNext: number
+}
+
+const START_ERROR_MESSAGES: Record<string, string> = {
+  "Today's challenge can only be played once.": 'تحدي اليوم يُلعب مرة وحدة بس. التحدي الجديد بكرا.',
 }
 
 export type ChallengeGuessFeedback = {
@@ -42,7 +74,7 @@ export async function fetchPublishedCategories(): Promise<GameCategory[]> {
 export async function fetchPublishedChallenges(categoryId: string): Promise<GameChallenge[]> {
   const { data, error } = await supabase
     .from('challenges')
-    .select('id, category_id, title, description, difficulty')
+    .select('id, category_id, title, description, difficulty, daily_date')
     .eq('category_id', categoryId)
     .eq('is_published', true)
     .order('sort_order', { ascending: true })
@@ -57,7 +89,32 @@ export async function fetchPublishedChallenges(categoryId: string): Promise<Game
     description: row.description,
     difficulty: row.difficulty,
     difficultyLabel: difficultyLabels[row.difficulty],
+    dailyDate: row.daily_date ?? undefined,
   }))
+}
+
+export async function fetchTodayChallenge(): Promise<TodayChallenge> {
+  const { data, error } = await supabase.rpc('get_today_challenge')
+  if (error) throw new Error(error.message)
+
+  const today = data as TodayChallengeResponse
+  const row = today.challenge
+  return {
+    challenge: row
+      ? {
+          id: row.id,
+          categoryId: DAILY_CATEGORY_ID,
+          title: row.title,
+          description: row.description,
+          difficulty: row.difficulty,
+          difficultyLabel: difficultyLabels[row.difficulty],
+          dailyDate: row.daily_date,
+          playOnce: true,
+        }
+      : null,
+    result: today.result,
+    secondsUntilNext: today.seconds_until_next,
+  }
 }
 
 export async function checkChallengeGuess(
@@ -78,7 +135,7 @@ export async function startChallengeRun(challengeId: string, requestId: string):
     p_challenge_id: challengeId,
     p_client_request_id: requestId,
   })
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(START_ERROR_MESSAGES[error.message] ?? error.message)
   return data as string | null
 }
 

@@ -14,6 +14,27 @@ export type GameChallenge = {
   difficulty: ChallengeDifficulty
   difficultyLabel: string
   result?: ChallengeResult
+  /** The day (YYYY-MM-DD, Damascus time) a daily challenge belongs to. */
+  dailyDate?: string
+  /** True for today's daily challenge: it can be played only once, so there is no retry. */
+  playOnce?: boolean
+}
+
+export const DAILY_CATEGORY_ID = 'daily'
+
+/** Formats a daily challenge's date (YYYY-MM-DD) for display. The date has no time zone, so it is read as UTC. */
+export function formatDailyDate(date: string): string {
+  return new Intl.DateTimeFormat('ar-SY', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .format(new Date(`${date}T00:00:00Z`))
+}
+
+/** "5 س 20 د" style text for the time left until the next daily challenge. */
+export function formatTimeUntil(seconds: number): string {
+  const minutes = Math.max(1, Math.ceil(seconds / 60))
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${rest} د`
+  return rest === 0 ? `${hours} س` : `${hours} س و ${rest} د`
 }
 
 export const difficultyLabels: Record<ChallengeDifficulty, string> = {
