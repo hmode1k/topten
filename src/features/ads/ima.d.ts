@@ -23,6 +23,8 @@ interface ImaAdsManager extends ImaEventTarget {
   start: () => void
   resize: (width: number, height: number, viewMode: string) => void
   destroy: () => void
+  pause: () => void
+  resume: () => void
 }
 
 interface ImaAdsLoader extends ImaEventTarget {
