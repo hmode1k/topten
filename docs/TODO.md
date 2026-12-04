@@ -5,15 +5,12 @@ Tick the box when an item is merged to `main`.
 
 ## Tier 1 — must be done before launch
 
-- [ ] 1. **Finish rewarded ads.** Test ad plays with Google's player but taps on the ad do nothing and the player rejected the generic tag. Next: build our own player (click-through, skip, tracking) if retesting on PC still fails; then add the server-side reward flow (start / claim with minimum watch time, cooldown, daily cap), put the reward button where hearts run out, and remove the test pieces (ad on the leaderboard nav button, on-screen debug lines, hardcoded tag URL → env variable).
 - [ ] 2. **Guest account abuse protection.** CAPTCHA (e.g. Turnstile) on anonymous sign-in, plus limits so new guests can't farm hearts or ad rewards.
 - [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade and the redirect links on the real domain.
 - [ ] 4. **Password reset ("forgot password") flow.** Check whether it exists; build it if not.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
 - [ ] 6. **Finish the legal side.** Get the privacy policy and terms reviewed (contact email and the sign-up "I accept" checkbox are done).
-- [ ] 7. **Real content check.** Enough categories and challenges with real answers in Supabase; no demo-only data visible to players.
 - [ ] 8. **Supabase dashboard checks.** Only `public` exposed, Site URL and Redirect URLs list only the real domain(s) (including the new student-pack domain), minimum password length 8.
-- [ ] 9. **End-to-end phone testing** (Android Chrome and iPhone Safari): sign up, play, win, lose, leave, ads, profile, settings, log out.
 
 ## Tier 2 — should be done for launch
 
@@ -50,6 +47,7 @@ Tick the box when an item is merged to `main`.
 
 ## Done
 
+- Rewarded ads: server-side start/claim flow, reward button where hearts run out, test pieces and the on-screen diagnostics removed, no daily limit on ad hearts.
 - Lose screen shows the player's hearts with the lost heart breaking (clip `public/videos/heart-break.webm`).
 - Security hardening (guess length limit, `.env` ignored, pagehide handler removed, config error screen).
 - Profile page with stats, win-rate bar, guest/logged-in states.
