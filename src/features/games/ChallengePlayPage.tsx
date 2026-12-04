@@ -10,12 +10,10 @@ import { checkChallengeGuess, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
 import { claimAdReward, fetchPlayerHearts } from '../hearts/api'
+import { hasModalGuard, isProgrammaticPop, markProgrammaticBack } from '../../lib/navigationGuard'
 import LoseHeartBreak from './components/LoseHeartBreak'
 
 const answerSlotCount = 10
-
-// Counts history steps we undo ourselves, so that our own "back" is not mistaken for the player's.
-let ignoredPops = 0
 
 type ChallengePlayPageProps = {
   challenge: GameChallenge
@@ -83,11 +81,9 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       pushed = true
     }, 0)
 
-    function handlePopState() {
-      if (ignoredPops > 0) {
-        ignoredPops -= 1
-        return
-      }
+    function handlePopState(event: PopStateEvent) {
+      if (isProgrammaticPop(event)) return
+      if (hasModalGuard()) return // a modal on top (the rewarded ad) answers the back button
       if (!pushed) return
       pushed = false
       if (outcomeRef.current === null) {
@@ -104,7 +100,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       window.clearTimeout(timer)
       window.removeEventListener('popstate', handlePopState)
       if (pushed && (window.history.state as { challengeGuard?: boolean } | null)?.challengeGuard) {
-        ignoredPops += 1
+        markProgrammaticBack()
         window.history.back()
       }
     }
