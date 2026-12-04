@@ -17,7 +17,6 @@ Tick the box when an item is merged to `main`.
 
 ## Tier 2 — should be done for launch
 
-- [ ] 10. **Hearts UX: show the lost heart on the lose screen.**
 - [ ] 11. **Hearts UX: countdown to when hearts reset/refill.**
 - [ ] 12. **Fix the fonts** (consistent Arabic font across the app, loading and fallback).
 - [ ] 13. **Make the daily challenge button on the home screen work.**
@@ -51,6 +50,7 @@ Tick the box when an item is merged to `main`.
 
 ## Done
 
+- Lose screen shows the player's hearts with the lost heart breaking (clip `public/videos/heart-break.webm`).
 - Security hardening (guess length limit, `.env` ignored, pagehide handler removed, config error screen).
 - Profile page with stats, win-rate bar, guest/logged-in states.
 - Stats freeze after a win (migrations `202611300005` and `202612010001` run in Supabase).

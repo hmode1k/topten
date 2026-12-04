@@ -9,7 +9,8 @@ import { useSoundEnabled } from '../settings/soundSettings'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
-import { claimAdReward } from '../hearts/api'
+import { claimAdReward, fetchPlayerHearts } from '../hearts/api'
+import LoseHeartBreak from './components/LoseHeartBreak'
 
 const answerSlotCount = 10
 
@@ -33,6 +34,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
   const [heartPromptOpen, setHeartPromptOpen] = useState(false)
+  const [heartsLeft, setHeartsLeft] = useState<0 | 1 | 2 | null>(null)
   const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const soundOn = useSoundEnabled()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
@@ -43,6 +45,21 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     outcomeRef.current = outcome
     onBackRef.current = onBack
   }, [outcome, onBack])
+
+  // After a loss, read the hearts the player has left so the lost one can be shown breaking.
+  useEffect(() => {
+    if (outcome !== 'lost') {
+      setHeartsLeft(null)
+      return
+    }
+    let current = true
+    fetchPlayerHearts()
+      .then(({ hearts }) => {
+        if (current && hearts < 3) setHeartsLeft(hearts)
+      })
+      .catch((error: unknown) => console.error('Could not load hearts for the lose screen:', error))
+    return () => { current = false }
+  }, [outcome])
 
   // While the run is still open, leaving costs a heart, so the browser asks before closing or reloading the tab.
   // (Browsers show their own fixed wording here; it cannot be customised.)
@@ -238,34 +255,42 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
               src={outcome === 'won' ? '/audio-win.mp3' : '/audio-lose.mp3'}
             />
           )}
-          <section
-            aria-label={outcome === 'won' ? 'فزت بالتحدي' : 'خسرت التحدي'}
-            aria-modal="true"
-            className={`challenge-result-card is-${outcome}`}
-            role="dialog"
-          >
-            <video
-              aria-hidden="true"
-              autoPlay
-              className="challenge-result-card__video"
-              muted={!soundOn}
-              playsInline
-              src={outcome === 'won' ? '/videos/win-card.webm' : '/videos/lose-full.webm'}
-            />
-            <button
-              aria-label="العب مرة ثانية"
-              className="challenge-result-card__action challenge-result-card__action--retry"
-              disabled={restarting}
-              onClick={retryChallenge}
-              type="button"
-            />
-            <button
-              aria-label="كل التحديات"
-              className="challenge-result-card__action challenge-result-card__action--back"
-              onClick={onBack}
-              type="button"
-            />
-          </section>
+          <div className="challenge-result-stack">
+            {outcome === 'lost' && (
+              // The space is kept while the hearts are being read, so the card doesn't jump.
+              <div className="challenge-result-stack__hearts">
+                {heartsLeft !== null && <LoseHeartBreak heartsLeft={heartsLeft} />}
+              </div>
+            )}
+            <section
+              aria-label={outcome === 'won' ? 'فزت بالتحدي' : 'خسرت التحدي'}
+              aria-modal="true"
+              className={`challenge-result-card is-${outcome}`}
+              role="dialog"
+            >
+              <video
+                aria-hidden="true"
+                autoPlay
+                className="challenge-result-card__video"
+                muted={!soundOn}
+                playsInline
+                src={outcome === 'won' ? '/videos/win-card.webm' : '/videos/lose-full.webm'}
+              />
+              <button
+                aria-label="العب مرة ثانية"
+                className="challenge-result-card__action challenge-result-card__action--retry"
+                disabled={restarting}
+                onClick={retryChallenge}
+                type="button"
+              />
+              <button
+                aria-label="كل التحديات"
+                className="challenge-result-card__action challenge-result-card__action--back"
+                onClick={onBack}
+                type="button"
+              />
+            </section>
+          </div>
         </div>
       )}
     </main>

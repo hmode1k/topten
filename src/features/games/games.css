@@ -1036,3 +1036,50 @@
   background: #3b1530;
   color: #ff8fb0;
 }
+
+.challenge-result-stack {
+  display: flex;
+  width: min(92vw, 480px);
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.challenge-result-stack .challenge-result-card {
+  width: 100%;
+}
+
+.challenge-result-stack__hearts {
+  width: min(52%, 230px);
+  aspect-ratio: 800 / 315;
+}
+
+.lose-hearts {
+  position: relative;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.lose-hearts.is-visible {
+  opacity: 1;
+}
+
+.lose-hearts__base {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.lose-hearts__clip {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transition: opacity 350ms ease-out;
+}
+
+.lose-hearts__clip.is-done {
+  opacity: 0;
+}
