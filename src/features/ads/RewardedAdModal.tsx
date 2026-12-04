@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AD_START_TIMEOUT_MS, VAST_TAG_URL } from './adConfig'
 import { beginAdReward } from '../hearts/api'
+import { isProgrammaticPop, markProgrammaticBack, registerModalGuard } from '../../lib/navigationGuard'
 import { loadImaSdk } from './loadImaSdk'
 import './ads.css'
 
@@ -27,7 +28,80 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
   const [detail, setDetail] = useState('')
   const [rewardError, setRewardError] = useState('')
   const [diagnosticLines, setDiagnosticLines] = useState<string[]>([])
+  const [claiming, setClaiming] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const adsManagerRef = useRef<ImaAdsManager | null>(null)
   const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
+  // Leaving while the ad is still running means the reward is lost, so the player is asked first.
+  const guarded = !finished && !claiming
+  const guardedRef = useRef(guarded)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    guardedRef.current = guarded
+    onCloseRef.current = onClose
+  }, [guarded, onClose])
+
+  const askToLeave = useCallback(() => {
+    setConfirmLeave(true)
+    try { adsManagerRef.current?.pause() } catch { /* the ad may not be pausable yet */ }
+  }, [])
+
+  function keepWatching() {
+    setConfirmLeave(false)
+    try { adsManagerRef.current?.resume() } catch { /* nothing to resume */ }
+  }
+
+  function requestClose() {
+    if (guarded) askToLeave()
+    else onClose()
+  }
+
+  // The browser asks before the tab is closed or reloaded while the ad is running.
+  useEffect(() => {
+    if (!guarded) return
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [guarded])
+
+  // The browser's back button: stand on one extra history step; going back asks first (or closes the ad if it is over).
+  useEffect(() => {
+    const releaseGuard = registerModalGuard()
+    let pushed = false
+    // Pushed on a timer so React StrictMode's quick mount/unmount in development only pushes once.
+    const timer = window.setTimeout(() => {
+      window.history.pushState({ adGuard: true }, '')
+      pushed = true
+    }, 0)
+
+    function handlePopState(event: PopStateEvent) {
+      if (isProgrammaticPop(event)) return
+      if (!pushed) return
+      pushed = false
+      if (guardedRef.current) {
+        window.history.pushState({ adGuard: true }, '')
+        pushed = true
+        askToLeave()
+      } else {
+        onCloseRef.current()
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => {
+      releaseGuard()
+      window.clearTimeout(timer)
+      window.removeEventListener('popstate', handlePopState)
+      if (pushed && (window.history.state as { adGuard?: boolean } | null)?.adGuard) {
+        markProgrammaticBack()
+        window.history.back()
+      }
+    }
+  }, [askToLeave])
 
   useEffect(() => {
     const container = containerRef.current
@@ -89,6 +163,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
           if (!active || !event.getAdsManager) return
           addDiagnostic('Ads manager loaded.')
           adsManager = event.getAdsManager(video)
+          adsManagerRef.current = adsManager
 
           adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => fail('manager', errorEvent))
           adsManager.addEventListener(ima.AdEvent.Type.LOADED, () => addDiagnostic('Ad creative loaded.'))
@@ -120,6 +195,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
               return
             }
             rewardClaimed = true
+            setClaiming(true)
             try {
               if (onReward) {
                 if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
@@ -128,6 +204,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
               finish(outcome)
             } catch (error) {
               rewardClaimed = false
+              setClaiming(false)
               setRewardError(error instanceof Error ? error.message : 'تعذّر إضافة القلب.')
               finish('unavailable')
             }
@@ -179,7 +256,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
     <div className="ad-modal" role="dialog" aria-modal="true" aria-label="إعلان" dir="rtl" lang="ar">
       <div className="ad-modal__bar">
         <span className="ad-modal__status" role="status">{STATUS_TEXT[status]}</span>
-        <button className="ad-modal__close" onClick={onClose} type="button">
+        <button className="ad-modal__close" onClick={requestClose} type="button">
           {finished ? 'إغلاق' : 'إلغاء'}
         </button>
       </div>
@@ -194,6 +271,39 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
         {/* Google draws the ad controls (skip, learn more) inside this layer, so it must sit above the video. */}
         <div className="ad-modal__layer" ref={containerRef} />
       </div>
+      {confirmLeave && guarded && (
+        <div
+          className="leave-confirm leave-confirm--above-ad"
+          onKeyDown={(event) => { if (event.key === 'Escape') keepWatching() }}
+          role="presentation"
+        >
+          <section
+            aria-describedby="ad-leave-body"
+            aria-labelledby="ad-leave-title"
+            aria-modal="true"
+            className="leave-confirm__card"
+            role="dialog"
+          >
+            <h2 id="ad-leave-title">بدك تطلع؟</h2>
+            <p id="ad-leave-body">إذا طلعت هلق من الإعلان رح تخسر القلب.</p>
+            <button
+              autoFocus
+              className="pixel-button pixel-button--play leave-confirm__button"
+              onClick={keepWatching}
+              type="button"
+            >
+              كمّل الإعلان
+            </button>
+            <button
+              className="pixel-button leave-confirm__button leave-confirm__button--leave"
+              onClick={onClose}
+              type="button"
+            >
+              اطلع بدون قلب
+            </button>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

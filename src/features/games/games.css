@@ -1083,3 +1083,7 @@
 .lose-hearts__clip.is-done {
   opacity: 0;
 }
+
+.leave-confirm--above-ad {
+  z-index: 60;
+}
