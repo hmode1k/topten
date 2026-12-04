@@ -24,4 +24,4 @@ The function uses Supabase's project URL and anon key in its authenticated reque
 
 The VAST tag is configured in `src/features/ads/adConfig.ts`, so no ad-tag environment variable is needed. After deployment, sign in and use an account with zero hearts. Select a challenge. The reward claim is sent only after IMA emits `SKIPPED` or `COMPLETE`; closing the ad does not claim. A successful claim starts the same challenge.
 
-The server checks the signed-in user, session ownership, one-time use, five-second minimum, available heart capacity, and daily limit. Generic VAST/IMA client events are not signed server proof. A modified browser can forge the claim request after five seconds; use an ad provider's signed server-side verification callback before treating rewarded ads as cheat-proof.
+The server checks the signed-in user, session ownership, one-time use, five-second minimum, and available heart capacity (there is no daily limit). Generic VAST/IMA client events are not signed server proof. A modified browser can forge the claim request after five seconds; use an ad provider's signed server-side verification callback before treating rewarded ads as cheat-proof.

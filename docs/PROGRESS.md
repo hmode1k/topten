@@ -92,7 +92,8 @@
 - The green "تشخيص الإعلان" debug panel is gone from the rewarded ad modal. Failed ads still show the short red error line and log to the console.
 - Commits: `fa0cb1a` docs(ads): plan removing the ad diagnostics panel; `b158d18` fix(ads): remove diagnostics panel from the ad modal; then the CSS cleanup and this docs update.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
-- Noticed: `docs/plans/rewarded-ad-hearts.md` and migration `202612030001` still describe the one-ad-heart-per-day limit; the limit was removed by running a new `claim_ad_heart` in Supabase directly, with no migration file yet.
+- The one-ad-heart-per-day limit was removed: run directly in Supabase, then the migration `202612030001` was edited in place (at the owner's request) so the files match the live database. The ad plan and deploy docs were updated too.
+- Noticed: `src/features/hearts/api.ts` still maps the old "Daily ad reward limit reached." error text; it is harmless but now unused.
 
 ## Stats freeze after a win
 

@@ -5,7 +5,7 @@
 - [x] IMA `SKIPPED` (player used the skip control) or `COMPLETE` can claim one heart.
 - [x] After a successful claim, the originally selected challenge starts.
 - [x] Closing the modal or an ad error does not call the claim action.
-- [x] Authenticated users can claim at most one ad heart per UTC day.
+- [x] Authenticated users can claim an ad heart whenever their hearts are not full (no daily limit).
 
 ## Files and data
 - React ad modal, challenge selection, and Supabase API.
@@ -25,4 +25,4 @@
 - Apply the SQL migration and deploy the Edge Function as documented in `docs/rewarded-ad-hearts-deploy.md`.
 
 ## Known limitation
-The browser reports IMA's skip/completion event. The current generic VAST setup has no signed server-to-server impression/skip callback, so a modified client could call the claim endpoint after the five-second minimum. The database guarantees authenticated ownership, one-use sessions, atomic heart updates, and the daily limit, but cannot independently prove the ad event.
+The browser reports IMA's skip/completion event. The current generic VAST setup has no signed server-to-server impression/skip callback, so a modified client could call the claim endpoint after the five-second minimum. The database guarantees authenticated ownership, one-use sessions, and atomic heart updates, but cannot independently prove the ad event.
