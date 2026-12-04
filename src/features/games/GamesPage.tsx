@@ -14,6 +14,7 @@ import {
   startChallengeRun,
 } from './catalog'
 import { abandonChallengeRun, claimAdReward } from '../hearts/api'
+import { useHearts } from '../hearts/HeartsContext'
 import type { ChallengeResult, GameCategory, GameChallenge } from './data'
 import './games.css'
 
@@ -38,6 +39,7 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   const [challengeAwaitingHeart, setChallengeAwaitingHeart] = useState<GameChallenge | null>(null)
   const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
+  const { adjustHearts, applyHearts, refreshHearts } = useHearts()
   const startPending = useRef(false)
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? null
   const displayedChallenges = challenges.map((challenge) => ({
@@ -109,9 +111,13 @@ function GamesPage({ onNavigate }: GamesPageProps) {
     try {
       const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
       if (!runId) {
+        applyHearts(0)
         setChallengeAwaitingHeart(challenge)
         return
       }
+      // Starting a challenge takes a heart: update the saved hearts now and confirm with the server.
+      adjustHearts(-1)
+      void refreshHearts()
       setChallengeResults(await fetchChallengeProgress())
       setActiveRunId(runId)
       setActiveChallenge(challenge)
@@ -126,9 +132,11 @@ function GamesPage({ onNavigate }: GamesPageProps) {
   async function rewardHeartAndResumeChallenge(sessionId: string) {
     const challenge = challengeAwaitingHeart
     if (!challenge) throw new Error('لم يتم اختيار تحدٍّ.')
-    await claimAdReward(sessionId)
+    applyHearts(await claimAdReward(sessionId))
     const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
     if (!runId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
+    adjustHearts(-1)
+    void refreshHearts()
     setChallengeResults(await fetchChallengeProgress())
     setActiveRunId(runId)
     setActiveChallenge(challenge)

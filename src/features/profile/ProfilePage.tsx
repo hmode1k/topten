@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
-import { fetchPlayerHearts } from '../hearts/api'
+import { useHearts } from '../hearts/HeartsContext'
 import { fetchProfileStats } from './api'
 import type { ProfileStats } from './stats'
 import './profile.css'
@@ -14,7 +14,7 @@ type ProfilePageProps = {
 function ProfilePage({ onBack }: ProfilePageProps) {
   const { user } = useAuth()
   const [stats, setStats] = useState<ProfileStats | null>(null)
-  const [hearts, setHearts] = useState<0 | 1 | 2 | 3 | null>(null)
+  const { hearts } = useHearts()
   const [showAuth, setShowAuth] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const userId = user?.id
@@ -23,15 +23,11 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   useEffect(() => {
     let current = true
     setStats(null)
-    setHearts(null)
     if (!userId) return () => { current = false }
 
     fetchProfileStats()
       .then((value) => { if (current) setStats(value) })
       .catch((error: unknown) => console.error('Could not load profile stats:', error))
-    fetchPlayerHearts()
-      .then((value) => { if (current) setHearts(value.hearts) })
-      .catch((error: unknown) => console.error('Could not load player hearts:', error))
 
     return () => { current = false }
   }, [userId])
