@@ -10,7 +10,6 @@ Tick the box when an item is merged to `main`.
 - [ ] 4. **Password reset ("forgot password") flow.** Check whether it exists; build it if not.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
 - [ ] 6. **Finish the legal side.** Get the privacy policy and terms reviewed (contact email and the sign-up "I accept" checkbox are done).
-- [ ] 8. **Supabase dashboard checks.** Only `public` exposed, Site URL and Redirect URLs list only the real domain(s) (including the new student-pack domain), minimum password length 8.
 
 ## Tier 2 — should be done for launch
 
@@ -42,6 +41,7 @@ Tick the box when an item is merged to `main`.
 
 ## Notes
 
+- When the student-pack domain is linked, add it to Supabase Site URL and Redirect URLs (Authentication, URL Configuration) and keep only real domains there.
 - Ads can only be judged on the real domain; the network verified the Vercel domain. Re-verify when the student-pack domain is connected.
 - Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`. Run them before relying on any change.
 
