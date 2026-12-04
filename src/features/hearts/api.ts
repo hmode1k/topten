@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 
 export type PlayerHeartSnapshot = {
@@ -21,14 +22,38 @@ export async function abandonChallengeRun(runId: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
+const AD_ERROR_MESSAGES: Record<string, string> = {
+  'Daily ad reward limit reached.': 'وصلت للحد اليومي للقلوب من الإعلانات. جرّب بكرا.',
+  'Ad watch time is too short.': 'لازم تشاهد الإعلان أكثر قبل ما تاخد القلب.',
+  'Reward session expired.': 'انتهت جلسة الإعلان. افتح إعلان جديد.',
+  'Reward session is invalid or already used.': 'هالإعلان انحسب من قبل. افتح إعلان جديد.',
+  'Hearts are already full.': 'قلوبك كاملة أصلاً.',
+  'Sign in is required.': 'لازم تسجّل الدخول أولاً.',
+}
+
+// A failed edge function call only says "non-2xx status code"; the real reason is in the response body.
+async function adErrorMessage(error: unknown, fallback: string): Promise<string> {
+  if (error instanceof FunctionsHttpError) {
+    try {
+      const body = (await error.context.json()) as { error?: unknown }
+      if (typeof body.error === 'string') return AD_ERROR_MESSAGES[body.error] ?? body.error
+    } catch {
+      // The body was not JSON; fall through to the fallback.
+    }
+  }
+  return fallback
+}
+
 export async function beginAdReward(): Promise<string> {
   const { data, error } = await supabase.functions.invoke('rewarded-ad', { body: { action: 'start' } })
-  if (error || !data?.session_id) throw new Error(error?.message ?? 'تعذّر بدء الإعلان.')
+  if (error) throw new Error(await adErrorMessage(error, 'تعذّر بدء الإعلان.'))
+  if (!data?.session_id) throw new Error('تعذّر بدء الإعلان.')
   return data.session_id as string
 }
 
 export async function claimAdReward(sessionId: string): Promise<number> {
   const { data, error } = await supabase.functions.invoke('rewarded-ad', { body: { action: 'claim', session_id: sessionId } })
-  if (error || typeof data?.hearts !== 'number') throw new Error(error?.message ?? data?.error ?? 'تعذّر إضافة القلب.')
+  if (error) throw new Error(await adErrorMessage(error, 'تعذّر إضافة القلب.'))
+  if (typeof data?.hearts !== 'number') throw new Error(data?.error ?? 'تعذّر إضافة القلب.')
   return data.hearts
 }
