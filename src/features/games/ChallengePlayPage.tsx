@@ -195,6 +195,8 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           onGuess={submitGuess}
         />
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
+      </div>
+      {/* Outside the content box: that box is moved with a transform, which would trap and hide fixed overlays. */}
       {heartPromptOpen && !watchingHeartAd && (
         <NoHeartsPrompt
           onClose={() => setHeartPromptOpen(false)}
@@ -207,7 +209,6 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           onReward={rewardHeartAndRetry}
         />
       )}
-      </div>
       <BottomNavigation activePage="games" onNavigate={(page) => requestLeave(() => onNavigate(page))} />
       {pendingLeave && (
         <div
