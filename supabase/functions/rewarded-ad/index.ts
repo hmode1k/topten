@@ -34,6 +34,10 @@ Deno.serve(async (request: Request) => {
     }
     return jsonResponse({ error: 'Invalid request.' }, 400)
   } catch (error) {
-    return jsonResponse({ error: error instanceof Error ? error.message : 'Reward request failed.' }, 400)
+    // Database errors are plain objects with a message, not Error instances, so read the message from either.
+    const message = typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message: unknown }).message)
+      : 'Reward request failed.'
+    return jsonResponse({ error: message }, 400)
   }
 })
