@@ -21,6 +21,15 @@ function ChallengeGuessInput({
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const feedbackTimeout = useRef<number | undefined>(undefined)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const submitRef = useRef<HTMLButtonElement>(null)
+  const wasDisabled = useRef(disabled)
+
+  // A new round re-enables the box: put the cursor back in it.
+  useEffect(() => {
+    if (wasDisabled.current && !disabled) inputRef.current?.focus()
+    wasDisabled.current = disabled
+  }, [disabled])
 
   useEffect(() => () => window.clearTimeout(feedbackTimeout.current), [])
 
@@ -41,6 +50,11 @@ function ChallengeGuessInput({
       setSubmitError(error instanceof Error ? error.message : 'تعذّر إرسال التخمين.')
     } finally {
       setSubmitting(false)
+      // Keep typing without tapping the box again, unless the player moved to something else.
+      const active = document.activeElement
+      if (active === document.body || active === submitRef.current || active === inputRef.current) {
+        window.requestAnimationFrame(() => inputRef.current?.focus())
+      }
     }
   }
 
@@ -52,10 +66,12 @@ function ChallengeGuessInput({
           aria-label="اكتب اسم إجابتك"
           autoComplete="off"
           className={`challenge-guess__field${guessResult ? ` is-${guessResult}` : ''}`}
-          disabled={disabled || submitting}
+          disabled={disabled}
           maxLength={MAX_GUESS_LENGTH}
           onChange={(event) => setGuess(event.target.value)}
           placeholder="اكتب تخمينك..."
+          readOnly={submitting}
+          ref={inputRef}
           type="text"
           value={guess}
         />
@@ -63,6 +79,9 @@ function ChallengeGuessInput({
           aria-label="جرّب"
           className="pixel-button pixel-button--play challenge-guess__submit"
           disabled={disabled || submitting}
+          // Tapping the button must not pull focus (and the phone keyboard) away from the box.
+          onMouseDown={(event) => event.preventDefault()}
+          ref={submitRef}
           type="submit"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24">
