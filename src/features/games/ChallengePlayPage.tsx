@@ -36,10 +36,16 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [heartsLeft, setHeartsLeft] = useState<0 | 1 | 2 | null>(null)
   const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const soundOn = useSoundEnabled()
-  const { adjustHearts, applyHearts, refreshHearts } = useHearts()
+  const { adjustHearts, applyHearts, refreshHearts, setRunActive } = useHearts()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
   const onBackRef = useRef(onBack)
+
+  // While the run is open, the hearts are not re-read automatically: reading them on the server closes open runs.
+  useEffect(() => {
+    setRunActive(outcome === null)
+    return () => setRunActive(false)
+  }, [outcome, setRunActive])
 
   useEffect(() => {
     outcomeRef.current = outcome

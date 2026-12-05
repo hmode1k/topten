@@ -14,6 +14,11 @@ type HeartsContextValue = {
   adjustHearts: (delta: number) => void
   /** Sets the saved value to a number the server just told us. */
   applyHearts: (value: number) => void
+  /**
+   * Tell the context a challenge run is open. While it is, hearts are not re-read automatically
+   * (when the tab comes back), because reading them on the server closes every open run.
+   */
+  setRunActive: (active: boolean) => void
 }
 
 const HeartsContext = createContext<HeartsContextValue | null>(null)
@@ -34,10 +39,15 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
   const userIdRef = useRef(userId)
   const latestRequest = useRef(0)
   const lastLoadedAt = useRef(0)
+  const runActiveRef = useRef(false)
 
   useEffect(() => {
     userIdRef.current = userId
   }, [userId])
+
+  const setRunActive = useCallback((active: boolean) => {
+    runActiveRef.current = active
+  }, [])
 
   const refreshHearts = useCallback(async () => {
     const requestUser = userIdRef.current
@@ -85,6 +95,7 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function handleVisibility() {
+      if (runActiveRef.current) return // reading the hearts would close the run being played
       if (document.visibilityState === 'visible' && Date.now() - lastLoadedAt.current > STALE_AFTER_MS) {
         void refreshHearts()
       }
@@ -95,8 +106,8 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
 
   const hearts = saved && saved.userId === userId ? saved.snapshot.hearts : null
   const value = useMemo(
-    () => ({ hearts, loadFailed, refreshHearts, adjustHearts, applyHearts }),
-    [hearts, loadFailed, refreshHearts, adjustHearts, applyHearts],
+    () => ({ hearts, loadFailed, refreshHearts, adjustHearts, applyHearts, setRunActive }),
+    [hearts, loadFailed, refreshHearts, adjustHearts, applyHearts, setRunActive],
   )
 
   return <HeartsContext.Provider value={value}>{children}</HeartsContext.Provider>
