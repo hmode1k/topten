@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Error and loading states (branch `feat/error-loading-states`)
+
+- Audit result and fixes are in `docs/plans/error-loading-states.md`: friendly Arabic errors (`src/lib/errors.ts`), offline bar, crash screen, hearts auto-retry, profile stats retry.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## Pixel font (branch `feat/pixel-font`)
 
 - The whole app uses Handjet (pixel/dot-matrix, Arabic + Latin) from Google Fonts via `index.html`; one variable `--font-pixel` in `src/index.css`. Plan: `docs/plans/pixel-font.md`.

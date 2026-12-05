@@ -16,7 +16,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 14. **Replace the "اليوم" (daily) button in the bottom nav with a new page where players suggest challenges** (form, database table with RLS, rate limit, a way for you to review them).
 - [ ] 15. **Leaderboard.** Build it, or hide the nav button until it exists. No buttons that do nothing at launch.
 - [ ] 16. **Security headers on Vercel** (needs a `vercel.json`).
-- [ ] 17. **Error and loading states** for network or Supabase failures during sign-in, start, guess and ads.
+- [x] 17. **Error and loading states** for network or Supabase failures during sign-in, start, guess and ads.
 - [ ] 19. **CI on GitHub** (typecheck, lint, build, tests on every push) and add real tests.
 
 ## Tier 3 — soon after launch
