@@ -8,6 +8,8 @@ type HeartsContextValue = {
   /** The player's hearts, or null until they have been loaded for the first time. */
   hearts: Hearts | null
   loadFailed: boolean
+  /** When the hearts refill to full (a time in ms), or null while they are full or not loaded. */
+  refillAt: number | null
   /** Reads the hearts from the server again and updates the saved value. Returns what the server said. */
   refreshHearts: () => Promise<PlayerHeartSnapshot | null>
   /** Changes the saved value straight away (for example -1 when a challenge starts); follow with refreshHearts. */
@@ -25,6 +27,16 @@ const HeartsContext = createContext<HeartsContextValue | null>(null)
 
 // Hearts are re-read when the tab comes back after this long, in case they refilled or changed elsewhere.
 const STALE_AFTER_MS = 60_000
+
+// Hearts refill all at once this long after the first one was lost (the server decides; see get_player_hearts).
+const REFILL_AFTER_MS = 12 * 60 * 60 * 1000
+
+/** Keeps the loss time in step with a local change: set when hearts drop below full, cleared when full. */
+function withLossTime(snapshot: PlayerHeartSnapshot, hearts: Hearts): PlayerHeartSnapshot {
+  if (hearts === 3) return { hearts, first_heart_lost_at: null }
+  // Until the server is read again, the moment of this change stands in for the loss time.
+  return { hearts, first_heart_lost_at: snapshot.first_heart_lost_at ?? new Date().toISOString() }
+}
 
 function clampHearts(value: number): Hearts {
   return Math.max(0, Math.min(3, Math.round(value))) as Hearts
@@ -73,7 +85,8 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
     latestRequest.current += 1 // an older request still in flight must not overwrite this
     setSaved((current) => {
       if (!current || current.userId !== userIdRef.current) return current
-      return { ...current, snapshot: { ...current.snapshot, hearts: clampHearts(current.snapshot.hearts + delta) } }
+      const next = clampHearts(current.snapshot.hearts + delta)
+      return { ...current, snapshot: withLossTime(current.snapshot, next) }
     })
   }, [])
 
@@ -83,7 +96,7 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
       const owner = userIdRef.current
       if (!owner) return current
       const base = current?.userId === owner ? current.snapshot : { hearts: 3 as Hearts, first_heart_lost_at: null }
-      return { userId: owner, snapshot: { ...base, hearts: clampHearts(value) } }
+      return { userId: owner, snapshot: withLossTime(base, clampHearts(value)) }
     })
   }, [])
 
@@ -105,9 +118,12 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
   }, [refreshHearts])
 
   const hearts = saved && saved.userId === userId ? saved.snapshot.hearts : null
+  const lostAt = saved && saved.userId === userId ? saved.snapshot.first_heart_lost_at : null
+  const lostAtMs = lostAt ? Date.parse(lostAt) : NaN
+  const refillAt = hearts !== null && hearts < 3 && !Number.isNaN(lostAtMs) ? lostAtMs + REFILL_AFTER_MS : null
   const value = useMemo(
-    () => ({ hearts, loadFailed, refreshHearts, adjustHearts, applyHearts, setRunActive }),
-    [hearts, loadFailed, refreshHearts, adjustHearts, applyHearts, setRunActive],
+    () => ({ hearts, loadFailed, refillAt, refreshHearts, adjustHearts, applyHearts, setRunActive }),
+    [hearts, loadFailed, refillAt, refreshHearts, adjustHearts, applyHearts, setRunActive],
   )
 
   return <HeartsContext.Provider value={value}>{children}</HeartsContext.Provider>
