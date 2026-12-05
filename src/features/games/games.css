@@ -954,6 +954,16 @@
 .games-page__content.games-page__content--main > .games-header .games-header__art img {
   width: 60%;
 }
+/* Shown while the daily challenge opens from the home screen. */
+.games-page--loading {
+  display: grid;
+  place-items: center;
+}
+
+.games-page--loading .catalog-status {
+  min-width: min(80vw, 320px);
+}
+
 .catalog-status,
 .catalog-error {
   margin: 10px 0;
