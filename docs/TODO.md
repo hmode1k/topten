@@ -18,7 +18,6 @@ Tick the box when an item is merged to `main`.
 - [ ] 15. **Leaderboard.** Build it, or hide the nav button until it exists. No buttons that do nothing at launch.
 - [ ] 16. **Security headers on Vercel** (needs a `vercel.json`).
 - [ ] 17. **Error and loading states** for network or Supabase failures during sign-in, start, guess and ads.
-- [ ] 18. **Rate limit the guess function** on the server.
 - [ ] 19. **CI on GitHub** (typecheck, lint, build, tests on every push) and add real tests.
 
 ## Tier 3 — soon after launch
@@ -43,6 +42,7 @@ Tick the box when an item is merged to `main`.
 
 ## Done
 
+- Guess limit: normal guesses are unlimited; empty and already-found guesses are free 10 times per run, then count as strikes; "already guessed" message (migration `202612050001`).
 - Daily challenge: home button with tick/x, one try for today's challenge, past days in the daily category (migration `202612040001`, adding dailies: `docs/adding-daily-challenges.md`).
 - Rewarded ads: server-side start/claim flow, reward button where hearts run out, test pieces and the on-screen diagnostics removed, no daily limit on ad hearts.
 - Lose screen shows the player's hearts with the lost heart breaking (clip `public/videos/heart-break.webm`).

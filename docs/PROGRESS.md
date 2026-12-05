@@ -110,6 +110,13 @@
 - Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
 - Not done yet (planned for later): daily statistics on the profile page.
 
+## Free guess limit (branch `feat/guess-free-limit`)
+
+- Migration `202612050001_limit_free_guesses.sql` needs to be run in Supabase: adds `challenge_runs.wasted_guesses` and the same `check_challenge_guess` with an allowance. Empty guesses and repeats of an already-found answer are free 10 times per run, then each counts as a wrong guess. Normal guesses are not limited or slowed. The number 10 is in the function and can be changed in a new migration.
+- App: typing an answer that is already on the board shows "هالإجابة لقيتها من قبل." and costs nothing. An exact match with a displayed answer is caught without asking the server; another spelling is reported by the server as a duplicate. The app already ignored empty guesses before asking the server.
+- The app changes work before the migration is run (the message just never reaches the server rule). Plan: `docs/plans/guess-free-limit.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Leaving a challenge marks it lost (branch `fix/mark-lost-on-leave`)
 
 - Leaving an unfinished run already counted as a loss on the server, but the card only turned red after the list reloaded (the next time a challenge was started). It now turns red with an X straight away; a won challenge keeps its won mark. Plan: `docs/plans/mark-lost-on-leave.md`.
