@@ -1,10 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
-import { supabase } from '../lib/supabase'
+import { openedFromRecoveryLink, supabase } from '../lib/supabase'
 
 type AuthContextValue = {
   user: User | null
   loading: boolean
+  /** True while the player, who came from a password reset link, still has to choose a new password. */
+  passwordRecovery: boolean
+  /** Ends the "choose a new password" step (after saving it, or after cancelling). */
+  finishPasswordRecovery: () => void
   continueAsGuest: () => Promise<void>
 }
 
@@ -13,6 +17,8 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  // The reset link signs the player in with a temporary session; this remembers they still need a new password.
+  const [recoveryStarted, setRecoveryStarted] = useState(openedFromRecoveryLink)
 
   useEffect(() => {
     let active = true
@@ -23,7 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session: Session | null) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session: Session | null) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryStarted(true)
+      if (event === 'SIGNED_OUT') setRecoveryStarted(false)
       setUser(session?.user ?? null)
       setLoading(false)
     })
@@ -37,11 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user,
     loading,
+    // Without a signed-in player (for example the link had expired) there is nothing to set a password for.
+    passwordRecovery: recoveryStarted && user !== null,
+    finishPasswordRecovery: () => setRecoveryStarted(false),
     continueAsGuest: async () => {
       const { error } = await supabase.auth.signInAnonymously()
       if (error) throw error
     },
-  }), [user, loading])
+  }), [user, loading, recoveryStarted])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

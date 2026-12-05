@@ -3,6 +3,11 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
+// True when the page was opened from a password reset link in an email. Read here, before the client below
+// cleans the address, so the app can show the "new password" screen (see AuthContext).
+export const openedFromRecoveryLink =
+  typeof window !== 'undefined' && /[#&?]type=recovery(&|$)/.test(`${window.location.hash}${window.location.search}`)
+
 // Set when the .env values are missing. main.tsx shows a friendly screen instead of crashing.
 export const supabaseConfigError =
   !supabaseUrl || !supabasePublishableKey
