@@ -110,3 +110,10 @@
 - Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
 - Not done yet (planned for later): daily statistics on the profile page.
 
+## Fix: guesses failed (branch `fix/guess-run-abandoned`)
+
+- Cause: commit `6681353` (2026-12-04) refreshed the hearts right after a run started. `get_player_hearts` on the server also closes every open run, so the new run was ended at once and every guess failed with "This challenge run has ended." That also recorded a false loss for the challenge each time.
+- Fix (client only): no hearts read right after a start (hearts are lowered locally and refreshed when the run ends), and the refresh on tab return is paused while a run is open. Plan: `docs/plans/fix-guess-run-abandoned.md`.
+- Effect on data: runs started between that commit and this fix were closed immediately, so some test (and real) players have extra losses and `lost` marks on challenges they never really played. Not cleaned up.
+- Noticed: reading the hearts should never close a run that is being played; a server-side fix (for example `get_player_hearts` not closing open runs, or closing only old ones) would be safer than relying on the client. Not done.
+
