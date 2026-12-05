@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
 import { setSoundEnabled, useSoundEnabled } from './soundSettings'
@@ -11,6 +12,7 @@ type SettingsModalProps = {
 
 function SettingsModal({ onClose }: SettingsModalProps) {
   const { user } = useAuth()
+  const dialogRef = useDialogFocus<HTMLElement>()
   const soundOn = useSoundEnabled()
   const [showAuth, setShowAuth] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -34,7 +36,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
         onKeyDown={(event) => { if (event.key === 'Escape') onClose() }}
         role="presentation"
       >
-        <section aria-labelledby="settings-title" aria-modal="true" className="auth-dialog settings-dialog" dir="rtl" lang="ar" role="dialog">
+        <section ref={dialogRef} aria-labelledby="settings-title" aria-modal="true" className="auth-dialog settings-dialog" dir="rtl" lang="ar" role="dialog">
           <button aria-label="إغلاق" className="auth-dialog__close" onClick={onClose} type="button">×</button>
           <div className="auth-dialog__header">
             <h2 id="settings-title">الإعدادات</h2>

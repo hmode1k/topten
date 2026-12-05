@@ -107,6 +107,10 @@ function ChallengeGuessInput({
           </svg>
         </button>
       </form>
+      {/* Spoken result for screen readers; the green or red flash is not enough on its own. */}
+      <p className="sr-only" role="status">
+        {guessResult === 'correct' ? 'إجابة صحيحة' : guessResult === 'wrong' ? 'إجابة خاطئة' : ''}
+      </p>
       {notice && <p className="challenge-guess__notice" role="status">{notice}</p>}
       {submitError && <p className="challenge-guess__error" role="alert">{submitError}</p>}
     </section>

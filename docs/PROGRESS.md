@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Accessibility (branch `feat/accessibility`)
+
+- Dialog focus handling, screen-reader text and a reduced-motion rule, with no visual changes. Plan and what was left out: `docs/plans/accessibility.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## CAPTCHA (branch `feat/captcha`)
 
 - Turnstile token on guest sign-in, email sign-in/sign-up and reset requests (`src/lib/captcha.ts`, `AuthContext.tsx`, `AuthDialog.tsx`). Does nothing until `VITE_TURNSTILE_SITE_KEY` is set. Setup steps and order: `docs/plans/captcha.md`.

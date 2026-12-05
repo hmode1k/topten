@@ -5,10 +5,14 @@ type NoHeartsPromptProps = {
   onWatchAd: () => void
 }
 
+import { useDialogFocus } from '../../lib/useDialogFocus'
+
 function NoHeartsPrompt({ onClose, onWatchAd }: NoHeartsPromptProps) {
+  const dialogRef = useDialogFocus<HTMLElement>()
   return (
     <div className="no-hearts-overlay" role="presentation">
       <section
+        ref={dialogRef}
         aria-describedby="no-hearts-body"
         aria-labelledby="no-hearts-title"
         aria-modal="true"

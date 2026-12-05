@@ -4,7 +4,7 @@ type ChallengeAnswerSlotsProps = {
 
 function ChallengeAnswerSlots({ answers }: ChallengeAnswerSlotsProps) {
   return (
-    <section className="challenge-answer-grid" aria-label="خانات الإجابات">
+    <section className="challenge-answer-grid" aria-label="خانات الإجابات" aria-live="polite">
       {answers.map((answer, index) => {
         const isAnswered = answer !== null
 

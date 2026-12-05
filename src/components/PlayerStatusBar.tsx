@@ -63,11 +63,11 @@ function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
               />
               {remaining !== null && (
                 <span
-                  aria-label="الوقت المتبقي حتى تعود القلوب كاملة"
                   className="home-player-status__timer"
                   dir="ltr"
                   title="الوقت المتبقي حتى تعود القلوب كاملة"
                 >
+                  <span className="sr-only">الوقت المتبقي حتى تعود القلوب كاملة: </span>
                   <span aria-hidden="true" className="home-player-status__clock" />
                   {formatCountdown(remaining)}
                 </span>

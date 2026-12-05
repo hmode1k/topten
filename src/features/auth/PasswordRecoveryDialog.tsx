@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { AuthError } from '@supabase/supabase-js'
 import { useAuth } from '../../auth/AuthContext'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { supabase } from '../../lib/supabase'
 
 const MIN_PASSWORD_LENGTH = 8
@@ -18,6 +19,7 @@ function passwordErrorMessage(error: AuthError): string {
 /** Shown when the player opens the reset link from the email: choose a new password. */
 function PasswordRecoveryDialog() {
   const { finishPasswordRecovery } = useAuth()
+  const dialogRef = useDialogFocus<HTMLElement>()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -52,6 +54,7 @@ function PasswordRecoveryDialog() {
   return (
     <div className="auth-overlay" role="presentation">
       <section
+        ref={dialogRef}
         aria-labelledby="recovery-title"
         aria-modal="true"
         className="auth-dialog"

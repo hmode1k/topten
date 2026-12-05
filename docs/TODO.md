@@ -30,8 +30,8 @@ Tick the box when an item is merged to `main`.
 ## Tier 4 — polish
 
 - [ ] 25. Share preview (Open Graph tags + image), icon, page description.
-- [ ] 26. Compress the win/lose videos and audio for mobile data.
-- [ ] 27. Accessibility pass (focus states, contrast, labels, reduced motion).
+- [x] 26. Compress the win/lose videos and audio for mobile data. (Checked: all media is about 250 KB in total; nothing to do.)
+- [x] 27. Accessibility pass (focus states, contrast, labels, reduced motion). (Done without style changes; contrast and tap sizes left out, see `docs/plans/accessibility.md`.)
 
 ## Notes
 

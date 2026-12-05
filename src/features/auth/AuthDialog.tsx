@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { AuthError, User } from '@supabase/supabase-js'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken } from '../../lib/captcha'
 import { isNetworkError, NETWORK_ERROR_MESSAGE } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
@@ -37,6 +38,7 @@ function accountErrorMessage(error: AuthError): string {
 }
 
 function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
+  const dialogRef = useDialogFocus<HTMLElement>()
   const [view, setView] = useState<'welcome' | 'form' | 'forgot'>(initialView)
   const [resetSent, setResetSent] = useState(false)
   const [mode, setMode] = useState<FormMode>('sign-in')
@@ -168,6 +170,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   return (
     <div className="auth-overlay" role="presentation">
       <section
+        ref={dialogRef}
         aria-labelledby="auth-title"
         aria-modal="true"
         className="auth-dialog"
