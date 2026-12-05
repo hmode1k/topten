@@ -110,6 +110,11 @@
 - Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
 - Not done yet (planned for later): daily statistics on the profile page.
 
+## Leaving a challenge marks it lost (branch `fix/mark-lost-on-leave`)
+
+- Leaving an unfinished run already counted as a loss on the server, but the card only turned red after the list reloaded (the next time a challenge was started). It now turns red with an X straight away; a won challenge keeps its won mark. Plan: `docs/plans/mark-lost-on-leave.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Category row capped at 4 (branch `feat/category-row-cap`)
 
 - The Games page category row shows at most 4 categories in one row (no wrapping to a second row). The rest are under "عرض جميع الفئات". A selected category that is outside the first 4 is shown first; otherwise the row stays as it is. The daily category is not pinned. Plan: `docs/plans/category-row-cap.md`.
