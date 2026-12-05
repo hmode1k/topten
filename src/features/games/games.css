@@ -1056,6 +1056,18 @@
   width: 100%;
 }
 
+/* Shown under the result card, for example when a once-only daily challenge is tried again. */
+.challenge-result-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 3px solid var(--games-ink);
+  background: #3b1530;
+  color: #ffb3c8;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
 .challenge-result-stack__hearts {
   width: min(52%, 230px);
   aspect-ratio: 800 / 315;

@@ -144,6 +144,11 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   }
 
   async function retryChallenge() {
+    // Today's daily challenge can be played once; the server refuses a second try, so say so without asking it.
+    if (challenge.playOnce) {
+      setRestartError('تحدي اليوم يُلعب مرة وحدة بس. التحدي الجديد بكرا.')
+      return
+    }
     setRestarting(true)
     setRestartError('')
     try {
@@ -294,6 +299,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
                 type="button"
               />
             </section>
+            {restartError && <p className="challenge-result-notice" role="alert">{restartError}</p>}
           </div>
         </div>
       )}
