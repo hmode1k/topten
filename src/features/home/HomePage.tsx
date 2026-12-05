@@ -1,16 +1,74 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useAuth } from '../../auth/AuthContext'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import PlayerStatusBar from '../../components/PlayerStatusBar'
+import { fetchTodayChallenge, type TodayChallenge } from '../games/catalog'
+import { formatTimeUntil, type GameChallenge } from '../games/data'
 import SettingsButton from '../settings/SettingsButton'
 import SettingsModal from '../settings/SettingsModal'
 
 type HomePageProps = {
   onStartPlaying: () => void
+  onStartDaily: (challenge: GameChallenge) => void
   onNavigate: (page: AppPage) => void
 }
 
-function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
+// How long the small message under the daily challenge button stays on screen.
+const NOTICE_MS = 4000
+
+function HomePage({ onStartPlaying, onStartDaily, onNavigate }: HomePageProps) {
+  const { user } = useAuth()
+  const userId = user?.id ?? null
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [today, setToday] = useState<TodayChallenge | null>(null)
+  const [todayLoading, setTodayLoading] = useState(false)
+  const [todayFailed, setTodayFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dailyNotice, setDailyNotice] = useState('')
+
+  useEffect(() => {
+    if (!userId) {
+      setToday(null)
+      return
+    }
+    let current = true
+    setTodayLoading(true)
+    setTodayFailed(false)
+    fetchTodayChallenge()
+      .then((result) => { if (current) setToday(result) })
+      .catch((error: unknown) => {
+        console.error('Could not load the daily challenge:', error)
+        if (current) setTodayFailed(true)
+      })
+      .finally(() => { if (current) setTodayLoading(false) })
+    return () => { current = false }
+  }, [userId, reloadKey])
+
+  useEffect(() => {
+    if (!dailyNotice) return
+    const timer = window.setTimeout(() => setDailyNotice(''), NOTICE_MS)
+    return () => window.clearTimeout(timer)
+  }, [dailyNotice])
+
+  function handleDailyClick() {
+    if (todayLoading) return
+    if (!today) {
+      if (todayFailed) {
+        setDailyNotice('تعذّر تحميل تحدي اليوم. جرّب مرة ثانية.')
+        setReloadKey((key) => key + 1)
+      }
+      return
+    }
+    if (!today.challenge) {
+      setDailyNotice('ما في تحدي اليوم هلق. ارجع بعد شوي.')
+      return
+    }
+    if (today.result) {
+      setDailyNotice(`لعبت تحدي اليوم. التحدي الجديد بعد ${formatTimeUntil(today.secondsUntilNext)}.`)
+      return
+    }
+    onStartDaily(today.challenge)
+  }
 
   return (
     <main className="home-page" lang="ar" dir="rtl">
@@ -30,9 +88,19 @@ function HomePage({ onStartPlaying, onNavigate }: HomePageProps) {
             <button className="pixel-button pixel-button--play" type="button" onClick={onStartPlaying}>
               ابدأ اللعب
             </button>
-            <button className="pixel-button pixel-button--challenge" type="button">
+            <button className="pixel-button pixel-button--challenge" type="button" onClick={handleDailyClick}>
+              {today?.result && (
+                <span
+                  aria-label={today.result === 'won' ? 'فزت بتحدي اليوم' : 'خسرت تحدي اليوم'}
+                  className={`daily-mark daily-mark--${today.result}`}
+                  role="img"
+                >
+                  {today.result === 'won' ? '✔' : '✖'}
+                </span>
+              )}
               تحدي اليوم
             </button>
+            {dailyNotice && <p className="daily-notice" role="status">{dailyNotice}</p>}
           </div>
           <section className="leaderboard" aria-labelledby="leaderboard-title">
             <h2 id="leaderboard-title">المتصدرون</h2>

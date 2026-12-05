@@ -7,10 +7,13 @@ import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import ProfilePage from './features/profile/ProfilePage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
+import type { GameChallenge } from './features/games/data'
 
 function App() {
   const { user, loading } = useAuth()
   const [page, setPage] = useState<AppPage>('home')
+  // Today's daily challenge chosen on the home screen; the games page starts it and then clears this.
+  const [dailyToStart, setDailyToStart] = useState<GameChallenge | null>(null)
 
   if (loading) {
     return <main className="auth-loading" lang="ar" dir="rtl">لحظة من فضلك…</main>
@@ -18,7 +21,11 @@ function App() {
 
   if (page === 'games') {
     return <>
-      <GamesPage onNavigate={setPage} />
+      <GamesPage
+        dailyToStart={dailyToStart}
+        onDailyStartHandled={() => setDailyToStart(null)}
+        onNavigate={setPage}
+      />
       {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }
@@ -43,6 +50,7 @@ function App() {
     <>
       <HomePage
         onStartPlaying={() => setPage('games')}
+        onStartDaily={(challenge) => { setDailyToStart(challenge); setPage('games') }}
         onNavigate={setPage}
       />
       {!user && <AuthDialog initialView="welcome" user={user} />}

@@ -333,6 +333,36 @@
   background: var(--green);
 }
 
+.daily-mark {
+  display: inline-grid;
+  width: 1.4em;
+  height: 1.4em;
+  margin-inline-end: 0.4em;
+  place-items: center;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 0.8em;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.daily-mark--won {
+  background: var(--green);
+}
+
+.daily-mark--lost {
+  background: #ff526d;
+}
+
+.daily-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #f4edff;
+  font-size: clamp(12px, 1.8svh, 16px);
+  font-weight: 700;
+  text-align: center;
+}
+
 .leaderboard {
   display: grid;
   place-items: center;
