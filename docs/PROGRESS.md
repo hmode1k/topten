@@ -118,6 +118,12 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Pixel font (branch `feat/pixel-font`)
+
+- The whole app uses Handjet (pixel/dot-matrix, Arabic + Latin) from Google Fonts via `index.html`; one variable `--font-pixel` in `src/index.css`. Plan: `docs/plans/pixel-font.md`.
+- Handjet looks smaller than Tahoma at the same size, so some sizes may need a bump after a visual check.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## Hearts countdown (branch `feat/hearts-countdown`)
 
 - The home corner is restyled and shows a HH:MM:SS timer to the full refill while a heart is missing. Code: `HeartsContext.tsx` (`refillAt`), `PlayerStatusBar.tsx`, `App.css`. Plan: `docs/plans/hearts-countdown.md`.

@@ -12,7 +12,7 @@ Tick the box when an item is merged to `main`.
 ## Tier 2 — should be done for launch
 
 - [x] 11. **Hearts UX: countdown to when hearts reset/refill.**
-- [ ] 12. **Fix the fonts** (consistent Arabic font across the app, loading and fallback).
+- [x] 12. **Fix the fonts** (consistent Arabic font across the app, loading and fallback).
 - [ ] 14. **Replace the "اليوم" (daily) button in the bottom nav with a new page where players suggest challenges** (form, database table with RLS, rate limit, a way for you to review them).
 - [ ] 15. **Leaderboard.** Build it, or hide the nav button until it exists. No buttons that do nothing at launch.
 - [ ] 16. **Security headers on Vercel** (needs a `vercel.json`).
