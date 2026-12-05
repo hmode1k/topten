@@ -11,6 +11,7 @@ import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
 import { claimAdReward } from '../hearts/api'
 import { useHearts } from '../hearts/HeartsContext'
+import { friendlyError } from '../../lib/errors'
 import { hasModalGuard, isProgrammaticPop, markProgrammaticBack } from '../../lib/navigationGuard'
 import LoseHeartBreak from './components/LoseHeartBreak'
 
@@ -177,7 +178,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       setStrikes(0)
       setOutcome(null)
     } catch (error) {
-      setRestartError(error instanceof Error ? error.message : 'تعذّر بدء محاولة جديدة.')
+      setRestartError(friendlyError(error, 'تعذّر بدء محاولة جديدة.'))
     } finally {
       setRestarting(false)
     }

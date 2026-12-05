@@ -48,7 +48,12 @@ function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
         <span className="home-player-status__name" title={displayName}>{displayName}</span>
         <div className="home-player-status__meter">
           {hearts === null ? (
-            <span aria-label={loadFailed ? 'تعذّر تحميل القلوب' : 'جارٍ تحميل القلوب'} className="home-player-status__loading" />
+            <span
+              aria-label={loadFailed ? 'تعذّر تحميل القلوب' : 'جارٍ تحميل القلوب'}
+              className={`home-player-status__loading${loadFailed ? ' is-failed' : ''}`}
+            >
+              {loadFailed ? 'تعذّر التحميل' : ''}
+            </span>
           ) : (
             <>
               <img

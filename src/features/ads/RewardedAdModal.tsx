@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AD_START_TIMEOUT_MS, VAST_TAG_URL } from './adConfig'
 import { beginAdReward } from '../hearts/api'
 import { isProgrammaticPop, markProgrammaticBack, registerModalGuard } from '../../lib/navigationGuard'
+import { friendlyError } from '../../lib/errors'
 import { loadImaSdk } from './loadImaSdk'
 import './ads.css'
 
@@ -178,7 +179,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
             } catch (error) {
               rewardClaimed = false
               setClaiming(false)
-              setRewardError(error instanceof Error ? error.message : 'تعذّر إضافة القلب.')
+              setRewardError(friendlyError(error, 'تعذّر إضافة القلب.'))
               finish('unavailable')
             }
           }

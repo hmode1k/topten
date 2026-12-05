@@ -15,6 +15,7 @@ import {
 } from './catalog'
 import { abandonChallengeRun, claimAdReward } from '../hearts/api'
 import { useHearts } from '../hearts/HeartsContext'
+import { friendlyError } from '../../lib/errors'
 import { DAILY_CATEGORY_ID, type ChallengeResult, type GameCategory, type GameChallenge } from './data'
 import './games.css'
 
@@ -79,7 +80,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
         )
       })
       .catch((error: unknown) => {
-        if (current) setCategoriesError(error instanceof Error ? error.message : 'تعذّر تحميل الفئات.')
+        if (current) setCategoriesError(friendlyError(error, 'تعذّر تحميل الفئات.'))
       })
       .finally(() => {
         if (current) setCategoriesLoading(false)
@@ -112,7 +113,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     fetchPublishedChallenges(selectedCategoryId)
       .then((rows) => { if (current) setChallenges(rows) })
       .catch((error: unknown) => {
-        if (current) setChallengesError(error instanceof Error ? error.message : 'تعذّر تحميل التحديات.')
+        if (current) setChallengesError(friendlyError(error, 'تعذّر تحميل التحديات.'))
       })
       .finally(() => { if (current) setChallengesLoading(false) })
 
@@ -150,7 +151,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
       setActiveRunId(runId)
       setActiveChallenge(challenge)
     } catch (error) {
-      setStartError(error instanceof Error ? error.message : 'تعذّر بدء التحدي.')
+      setStartError(friendlyError(error, 'تعذّر بدء التحدي.'))
     } finally {
       startPending.current = false
       setStartingChallenge(false)
@@ -241,7 +242,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
           <p className="catalog-status" role="status">جارٍ تحميل الفئات…</p>
         ) : categoriesError ? (
           <div className="catalog-error" role="alert">
-            <span>تعذّر تحميل الفئات: {categoriesError}</span>
+            <span>{categoriesError}</span>
             <button className="text-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>إعادة المحاولة</button>
           </div>
         ) : categories.length === 0 ? (
@@ -271,7 +272,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
             <p className="catalog-status" role="status">جارٍ تحميل التحديات…</p>
           ) : challengesError ? (
             <div className="catalog-error" role="alert">
-              <span>تعذّر تحميل التحديات: {challengesError}</span>
+              <span>{challengesError}</span>
               <button className="text-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>إعادة المحاولة</button>
             </div>
           ) : (

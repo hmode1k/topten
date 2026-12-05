@@ -755,3 +755,15 @@
   font-weight: 700;
   text-align: center;
 }
+
+.home-player-status__loading.is-failed {
+  display: grid;
+  place-items: center;
+  height: auto;
+  padding: 6px 8px;
+  background: #6b1f33;
+  color: #ffd6dc;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}

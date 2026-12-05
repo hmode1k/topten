@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { AuthError, User } from '@supabase/supabase-js'
+import { isNetworkError, NETWORK_ERROR_MESSAGE } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 
 type AuthDialogProps = {
@@ -16,6 +17,7 @@ const ACCEPT_TERMS_ERROR = 'لازم توافق على شروط الاستخدا
 
 // Supabase limits how often the same address can be sent an email.
 function resetErrorMessage(error: AuthError): string {
+  if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
   if (error.status === 429 || /rate limit/i.test(error.message)) {
     return 'طلبت رابط قبل شوي. استنى دقيقة وجرّب مرة ثانية.'
   }
@@ -38,7 +40,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     setBusy(true)
     setError('')
     const { error: guestError } = await supabase.auth.signInAnonymously()
-    if (guestError) setError(guestError.message)
+    if (guestError) setError(isNetworkError(guestError) ? NETWORK_ERROR_MESSAGE : guestError.message)
     setBusy(false)
   }
 
@@ -71,7 +73,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
         : await supabase.auth.signInWithPassword({ email, password })
 
     if (response.error) {
-      setError(response.error.message)
+      setError(isNetworkError(response.error) ? NETWORK_ERROR_MESSAGE : response.error.message)
     } else if (mode === 'sign-up' && !isGuest && !('session' in response.data && response.data.session)) {
       setError('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل.')
     } else if (mode === 'sign-up' && isGuest && response.data.user?.new_email) {

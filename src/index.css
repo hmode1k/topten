@@ -32,3 +32,25 @@ body {
 button {
   font: inherit;
 }
+
+/* Shown instead of a blank page when a screen crashes (see ErrorBoundary). */
+.crash-screen {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+
+/* Thin bar at the top while the device is offline (see OfflineBanner). */
+.offline-banner {
+  position: fixed;
+  z-index: 100;
+  inset-block-start: 0;
+  inset-inline: 0;
+  padding: 6px 12px;
+  background: #c2263d;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}

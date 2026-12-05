@@ -17,20 +17,26 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const { hearts } = useHearts()
   const [showAuth, setShowAuth] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [statsFailed, setStatsFailed] = useState(false)
+  const [statsReload, setStatsReload] = useState(0)
   const userId = user?.id
   const isGuest = !user || user.is_anonymous === true
 
   useEffect(() => {
     let current = true
     setStats(null)
+    setStatsFailed(false)
     if (!userId) return () => { current = false }
 
     fetchProfileStats()
       .then((value) => { if (current) setStats(value) })
-      .catch((error: unknown) => console.error('Could not load profile stats:', error))
+      .catch((error: unknown) => {
+        console.error('Could not load profile stats:', error)
+        if (current) setStatsFailed(true)
+      })
 
     return () => { current = false }
-  }, [userId])
+  }, [userId, statsReload])
 
   const metadataName = user?.user_metadata?.display_name
   const displayName = isGuest
@@ -72,6 +78,12 @@ function ProfilePage({ onBack }: ProfilePageProps) {
           </button>
         </header>
 
+        {statsFailed && (
+          <div className="profile-stats-error" role="alert">
+            <span>تعذّر تحميل إحصائياتك.</span>
+            <button className="text-button" onClick={() => setStatsReload((key) => key + 1)} type="button">إعادة المحاولة</button>
+          </div>
+        )}
         <section aria-label="إحصائياتك" className="profile-stats">
           <div className="profile-stat">
             <div className="profile-stat__value">{stats?.played ?? 0}</div>

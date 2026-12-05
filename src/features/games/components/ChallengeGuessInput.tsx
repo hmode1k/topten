@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { friendlyError } from '../../../lib/errors'
 
 /** 'duplicate' means the answer was already found: nothing changes, and the player gets a short message. */
 export type GuessResult = 'correct' | 'wrong' | 'duplicate' | null
@@ -64,7 +65,7 @@ function ChallengeGuessInput({
         feedbackTimeout.current = window.setTimeout(() => setGuessResult(null), 700)
       }
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'تعذّر إرسال التخمين.')
+      setSubmitError(friendlyError(error, 'تعذّر إرسال التخمين.'))
     } finally {
       setSubmitting(false)
       // Keep typing without tapping the box again, unless the player moved to something else.

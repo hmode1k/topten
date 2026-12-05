@@ -27,6 +27,7 @@ const HeartsContext = createContext<HeartsContextValue | null>(null)
 
 // Hearts are re-read when the tab comes back after this long, in case they refilled or changed elsewhere.
 const STALE_AFTER_MS = 60_000
+const RETRY_AFTER_MS = 8_000
 
 // Hearts refill all at once this long after the first one was lost (the server decides; see get_player_hearts).
 const REFILL_AFTER_MS = 12 * 60 * 60 * 1000
@@ -105,6 +106,15 @@ export function HeartsProvider({ children }: { children: ReactNode }) {
     setLoadFailed(false)
     if (userId) void refreshHearts()
   }, [userId, refreshHearts])
+
+  // If the hearts could not be loaded (bad connection), try again every few seconds until they load.
+  useEffect(() => {
+    if (!loadFailed) return
+    const id = window.setInterval(() => {
+      if (!runActiveRef.current) void refreshHearts()
+    }, RETRY_AFTER_MS)
+    return () => window.clearInterval(id)
+  }, [loadFailed, refreshHearts])
 
   useEffect(() => {
     function handleVisibility() {
