@@ -164,8 +164,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
         setHeartPromptOpen(true)
         return
       }
-      adjustHearts(-1)
-      void refreshHearts()
+      adjustHearts(-1) // no server read here, it would close the run just started
       setRunId(nextRunId)
       setAnswers(Array(answerSlotCount).fill(null))
       setStrikes(0)
@@ -181,8 +180,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     applyHearts(await claimAdReward(sessionId))
     const nextRunId = await startChallengeRun(challenge.id, crypto.randomUUID())
     if (!nextRunId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
-    adjustHearts(-1)
-    void refreshHearts()
+    adjustHearts(-1) // no server read here, it would close the run just started
     setRunId(nextRunId)
     setAnswers(Array(answerSlotCount).fill(null))
     setStrikes(0)

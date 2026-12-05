@@ -43,7 +43,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
   const [challengeAwaitingHeart, setChallengeAwaitingHeart] = useState<GameChallenge | null>(null)
   const [watchingHeartAd, setWatchingHeartAd] = useState(false)
   const [challengeResults, setChallengeResults] = useState<Record<string, ChallengeResult>>({})
-  const { adjustHearts, applyHearts, refreshHearts } = useHearts()
+  const { adjustHearts, applyHearts } = useHearts()
   const startPending = useRef(false)
   const dailyStartHandled = useRef(false)
   const selectedCategory = categories.find((category) => category.id === selectedCategoryId) ?? null
@@ -138,9 +138,9 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
         setChallengeAwaitingHeart(challenge)
         return
       }
-      // Starting a challenge takes a heart: update the saved hearts now and confirm with the server.
+      // Starting a challenge takes a heart. The hearts are not read from the server here: that read
+      // closes every open run, including the one just started. They are refreshed when the run ends.
       adjustHearts(-1)
-      void refreshHearts()
       setChallengeResults(await fetchChallengeProgress())
       setActiveRunId(runId)
       setActiveChallenge(challenge)
@@ -158,8 +158,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     applyHearts(await claimAdReward(sessionId))
     const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
     if (!runId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
-    adjustHearts(-1)
-    void refreshHearts()
+    adjustHearts(-1) // no server read here, it would close the run just started
     setChallengeResults(await fetchChallengeProgress())
     setActiveRunId(runId)
     setActiveChallenge(challenge)
