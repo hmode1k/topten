@@ -110,6 +110,11 @@
 - Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
 - Not done yet (planned for later): daily statistics on the profile page.
 
+## Daily challenge opens directly (branch `fix/daily-opens-directly`)
+
+- Tapping the home "تحدي اليوم" button now shows a short loading message and goes straight into the challenge; the challenge list no longer flashes first. If the challenge cannot start (no hearts, error) the Games page appears with the usual prompt or message. Plan: `docs/plans/daily-opens-directly.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Fix: guesses failed (branch `fix/guess-run-abandoned`)
 
 - Cause: commit `6681353` (2026-12-04) refreshed the hearts right after a run started. `get_player_hearts` on the server also closes every open run, so the new run was ended at once and every guess failed with "This challenge run has ended." That also recorded a false loss for the challenge each time.
