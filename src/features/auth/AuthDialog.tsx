@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { User } from '@supabase/supabase-js'
+import type { AuthError, User } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 
 type AuthDialogProps = {
@@ -14,8 +14,17 @@ const MIN_PASSWORD_LENGTH = 8
 const MAX_DISPLAY_NAME_LENGTH = 20
 const ACCEPT_TERMS_ERROR = 'لازم توافق على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب.'
 
+// Supabase limits how often the same address can be sent an email.
+function resetErrorMessage(error: AuthError): string {
+  if (error.status === 429 || /rate limit/i.test(error.message)) {
+    return 'طلبت رابط قبل شوي. استنى دقيقة وجرّب مرة ثانية.'
+  }
+  return error.message
+}
+
 function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
-  const [view, setView] = useState(initialView)
+  const [view, setView] = useState<'welcome' | 'form' | 'forgot'>(initialView)
+  const [resetSent, setResetSent] = useState(false)
   const [mode, setMode] = useState<FormMode>('sign-in')
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
@@ -72,6 +81,30 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     setBusy(false)
   }
 
+  async function handleForgot(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    // The link in the email returns to this site, where the new-password screen opens.
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    })
+    if (resetError) setError(resetErrorMessage(resetError))
+    else setResetSent(true) // the same message whether or not the address has an account
+    setBusy(false)
+  }
+
+  function openForgot() {
+    setError('')
+    setResetSent(false)
+    setView('forgot')
+  }
+
+  function backToLogin() {
+    setError('')
+    setView('form')
+  }
+
   async function handleGoogle() {
     if (mode === 'sign-up' && !accepted) {
       setError(ACCEPT_TERMS_ERROR)
@@ -122,6 +155,38 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
               {busy ? 'لحظة من فضلك…' : 'المتابعة كضيف'}
             </button>
           </div>
+        ) : view === 'forgot' ? (
+          <>
+            <header className="auth-dialog__header">
+              <h2 id="auth-title">نسيت كلمة السر؟</h2>
+              <p>اكتب بريدك الإلكتروني وبنبعتلك رابط لتغيير كلمة السر.</p>
+            </header>
+            {resetSent ? (
+              <p aria-live="polite" className="auth-success">
+                إذا في حساب بهالبريد، أرسلنا لك رابط لتغيير كلمة السر. شيّك على بريدك (وكمان مجلد الرسائل غير المرغوبة).
+              </p>
+            ) : (
+              <form className="auth-form" onSubmit={handleForgot}>
+                <label htmlFor="auth-reset-email">البريد الإلكتروني</label>
+                <input
+                  autoComplete="email"
+                  id="auth-reset-email"
+                  onChange={(event) => { setEmail(event.target.value); setError('') }}
+                  placeholder="اكتب بريدك الإلكتروني"
+                  required
+                  type="email"
+                  value={email}
+                />
+                {error && <p aria-live="polite" className="auth-error">{error}</p>}
+                <button className="auth-primary" disabled={busy} type="submit">
+                  {busy ? 'لحظة من فضلك…' : 'أرسل الرابط'}
+                </button>
+              </form>
+            )}
+            <button className="auth-link" onClick={backToLogin} type="button">
+              رجوع لتسجيل الدخول
+            </button>
+          </>
         ) : (
           <>
             <header className="auth-dialog__header">
@@ -213,6 +278,11 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
               <button className="auth-primary" disabled={busy} type="submit">
                 {busy ? 'لحظة من فضلك…' : mode === 'sign-in' ? 'دخول' : 'إنشاء حساب'}
               </button>
+              {mode === 'sign-in' && (
+                <button className="auth-link" onClick={openForgot} type="button">
+                  نسيت كلمة السر؟
+                </button>
+              )}
             </form>
             <div className="auth-divider"><span>أو</span></div>
             <button className="auth-google" disabled={busy} onClick={handleGoogle} type="button">

@@ -585,6 +585,35 @@
   overflow-wrap: anywhere;
 }
 
+/* A text-style button, for example "forgot password?" under the login button. */
+.auth-link {
+  display: block;
+  width: 100%;
+  margin-block-start: 8px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-success {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 2px solid #090515;
+  background: #d6ffe6;
+  color: #0b3a1f;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .auth-dialog button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
