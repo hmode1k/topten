@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Guest cleanup and Google fix (branch `feat/guest-cleanup-google-fix`)
+
+- Google sign-in from a guest session now signs in to the existing account; only sign-up links. Daily pg_cron job deletes guests unused for 30 days (migration `202612060001`, run by hand in Supabase). Plan: `docs/plans/guest-cleanup-google-fix.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## Error and loading states (branch `feat/error-loading-states`)
 
 - Audit result and fixes are in `docs/plans/error-loading-states.md`: friendly Arabic errors (`src/lib/errors.ts`), offline bar, crash screen, hearts auto-retry, profile stats retry.
