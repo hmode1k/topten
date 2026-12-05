@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
+import { getCaptchaToken } from '../lib/captcha'
 import { openedFromRecoveryLink, supabase } from '../lib/supabase'
 
 type AuthContextValue = {
@@ -49,7 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     passwordRecovery: recoveryStarted && user !== null,
     finishPasswordRecovery: () => setRecoveryStarted(false),
     continueAsGuest: async () => {
-      const { error } = await supabase.auth.signInAnonymously()
+      const captchaToken = await getCaptchaToken()
+      const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
       if (error) throw error
     },
   }), [user, loading, recoveryStarted])

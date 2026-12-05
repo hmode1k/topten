@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## CAPTCHA (branch `feat/captcha`)
+
+- Turnstile token on guest sign-in, email sign-in/sign-up and reset requests (`src/lib/captcha.ts`, `AuthContext.tsx`, `AuthDialog.tsx`). Does nothing until `VITE_TURNSTILE_SITE_KEY` is set. Setup steps and order: `docs/plans/captcha.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## Guest cleanup and Google fix (branch `feat/guest-cleanup-google-fix`)
 
 - Google sign-in from a guest session now signs in to the existing account; only sign-up links. Daily pg_cron job deletes guests unused for 30 days (migration `202612060001`, run by hand in Supabase). Plan: `docs/plans/guest-cleanup-google-fix.md`.

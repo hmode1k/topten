@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { AuthError, User } from '@supabase/supabase-js'
+import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken } from '../../lib/captcha'
 import { isNetworkError, NETWORK_ERROR_MESSAGE } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 
@@ -18,6 +19,7 @@ const ACCEPT_TERMS_ERROR = 'لازم توافق على شروط الاستخدا
 // Supabase limits how often the same address can be sent an email.
 function resetErrorMessage(error: AuthError): string {
   if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
+  if (/captcha/i.test(error.message)) return CAPTCHA_ERROR_MESSAGE
   if (error.status === 429 || /rate limit/i.test(error.message)) {
     return 'طلبت رابط قبل شوي. استنى دقيقة وجرّب مرة ثانية.'
   }
@@ -27,6 +29,7 @@ function resetErrorMessage(error: AuthError): string {
 // Messages for the errors players hit when creating an account or linking Google.
 function accountErrorMessage(error: AuthError): string {
   if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
+  if (/captcha/i.test(error.message)) return CAPTCHA_ERROR_MESSAGE
   if (/already (been )?registered|already exists|already linked/i.test(error.message)) {
     return 'هالحساب موجود من قبل. استخدم تسجيل الدخول بدل إنشاء حساب.'
   }
@@ -48,8 +51,13 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   async function handleGuest() {
     setBusy(true)
     setError('')
-    const { error: guestError } = await supabase.auth.signInAnonymously()
-    if (guestError) setError(isNetworkError(guestError) ? NETWORK_ERROR_MESSAGE : guestError.message)
+    try {
+      const captchaToken = await getCaptchaToken()
+      const { error: guestError } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
+      if (guestError) setError(accountErrorMessage(guestError))
+    } catch (captchaError) {
+      setError(captchaError instanceof Error ? captchaError.message : CAPTCHA_ERROR_MESSAGE)
+    }
     setBusy(false)
   }
 
@@ -71,15 +79,26 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     setError('')
 
     const isGuest = user?.is_anonymous === true
+    // updateUser (guest upgrade) is not checked by Supabase's CAPTCHA; the other requests are.
+    let captchaToken: string | undefined
+    if (!(mode === 'sign-up' && isGuest)) {
+      try {
+        captchaToken = await getCaptchaToken()
+      } catch (captchaError) {
+        setError(captchaError instanceof Error ? captchaError.message : CAPTCHA_ERROR_MESSAGE)
+        setBusy(false)
+        return
+      }
+    }
     const response = mode === 'sign-up' && isGuest
       ? await supabase.auth.updateUser({ email, password, data: { display_name: displayName.trim() } })
       : mode === 'sign-up'
         ? await supabase.auth.signUp({
             email,
             password,
-            options: { data: { display_name: displayName.trim() } },
+            options: { data: { display_name: displayName.trim() }, captchaToken },
           })
-        : await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
 
     if (response.error) {
       setError(accountErrorMessage(response.error))
@@ -96,9 +115,18 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     event.preventDefault()
     setBusy(true)
     setError('')
+    let captchaToken: string | undefined
+    try {
+      captchaToken = await getCaptchaToken()
+    } catch (captchaError) {
+      setError(captchaError instanceof Error ? captchaError.message : CAPTCHA_ERROR_MESSAGE)
+      setBusy(false)
+      return
+    }
     // The link in the email returns to this site, where the new-password screen opens.
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: window.location.origin,
+      captchaToken,
     })
     if (resetError) setError(resetErrorMessage(resetError))
     else setResetSent(true) // the same message whether or not the address has an account

@@ -54,3 +54,13 @@ button {
   font-weight: 900;
   text-align: center;
 }
+
+/* Turnstile's check box, only visible if Cloudflare needs the player to tap it (see lib/captcha.ts). */
+.captcha-box {
+  position: fixed;
+  z-index: 200;
+  inset-block-end: 16px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+}
