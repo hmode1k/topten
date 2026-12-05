@@ -116,7 +116,13 @@
 - Opening the email link shows a "new password" dialog (twice, at least 8 characters) before anything else; saving signs the player in, cancel signs out. Messages for an unchanged password and an expired link. Code: `src/lib/supabase.ts`, `src/auth/AuthContext.tsx`, `src/features/auth/PasswordRecoveryDialog.tsx`, `AuthDialog.tsx`, `App.tsx`. Plan: `docs/plans/password-reset.md`.
 - Needs in Supabase: the site address in Authentication, URL Configuration. Until custom SMTP is set up (to-do item 3), the built-in sender only emails Supabase team members, at most 2 per hour, so test with the owner's own email.
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
-- Known gaps: a link that has expired or was already used (some email programs open links to scan them) just lands on the normal welcome screen with no message. Accounts created with Google have no password to reset.
+- A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
+
+## Expired link notice (branch `feat/link-expired-notice`)
+
+- Opening an email link that expired or was already used shows a dialog ("الرابط ما عاد يشتغل") over whatever screen is behind it; "حسناً" closes it and cleans the address. Code: `src/lib/supabase.ts` (`openedWithExpiredLink`), `src/features/auth/LinkExpiredNotice.tsx`, `src/App.tsx`. Plan: `docs/plans/link-expired-notice.md`.
+- Test: add `#error=access_denied&error_code=otp_expired` to the site address, or open a reset link twice.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 
 ## Free guess limit (branch `feat/guess-free-limit`)
 
