@@ -15,7 +15,6 @@ Tick the box when an item is merged to `main`.
 
 - [ ] 11. **Hearts UX: countdown to when hearts reset/refill.**
 - [ ] 12. **Fix the fonts** (consistent Arabic font across the app, loading and fallback).
-- [ ] 13. **Make the daily challenge button on the home screen work.**
 - [ ] 14. **Replace the "اليوم" (daily) button in the bottom nav with a new page where players suggest challenges** (form, database table with RLS, rate limit, a way for you to review them).
 - [ ] 15. **Leaderboard.** Build it, or hide the nav button until it exists. No buttons that do nothing at launch.
 - [ ] 16. **Security headers on Vercel** (needs a `vercel.json`).
@@ -47,6 +46,7 @@ Tick the box when an item is merged to `main`.
 
 ## Done
 
+- Daily challenge: home button with tick/x, one try for today's challenge, past days in the daily category (migration `202612040001`, adding dailies: `docs/adding-daily-challenges.md`).
 - Rewarded ads: server-side start/claim flow, reward button where hearts run out, test pieces and the on-screen diagnostics removed, no daily limit on ad hearts.
 - Lose screen shows the player's hearts with the lost heart breaking (clip `public/videos/heart-break.webm`).
 - Security hardening (guess length limit, `.env` ignored, pagehide handler removed, config error screen).

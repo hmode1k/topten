@@ -99,3 +99,14 @@
 
 - Migration `202612010001_freeze_stats_after_win.sql` adds a trigger: once a challenge is won (`has_won`), replays no longer change games, wins, losses or last result for it.
 - Needs to be run in Supabase. Older losses already recorded after a win are not removed.
+
+## Daily challenge (branch `feat/daily-challenge`)
+
+- Migration `202612040001_daily_challenges.sql` needs to be run in Supabase: adds `challenges.daily_date`, the `daily` category, a read policy that hides today's and future dailies from the list, `get_today_challenge()`, and the once-only rule for today's daily in `start_challenge_run`. The day changes at midnight Damascus time.
+- Home "تحدي اليوم" button opens today's challenge, shows a tick or x once played, and shows a short notice when already played, none scheduled, or on error.
+- Past dailies appear in the "التحديات اليومية" category, newest first, with the date on each card. They follow the normal rules (replays allowed, stats frozen after a win), and their tick or x carries over from `challenge_progress`.
+- Add dailies with the SQL template in `docs/adding-daily-challenges.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so none of this has been compiled yet.
+- Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
+- Not done yet (planned for later): daily statistics on the profile page.
+
