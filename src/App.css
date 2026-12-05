@@ -166,12 +166,12 @@
   inset-block-start: 10px;
   inset-inline-start: 10px;
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
   max-width: calc(100vw - 20px);
-  padding: 7px 9px;
+  padding: 8px 12px 8px 10px;
   border: 3px solid var(--ink);
-  background: rgb(18 8 32 / 92%);
+  background: linear-gradient(180deg, rgb(34 18 62 / 96%), rgb(18 8 32 / 96%));
   box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #40296f;
   color: inherit;
   font: inherit;
@@ -181,14 +181,14 @@
 
 .home-player-status .account-control {
   position: static;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
 }
 
 .home-player-status .account-control--profile {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
 }
 
 .home-player-status__details {
@@ -196,14 +196,14 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 5px;
 }
 
 .home-player-status__name {
-  max-width: clamp(110px, 38vw, 188px);
+  max-width: clamp(96px, 34vw, 170px);
   overflow: hidden;
   color: #fff;
-  font-size: clamp(18px, 2.8svh, 23px);
+  font-size: clamp(17px, 2.7svh, 22px);
   font-weight: 900;
   line-height: 1;
   text-overflow: ellipsis;
@@ -211,23 +211,71 @@
   white-space: nowrap;
 }
 
+.home-player-status__meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .home-player-status__hearts {
   display: block;
-  width: clamp(78px, 23vw, 104px);
+  width: clamp(74px, 21vw, 96px);
   height: auto;
   image-rendering: pixelated;
 }
 
-.home-player-status__meter {
-  display: flex;
+/* Countdown to the full refill: only shown while at least one heart is missing. */
+.home-player-status__timer {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 3px 7px 3px 6px;
+  border: 2px solid var(--ink);
+  background: #2b1a52;
+  box-shadow: 0 2px 0 #080510, inset 0 0 0 1px #6a4bb8;
+  color: #ffe27a;
+  font-size: clamp(12px, 1.9svh, 15px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A small pixel clock face drawn with CSS, to match the pixel art. */
+.home-player-status__clock {
+  position: relative;
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #ffe27a;
+  border-radius: 50%;
+}
+
+.home-player-status__clock::before,
+.home-player-status__clock::after {
+  content: '';
+  position: absolute;
+  background: #ffe27a;
+}
+
+.home-player-status__clock::before {
+  inset-block-start: 1px;
+  inset-inline-start: 3px;
+  width: 1px;
+  height: 4px;
+}
+
+.home-player-status__clock::after {
+  inset-block-start: 4px;
+  inset-inline-start: 3px;
+  width: 3px;
+  height: 1px;
 }
 
 .home-player-status__loading {
   display: block;
-  width: clamp(78px, 23vw, 104px);
-  height: 38px;
+  width: clamp(74px, 21vw, 96px);
+  height: 34px;
   border: 3px solid var(--ink);
   background: #21163f;
   box-shadow: 0 3px 0 #080510;

@@ -1,6 +1,30 @@
+import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { useHearts } from '../features/hearts/HeartsContext'
 import AccountControl from './AccountControl'
+
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+}
+
+/** Time left until the hearts refill, ticking every second; reads the hearts again when it reaches zero. */
+function useRefillCountdown(refillAt: number | null, refreshHearts: () => Promise<unknown>): number | null {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (refillAt === null) return
+    setNow(Date.now())
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [refillAt])
+  const remaining = refillAt === null ? null : refillAt - now
+  const finished = remaining !== null && remaining <= 0
+  useEffect(() => {
+    if (finished) void refreshHearts()
+  }, [finished, refreshHearts])
+  return remaining === null ? null : Math.max(0, remaining)
+}
 
 type PlayerStatusBarProps = {
   onOpenProfile: () => void
@@ -8,7 +32,8 @@ type PlayerStatusBarProps = {
 
 function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
   const { user } = useAuth()
-  const { hearts, loadFailed } = useHearts()
+  const { hearts, loadFailed, refillAt, refreshHearts } = useHearts()
+  const remaining = useRefillCountdown(refillAt, refreshHearts)
 
   const metadataName = user?.user_metadata?.display_name
   // user_metadata is editable by the player, so treat it as display text only and cap its length.
@@ -25,11 +50,24 @@ function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
           {hearts === null ? (
             <span aria-label={loadFailed ? 'تعذّر تحميل القلوب' : 'جارٍ تحميل القلوب'} className="home-player-status__loading" />
           ) : (
-            <img
-              alt={`${hearts} من 3 قلوب`}
-              className="home-player-status__hearts"
-              src={`/assets/hearts-${hearts}.png`}
-            />
+            <>
+              <img
+                alt={`${hearts} من 3 قلوب`}
+                className="home-player-status__hearts"
+                src={`/assets/hearts-${hearts}.png`}
+              />
+              {remaining !== null && (
+                <span
+                  aria-label="الوقت المتبقي حتى تعود القلوب كاملة"
+                  className="home-player-status__timer"
+                  dir="ltr"
+                  title="الوقت المتبقي حتى تعود القلوب كاملة"
+                >
+                  <span aria-hidden="true" className="home-player-status__clock" />
+                  {formatCountdown(remaining)}
+                </span>
+              )}
+            </>
           )}
         </div>
       </div>
