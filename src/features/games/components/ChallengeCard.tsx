@@ -1,4 +1,4 @@
-import type { GameChallenge } from '../data'
+import { formatDailyDate, type GameChallenge } from '../data'
 import ChallengeNumberBadge from './ChallengeNumberBadge'
 
 const difficultyLevels = { easy: 1, medium: 2, hard: 3 }
@@ -25,6 +25,9 @@ function ChallengeCard({ challenge, onSelect, disabled = false }: ChallengeCardP
         <p>{challenge.description}</p>
       </div>
       <div className="challenge-card__footer">
+        {challenge.dailyDate && (
+          <span className="challenge-card__date">{formatDailyDate(challenge.dailyDate)}</span>
+        )}
         <span className="challenge-difficulty">
           {challenge.difficultyLabel}
           <span className="difficulty-meter" aria-label={`الصعوبة: ${challenge.difficultyLabel}`}>

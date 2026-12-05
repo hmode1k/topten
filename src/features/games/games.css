@@ -279,6 +279,13 @@
   gap: 8px;
 }
 
+/* The date of a past daily challenge sits at the start of the footer, opposite the difficulty. */
+.challenge-card__date {
+  margin-inline-end: auto;
+  color: var(--games-lilac);
+  font-weight: 800;
+}
+
 .difficulty-meter {
   display: inline-flex;
   gap: 4px;
