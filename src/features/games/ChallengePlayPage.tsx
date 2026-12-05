@@ -122,11 +122,18 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   async function submitGuess(guess: string): Promise<GuessResult> {
     if (!guess.trim() || outcome !== null) return null
 
+    // An answer already on the board, typed exactly as shown, needs no trip to the server.
+    const typed = guess.trim().toLowerCase()
+    if (answers.some((answer) => answer !== null && answer.toLowerCase() === typed)) return 'duplicate'
+
     const feedback = await checkChallengeGuess(runId, guess)
     setStrikes(feedback.strikes)
+    // The server says the same for another spelling of an answer that was already found.
+    if (feedback.duplicate) return 'duplicate'
     if (feedback.correct && feedback.slot && feedback.answer) {
       const answerIndex = feedback.slot - 1
-      if (answers[answerIndex] !== null || answerIndex < 0 || answerIndex >= answerSlotCount) return null
+      if (answerIndex < 0 || answerIndex >= answerSlotCount) return null
+      if (answers[answerIndex] !== null) return 'duplicate'
 
       const nextAnswers = [...answers]
       nextAnswers[answerIndex] = feedback.answer

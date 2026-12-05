@@ -975,6 +975,14 @@
   text-align: center;
 }
 
+/* A short, calm message (not an error), for example when an answer was already found. */
+.challenge-guess__notice {
+  margin: 8px 0 0;
+  color: var(--games-lilac);
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .challenge-guess__error {
   margin: 8px 0 0;
   color: #ffd6dc;

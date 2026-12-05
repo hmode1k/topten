@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
-export type GuessResult = 'correct' | 'wrong' | null
+/** 'duplicate' means the answer was already found: nothing changes, and the player gets a short message. */
+export type GuessResult = 'correct' | 'wrong' | 'duplicate' | null
+
+const DUPLICATE_MESSAGE = 'هالإجابة لقيتها من قبل.'
+const NOTICE_MS = 1500
 
 // Keep in sync with the length check in supabase/migrations/202611300005_limit_guess_length.sql
 export const MAX_GUESS_LENGTH = 80
@@ -20,7 +24,9 @@ function ChallengeGuessInput({
   const [guessResult, setGuessResult] = useState<GuessResult>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [notice, setNotice] = useState('')
   const feedbackTimeout = useRef<number | undefined>(undefined)
+  const noticeTimeout = useRef<number | undefined>(undefined)
   const inputRef = useRef<HTMLInputElement>(null)
   const submitRef = useRef<HTMLButtonElement>(null)
   const wasDisabled = useRef(disabled)
@@ -31,7 +37,10 @@ function ChallengeGuessInput({
     wasDisabled.current = disabled
   }, [disabled])
 
-  useEffect(() => () => window.clearTimeout(feedbackTimeout.current), [])
+  useEffect(() => () => {
+    window.clearTimeout(feedbackTimeout.current)
+    window.clearTimeout(noticeTimeout.current)
+  }, [])
 
   async function submitGuess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -43,9 +52,17 @@ function ChallengeGuessInput({
       const result = await onGuess(guess)
       setGuess('')
       setGuessResult(null)
-      window.requestAnimationFrame(() => setGuessResult(result))
-      window.clearTimeout(feedbackTimeout.current)
-      feedbackTimeout.current = window.setTimeout(() => setGuessResult(null), 700)
+      window.clearTimeout(noticeTimeout.current)
+      if (result === 'duplicate') {
+        // Nothing was guessed: show a short message instead of the green or red flash.
+        setNotice(DUPLICATE_MESSAGE)
+        noticeTimeout.current = window.setTimeout(() => setNotice(''), NOTICE_MS)
+      } else {
+        setNotice('')
+        window.requestAnimationFrame(() => setGuessResult(result))
+        window.clearTimeout(feedbackTimeout.current)
+        feedbackTimeout.current = window.setTimeout(() => setGuessResult(null), 700)
+      }
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'تعذّر إرسال التخمين.')
     } finally {
@@ -89,6 +106,7 @@ function ChallengeGuessInput({
           </svg>
         </button>
       </form>
+      {notice && <p className="challenge-guess__notice" role="status">{notice}</p>}
       {submitError && <p className="challenge-guess__error" role="alert">{submitError}</p>}
     </section>
   )
