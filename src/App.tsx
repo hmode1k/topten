@@ -3,14 +3,16 @@ import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import { useAuth } from './auth/AuthContext'
 import AuthDialog from './features/auth/AuthDialog'
+import LinkExpiredNotice from './features/auth/LinkExpiredNotice'
 import PasswordRecoveryDialog from './features/auth/PasswordRecoveryDialog'
 import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import ProfilePage from './features/profile/ProfilePage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 import type { GameChallenge } from './features/games/data'
+import { openedWithExpiredLink } from './lib/supabase'
 
-function App() {
+function AppScreens() {
   const { user, loading, passwordRecovery } = useAuth()
   const [page, setPage] = useState<AppPage>('home')
   // Today's daily challenge chosen on the home screen; the games page starts it and then clears this.
@@ -66,6 +68,15 @@ function App() {
       {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   )
+}
+
+function App() {
+  // Shown over whatever screen is behind it when the player opened an expired or already-used email link.
+  const [showExpiredNotice, setShowExpiredNotice] = useState(openedWithExpiredLink)
+  return <>
+    <AppScreens />
+    {showExpiredNotice && <LinkExpiredNotice onClose={() => setShowExpiredNotice(false)} />}
+  </>
 }
 
 export default App

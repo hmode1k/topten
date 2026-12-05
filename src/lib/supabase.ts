@@ -8,6 +8,11 @@ const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 export const openedFromRecoveryLink =
   typeof window !== 'undefined' && /[#&?]type=recovery(&|$)/.test(`${window.location.hash}${window.location.search}`)
 
+// True when the page was opened from an email link that has expired or was already used. Supabase puts
+// `error_code=otp_expired` in the address; read here for the same reason as above (see LinkExpiredNotice).
+export const openedWithExpiredLink =
+  typeof window !== 'undefined' && /[#&?]error_code=otp_expired(&|$)/.test(`${window.location.hash}${window.location.search}`)
+
 // Set when the .env values are missing. main.tsx shows a friendly screen instead of crashing.
 export const supabaseConfigError =
   !supabaseUrl || !supabasePublishableKey
