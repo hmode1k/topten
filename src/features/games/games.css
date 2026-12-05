@@ -14,7 +14,7 @@
   background-repeat: repeat;
   background-position: 0 0;
   color: #f4edff;
-  font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+  font-family: var(--font-pixel);
 }
 
 .games-page__content {
@@ -1019,7 +1019,7 @@
   background: #6427d8;
   box-shadow: 0 8px 0 #05030c, inset 0 -6px 0 rgb(9 5 21 / 20%);
   color: #f4edff;
-  font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+  font-family: var(--font-pixel);
   font-weight: 900;
   text-align: center;
 }

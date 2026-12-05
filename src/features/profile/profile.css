@@ -9,7 +9,7 @@
   background-image: url('/background-tile.jpg');
   background-repeat: repeat;
   color: #f4edff;
-  font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+  font-family: var(--font-pixel);
   font-weight: 900;
 }
 

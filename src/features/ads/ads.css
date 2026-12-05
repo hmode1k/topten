@@ -61,7 +61,7 @@
   flex-direction: column;
   background: #05030c;
   color: #f4edff;
-  font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+  font-family: var(--font-pixel);
   font-weight: 900;
 }
 
