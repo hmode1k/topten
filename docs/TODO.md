@@ -9,7 +9,6 @@ Tick the box when an item is merged to `main`.
 - [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade and the redirect links on the real domain.
 - [ ] 4. **Password reset ("forgot password") flow.** Check whether it exists; build it if not.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
-- [ ] 6. **Finish the legal side.** Get the privacy policy and terms reviewed (contact email and the sign-up "I accept" checkbox are done).
 
 ## Tier 2 — should be done for launch
 
@@ -35,8 +34,6 @@ Tick the box when an item is merged to `main`.
 - [ ] 25. Share preview (Open Graph tags + image), icon, page description.
 - [ ] 26. Compress the win/lose videos and audio for mobile data.
 - [ ] 27. Accessibility pass (focus states, contrast, labels, reduced motion).
-- [ ] 28. Native-speaker review of all Arabic text for a consistent tone.
-- [ ] 29. Put the settings gear on pages other than the home screen (optional).
 
 ## Notes
 
