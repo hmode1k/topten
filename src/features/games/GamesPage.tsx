@@ -171,12 +171,23 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     setWatchingHeartAd(false)
   }
 
+  // A won challenge keeps its won mark; anything else takes the new result.
+  function recordResult(challengeId: string, result: ChallengeResult) {
+    setChallengeResults((currentResults) => ({
+      ...currentResults,
+      [challengeId]: currentResults[challengeId] === 'won' ? 'won' : result,
+    }))
+  }
+
   function leaveActiveRun() {
     if (activeRunId) {
       void abandonChallengeRun(activeRunId).catch((error: unknown) => {
         console.error('Could not abandon challenge run:', error)
       })
     }
+    // Leaving an unfinished run counts as a loss on the server, so show it on the card straight away.
+    // A run that already ended keeps its result (a loss stays lost, a win stays won).
+    if (activeChallenge) recordResult(activeChallenge.id, 'lost')
     setActiveChallenge(null)
     setActiveRunId(null)
   }
@@ -213,12 +224,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
         runId={activeRunId!}
         onBack={leaveActiveRun}
         onNavigate={(page) => { leaveActiveRun(); onNavigate(page) }}
-        onResult={(challengeId, result) => {
-          setChallengeResults((currentResults) => ({
-            ...currentResults,
-            [challengeId]: currentResults[challengeId] === 'won' ? 'won' : result,
-          }))
-        }}
+        onResult={recordResult}
       />
     )
   }
