@@ -27,7 +27,7 @@
 2. [x] Recovery state in `supabase.ts` and `AuthContext`.
 3. [x] New-password screen and wiring in `App`.
 4. [x] Forgot-password link and form in `AuthDialog`.
-5. [x] Docs (progress, to-do, setup notes).
+5. [x] Docs (progress, to-do, setup notes in the to-do list item 3).
 
 ## Validation
 - Skipped at the user's request: lint, typecheck, tests and build.

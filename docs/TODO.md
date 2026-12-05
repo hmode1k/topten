@@ -6,8 +6,7 @@ Tick the box when an item is merged to `main`.
 ## Tier 1 — must be done before launch
 
 - [ ] 2. **Guest account abuse protection.** CAPTCHA (e.g. Turnstile) on anonymous sign-in, plus limits so new guests can't farm hearts or ad rewards.
-- [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade and the redirect links on the real domain.
-- [ ] 4. **Password reset ("forgot password") flow.** Check whether it exists; build it if not.
+- [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade, **password reset** and the redirect links on the real domain, with a real (non-team) email. Steps: pick a provider (Brevo: 300/day free), add its DNS records to the domain, enter SMTP host/port/user/password/sender in Supabase (Authentication, SMTP), raise the email rate limit (30/hour after custom SMTP), turn "Confirm email" on, add the domain to Redirect URLs, and optionally set Arabic email templates.
 - [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
 
 ## Tier 2 — should be done for launch
@@ -42,6 +41,7 @@ Tick the box when an item is merged to `main`.
 
 ## Done
 
+- Password reset: "forgot password" link and form, and the new-password screen opened by the email link (see `docs/plans/password-reset.md`). Real emails to non-team addresses need item 3.
 - Guess limit: normal guesses are unlimited; empty and already-found guesses are free 10 times per run, then count as strikes; "already guessed" message (migration `202612050001`).
 - Daily challenge: home button with tick/x, one try for today's challenge, past days in the daily category (migration `202612040001`, adding dailies: `docs/adding-daily-challenges.md`).
 - Rewarded ads: server-side start/claim flow, reward button where hearts run out, test pieces and the on-screen diagnostics removed, no daily limit on ad hearts.

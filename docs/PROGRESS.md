@@ -110,6 +110,14 @@
 - Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
 - Not done yet (planned for later): daily statistics on the profile page.
 
+## Password reset (branch `feat/password-reset`)
+
+- Login dialog: "نسيت كلمة السر؟" opens a form that sends Supabase's reset email (the link returns to the site). The message is the same whether or not the address has an account; too many requests show a wait message.
+- Opening the email link shows a "new password" dialog (twice, at least 8 characters) before anything else; saving signs the player in, cancel signs out. Messages for an unchanged password and an expired link. Code: `src/lib/supabase.ts`, `src/auth/AuthContext.tsx`, `src/features/auth/PasswordRecoveryDialog.tsx`, `AuthDialog.tsx`, `App.tsx`. Plan: `docs/plans/password-reset.md`.
+- Needs in Supabase: the site address in Authentication, URL Configuration. Until custom SMTP is set up (to-do item 3), the built-in sender only emails Supabase team members, at most 2 per hour, so test with the owner's own email.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+- Known gaps: a link that has expired or was already used (some email programs open links to scan them) just lands on the normal welcome screen with no message. Accounts created with Google have no password to reset.
+
 ## Free guess limit (branch `feat/guess-free-limit`)
 
 - Migration `202612050001_limit_free_guesses.sql` needs to be run in Supabase: adds `challenge_runs.wasted_guesses` and the same `check_challenge_guess` with an allowance. Empty guesses and repeats of an already-found answer are free 10 times per run, then each counts as a wrong guess. Normal guesses are not limited or slowed. The number 10 is in the function and can be changed in a new migration.
