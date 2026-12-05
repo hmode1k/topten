@@ -110,6 +110,12 @@
 - Noticed: a daily's own date is shown with the Arabic month name from the browser (`ar-SY`); check how it reads on the phone.
 - Not done yet (planned for later): daily statistics on the profile page.
 
+## Category row capped at 4 (branch `feat/category-row-cap`)
+
+- The Games page category row shows at most 4 categories in one row (no wrapping to a second row). The rest are under "عرض جميع الفئات". A selected category that is outside the first 4 is shown first; otherwise the row stays as it is. The daily category is not pinned. Plan: `docs/plans/category-row-cap.md`.
+- Order is still `sort_order`; a ranking is planned.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Daily challenge opens directly (branch `fix/daily-opens-directly`)
 
 - Tapping the home "تحدي اليوم" button now shows a short loading message and goes straight into the challenge; the challenge list no longer flashes first. If the challenge cannot start (no hearts, error) the Games page appears with the usual prompt or message. Plan: `docs/plans/daily-opens-directly.md`.
