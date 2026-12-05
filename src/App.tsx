@@ -3,6 +3,7 @@ import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import { useAuth } from './auth/AuthContext'
 import AuthDialog from './features/auth/AuthDialog'
+import PasswordRecoveryDialog from './features/auth/PasswordRecoveryDialog'
 import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import ProfilePage from './features/profile/ProfilePage'
@@ -10,13 +11,22 @@ import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 import type { GameChallenge } from './features/games/data'
 
 function App() {
-  const { user, loading } = useAuth()
+  const { user, loading, passwordRecovery } = useAuth()
   const [page, setPage] = useState<AppPage>('home')
   // Today's daily challenge chosen on the home screen; the games page starts it and then clears this.
   const [dailyToStart, setDailyToStart] = useState<GameChallenge | null>(null)
 
   if (loading) {
     return <main className="auth-loading" lang="ar" dir="rtl">لحظة من فضلك…</main>
+  }
+
+  // The player opened the reset link from the email: choose a new password before anything else.
+  if (passwordRecovery) {
+    return (
+      <main className="auth-loading" lang="ar" dir="rtl">
+        <PasswordRecoveryDialog />
+      </main>
+    )
   }
 
   if (page === 'games') {
