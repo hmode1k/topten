@@ -24,6 +24,15 @@ function resetErrorMessage(error: AuthError): string {
   return error.message
 }
 
+// Messages for the errors players hit when creating an account or linking Google.
+function accountErrorMessage(error: AuthError): string {
+  if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
+  if (/already (been )?registered|already exists|already linked/i.test(error.message)) {
+    return 'هالحساب موجود من قبل. استخدم تسجيل الدخول بدل إنشاء حساب.'
+  }
+  return error.message
+}
+
 function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const [view, setView] = useState<'welcome' | 'form' | 'forgot'>(initialView)
   const [resetSent, setResetSent] = useState(false)
@@ -73,7 +82,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
         : await supabase.auth.signInWithPassword({ email, password })
 
     if (response.error) {
-      setError(isNetworkError(response.error) ? NETWORK_ERROR_MESSAGE : response.error.message)
+      setError(accountErrorMessage(response.error))
     } else if (mode === 'sign-up' && !isGuest && !('session' in response.data && response.data.session)) {
       setError('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل.')
     } else if (mode === 'sign-up' && isGuest && response.data.user?.new_email) {
@@ -114,14 +123,16 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     }
     setBusy(true)
     setError('')
-    const response = user?.is_anonymous
+    // Only creating an account from a guest links Google to that guest. Signing in must use a normal sign-in,
+    // otherwise an existing Google account could never be opened from a guest session (the guest is left behind).
+    const response = mode === 'sign-up' && user?.is_anonymous
       ? await supabase.auth.linkIdentity({ provider: 'google' })
       : await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo: window.location.origin },
         })
     if (response.error) {
-      setError(response.error.message)
+      setError(accountErrorMessage(response.error))
       setBusy(false)
     }
   }
