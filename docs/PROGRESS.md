@@ -118,6 +118,12 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Hearts countdown (branch `feat/hearts-countdown`)
+
+- The home corner is restyled and shows a HH:MM:SS timer to the full refill while a heart is missing. Code: `HeartsContext.tsx` (`refillAt`), `PlayerStatusBar.tsx`, `App.css`. Plan: `docs/plans/hearts-countdown.md`.
+- The timer uses the device clock against the server's loss time, so a wrong device clock shifts it; the server refill is unaffected.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## Expired link notice (branch `feat/link-expired-notice`)
 
 - Opening an email link that expired or was already used shows a dialog ("الرابط ما عاد يشتغل") over whatever screen is behind it; "حسناً" closes it and cleans the address. Code: `src/lib/supabase.ts` (`openedWithExpiredLink`), `src/features/auth/LinkExpiredNotice.tsx`, `src/App.tsx`. Plan: `docs/plans/link-expired-notice.md`.
