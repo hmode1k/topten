@@ -1,0 +1,240 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import type { GameCategory } from '../games/data'
+import { friendlyError } from '../../lib/errors'
+import { useDialogFocus } from '../../lib/useDialogFocus'
+import { createSuggestion, type SuggestionKind } from './api'
+
+const NEW_CATEGORY = 'new'
+const ANSWER_COUNT = 10
+
+type SuggestFormProps = {
+  categories: GameCategory[]
+  onClose: () => void
+  /** Called after a suggestion was saved, so the list can reload. */
+  onSubmitted: () => void
+}
+
+/** The "suggest a challenge or a category" dialog (accounts only; guests see a different dialog). */
+function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
+  const dialogRef = useDialogFocus<HTMLElement>()
+  const [kind, setKind] = useState<SuggestionKind>('challenge')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [categoryChoice, setCategoryChoice] = useState<string | null>(null)
+  const [categoryQuery, setCategoryQuery] = useState('')
+  const [newCategoryName, setNewCategoryName] = useState('')
+  const [showAnswers, setShowAnswers] = useState(false)
+  const [answers, setAnswers] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const filteredCategories = useMemo(() => {
+    const query = categoryQuery.trim().toLowerCase()
+    return query ? categories.filter((category) => category.name.toLowerCase().includes(query)) : categories
+  }, [categories, categoryQuery])
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!title.trim()) {
+      setError(kind === 'challenge' ? 'اكتب عنوان التحدي.' : 'اكتب اسم الفئة.')
+      return
+    }
+    if (kind === 'challenge') {
+      if (categoryChoice === null) {
+        setError('اختر فئة، أو اقترح فئة جديدة.')
+        return
+      }
+      if (categoryChoice === NEW_CATEGORY && !newCategoryName.trim()) {
+        setError('اكتب اسم الفئة الجديدة.')
+        return
+      }
+    }
+    setBusy(true)
+    setError('')
+    try {
+      await createSuggestion({
+        kind,
+        title: title.trim(),
+        description: description.trim(),
+        categoryId: kind === 'challenge' && categoryChoice !== NEW_CATEGORY ? categoryChoice : null,
+        newCategoryName: kind === 'challenge' && categoryChoice === NEW_CATEGORY ? newCategoryName.trim() : null,
+        answers: kind === 'challenge' ? answers.map((answer) => answer.trim()).filter(Boolean) : [],
+      })
+      setSent(true)
+      onSubmitted()
+    } catch (submitError) {
+      setError(friendlyError(submitError, 'تعذّر إرسال الاقتراح. جرّب مرة ثانية.'))
+    }
+    setBusy(false)
+  }
+
+  function changeKind(next: SuggestionKind) {
+    setKind(next)
+    setError('')
+  }
+
+  return (
+    <div
+      className="auth-overlay"
+      onKeyDown={(event) => { if (event.key === 'Escape') onClose() }}
+      role="presentation"
+    >
+      <section
+        ref={dialogRef}
+        aria-labelledby="suggest-title"
+        aria-modal="true"
+        className="auth-dialog suggest-dialog"
+        dir="rtl"
+        lang="ar"
+        role="dialog"
+      >
+        <button aria-label="إغلاق" className="auth-dialog__close" onClick={onClose} type="button">×</button>
+        {sent ? (
+          <div className="auth-welcome">
+            <h2 id="suggest-title">وصلنا اقتراحك ✔</h2>
+            <p>شكراً! رح نراجعه، وإذا انقبل بينضاف للعبة.</p>
+            <button className="auth-primary" onClick={onClose} type="button">تمام</button>
+          </div>
+        ) : (
+          <>
+            <header className="auth-dialog__header">
+              <h2 id="suggest-title">اقترح شي جديد</h2>
+              <p>بتقدر تقترح تحدي أو فئة كاملة.</p>
+            </header>
+            <div className="suggest-kind" role="group" aria-label="نوع الاقتراح">
+              <button
+                aria-pressed={kind === 'challenge'}
+                className={`suggest-kind__button${kind === 'challenge' ? ' is-selected' : ''}`}
+                onClick={() => changeKind('challenge')}
+                type="button"
+              >
+                تحدي
+              </button>
+              <button
+                aria-pressed={kind === 'category'}
+                className={`suggest-kind__button${kind === 'category' ? ' is-selected' : ''}`}
+                onClick={() => changeKind('category')}
+                type="button"
+              >
+                فئة
+              </button>
+            </div>
+
+            <form className="auth-form suggest-form" onSubmit={handleSubmit}>
+              <label htmlFor="suggest-title-input">{kind === 'challenge' ? 'عنوان التحدي' : 'اسم الفئة'}</label>
+              <input
+                id="suggest-title-input"
+                maxLength={kind === 'challenge' ? 100 : 60}
+                onChange={(event) => { setTitle(event.target.value); setError('') }}
+                placeholder={kind === 'challenge' ? 'مثال: أشهر 10 مطاعم شاورما' : 'مثال: أفلام'}
+                required
+                value={title}
+              />
+
+              {kind === 'challenge' && (
+                <>
+                  <label htmlFor="suggest-category-search">الفئة</label>
+                  <input
+                    autoComplete="off"
+                    id="suggest-category-search"
+                    onChange={(event) => setCategoryQuery(event.target.value)}
+                    placeholder="ابحث عن فئة…"
+                    type="search"
+                    value={categoryQuery}
+                  />
+                  <div aria-label="الفئات" className="suggest-categories" role="listbox">
+                    {filteredCategories.map((category) => (
+                      <button
+                        aria-selected={categoryChoice === category.id}
+                        className={`suggest-categories__option${categoryChoice === category.id ? ' is-selected' : ''}`}
+                        key={category.id}
+                        onClick={() => { setCategoryChoice(category.id); setError('') }}
+                        role="option"
+                        type="button"
+                      >
+                        {category.name}
+                      </button>
+                    ))}
+                    {filteredCategories.length === 0 && (
+                      <p className="suggest-categories__empty">ما في فئة بهالاسم.</p>
+                    )}
+                    <button
+                      aria-selected={categoryChoice === NEW_CATEGORY}
+                      className={`suggest-categories__option suggest-categories__option--new${categoryChoice === NEW_CATEGORY ? ' is-selected' : ''}`}
+                      onClick={() => { setCategoryChoice(NEW_CATEGORY); setError('') }}
+                      role="option"
+                      type="button"
+                    >
+                      + ما لقيت فئتي؟ اقترحها
+                    </button>
+                  </div>
+                  {categoryChoice === NEW_CATEGORY && (
+                    <>
+                      <label htmlFor="suggest-new-category">اسم الفئة الجديدة</label>
+                      <input
+                        id="suggest-new-category"
+                        maxLength={60}
+                        onChange={(event) => { setNewCategoryName(event.target.value); setError('') }}
+                        placeholder="مثال: ألعاب فيديو"
+                        value={newCategoryName}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+
+              <label htmlFor="suggest-description">الوصف (اختياري)</label>
+              <textarea
+                id="suggest-description"
+                maxLength={300}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="شرح قصير للتحدي"
+                rows={2}
+                value={description}
+              />
+
+              {kind === 'challenge' && (
+                <>
+                  <button
+                    aria-expanded={showAnswers}
+                    className="suggest-answers-toggle"
+                    onClick={() => setShowAnswers((value) => !value)}
+                    type="button"
+                  >
+                    {showAnswers ? '− إخفاء الإجابات' : '+ أضف الإجابات (اختياري)'}
+                  </button>
+                  {showAnswers && (
+                    <div className="suggest-answers">
+                      {answers.map((answer, index) => (
+                        <input
+                          aria-label={`الإجابة ${index + 1}`}
+                          key={index}
+                          maxLength={60}
+                          onChange={(event) => {
+                            const next = [...answers]
+                            next[index] = event.target.value
+                            setAnswers(next)
+                          }}
+                          placeholder={`${index + 1}`}
+                          value={answer}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {error && <p aria-live="polite" className="auth-error">{error}</p>}
+              <button className="auth-primary" disabled={busy} type="submit">
+                {busy ? 'لحظة من فضلك…' : 'إرسال الاقتراح'}
+              </button>
+            </form>
+          </>
+        )}
+      </section>
+    </div>
+  )
+}
+
+export default SuggestForm
