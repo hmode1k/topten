@@ -2,13 +2,14 @@
 // Supabase checks the token (Authentication, Attack Protection). The site key is public; the secret key
 // lives only in the Supabase dashboard. Without a site key (not set up yet) no token is requested.
 
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
+export const CAPTCHA_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 export const CAPTCHA_ERROR_MESSAGE = 'تعذّر التحقق من أنك لست روبوت. أعد المحاولة.'
 
 type TurnstileApi = {
   render: (container: HTMLElement, options: Record<string, unknown>) => string
   remove: (widgetId: string) => void
+  reset: (widgetId: string) => void
 }
 
 declare global {
@@ -17,7 +18,7 @@ declare global {
 
 let scriptPromise: Promise<TurnstileApi> | null = null
 
-function loadScript(): Promise<TurnstileApi> {
+export function loadTurnstile(): Promise<TurnstileApi> {
   if (window.turnstile) return Promise.resolve(window.turnstile)
   scriptPromise ??= new Promise<TurnstileApi>((resolve, reject) => {
     const script = document.createElement('script')
@@ -35,10 +36,10 @@ function loadScript(): Promise<TurnstileApi> {
  * Returns undefined when Turnstile is not set up. The widget only appears if Cloudflare needs the player to tap it.
  */
 export async function getCaptchaToken(): Promise<string | undefined> {
-  if (!SITE_KEY) return undefined
+  if (!CAPTCHA_SITE_KEY) return undefined
   let api: TurnstileApi
   try {
-    api = await loadScript()
+    api = await loadTurnstile()
   } catch {
     throw new Error(CAPTCHA_ERROR_MESSAGE)
   }
@@ -54,7 +55,7 @@ export async function getCaptchaToken(): Promise<string | undefined> {
       container.remove()
     }
     widgetId = api.render(container, {
-      sitekey: SITE_KEY,
+      sitekey: CAPTCHA_SITE_KEY,
       appearance: 'interaction-only',
       callback: (token: string) => { done(); resolve(token) },
       'error-callback': () => { done(); reject(new Error(CAPTCHA_ERROR_MESSAGE)) },

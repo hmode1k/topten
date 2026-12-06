@@ -1,0 +1,80 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { CAPTCHA_ERROR_MESSAGE, CAPTCHA_SITE_KEY, loadTurnstile } from './captcha'
+
+export type CaptchaStatus = 'off' | 'loading' | 'ready' | 'error'
+
+const WIDGET_WIDTH = 300
+const WIDGET_HEIGHT = 65
+
+/**
+ * A Turnstile check that stays visible in the page (put `slotRef` on an empty div where it should appear, for example
+ * above the submit button). It checks in the background as soon as it appears, so the token is usually ready by the
+ * time the player taps the button. `key` says which check is showing: pass an empty string to show none; when it
+ * changes the check starts again. Tokens work once, so call `consume()` for each request: it returns the token and
+ * starts a new check. Without a site key (Turnstile not set up) the status is "off" and no token is needed.
+ */
+export function useCaptcha(key: string) {
+  const slotRef = useRef<HTMLDivElement>(null)
+  const widgetId = useRef('')
+  const [token, setToken] = useState<string | null>(null)
+  const [status, setStatus] = useState<CaptchaStatus>(CAPTCHA_SITE_KEY && key ? 'loading' : 'off')
+
+  useEffect(() => {
+    if (!CAPTCHA_SITE_KEY || !key) {
+      setStatus('off')
+      return
+    }
+    let cancelled = false
+    setToken(null)
+    setStatus('loading')
+
+    loadTurnstile()
+      .then((api) => {
+        const slot = slotRef.current
+        if (cancelled || !slot) return
+        // The widget is 300 px wide; on a narrower dialog it is scaled down so it never overflows.
+        const scale = Math.min(1, slot.clientWidth / WIDGET_WIDTH || 1)
+        slot.style.height = `${Math.round(WIDGET_HEIGHT * scale)}px`
+        const inner = document.createElement('div')
+        inner.style.transformOrigin = 'top center'
+        inner.style.transform = scale < 1 ? `scale(${scale})` : ''
+        slot.replaceChildren(inner)
+
+        widgetId.current = api.render(inner, {
+          sitekey: CAPTCHA_SITE_KEY,
+          theme: 'dark',
+          language: 'ar',
+          callback: (value: string) => { setToken(value); setStatus('ready') },
+          'expired-callback': () => { setToken(null); setStatus('loading'); api.reset(widgetId.current) },
+          'timeout-callback': () => { setToken(null); setStatus('loading'); api.reset(widgetId.current) },
+          'error-callback': () => { setToken(null); setStatus('error') },
+        })
+      })
+      .catch(() => { if (!cancelled) setStatus('error') })
+
+    return () => {
+      cancelled = true
+      if (widgetId.current) window.turnstile?.remove(widgetId.current)
+      widgetId.current = ''
+      slotRef.current?.replaceChildren()
+    }
+  }, [key])
+
+  /** Returns the token for one request and starts a new check. Undefined when Turnstile is not set up or not ready. */
+  const consume = useCallback((): string | undefined => {
+    if (!CAPTCHA_SITE_KEY) return undefined
+    const current = token ?? undefined
+    setToken(null)
+    setStatus('loading')
+    if (widgetId.current) window.turnstile?.reset(widgetId.current)
+    return current
+  }, [token])
+
+  const retry = useCallback(() => {
+    setToken(null)
+    setStatus('loading')
+    if (widgetId.current) window.turnstile?.reset(widgetId.current)
+  }, [])
+
+  return { slotRef, status, token, consume, retry, errorMessage: CAPTCHA_ERROR_MESSAGE }
+}

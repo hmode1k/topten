@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
-import { getCaptchaToken } from '../lib/captcha'
+import { CAPTCHA_ERROR_MESSAGE } from '../lib/captcha'
+import { useCaptcha } from '../lib/useCaptcha'
 import { checkIsAdmin, listCategories, type AdminCategory } from './api'
 import SuggestionsSection from './SuggestionsSection'
 import CatalogSection from './CatalogSection'
@@ -106,22 +107,24 @@ function SignIn() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const captcha = useCaptcha('admin-sign-in')
+  const waiting = captcha.status === 'loading' || captcha.status === 'error'
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setBusy(true)
     setError('')
-    try {
-      const captchaToken = await getCaptchaToken()
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(), password, options: captchaToken ? { captchaToken } : undefined,
-      })
-      if (signInError) setError('البريد أو كلمة السر غير صحيحة.')
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
+    const captchaToken = captcha.consume()
+    if (captcha.status !== 'off' && !captchaToken) {
+      setError(CAPTCHA_ERROR_MESSAGE)
       setBusy(false)
+      return
     }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(), password, options: captchaToken ? { captchaToken } : undefined,
+    })
+    if (signInError) setError('البريد أو كلمة السر غير صحيحة.')
+    setBusy(false)
   }
 
   return (
@@ -131,8 +134,9 @@ function SignIn() {
       <form className="admin-form" onSubmit={(e) => void submit(e)}>
         <label>البريد الإلكتروني<input type="email" dir="ltr" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>كلمة السر<input type="password" dir="ltr" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        {captcha.status !== 'off' && <div className="captcha-slot" ref={captcha.slotRef} />}
         {error && <p className="admin-error" role="alert">{error}</p>}
-        <button type="submit" className="admin-btn admin-btn--green" disabled={busy}>{busy ? '...' : 'دخول'}</button>
+        <button type="submit" className="admin-btn admin-btn--green" disabled={busy || waiting}>{busy ? '...' : waiting ? 'جارٍ التحقق…' : 'دخول'}</button>
       </form>
     </main>
   )

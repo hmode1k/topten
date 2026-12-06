@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type RefObject } from 'react'
 import type { AuthError, User } from '@supabase/supabase-js'
 import { useDialogFocus } from '../../lib/useDialogFocus'
-import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken } from '../../lib/captcha'
+import { CAPTCHA_ERROR_MESSAGE } from '../../lib/captcha'
+import { useCaptcha, type CaptchaStatus } from '../../lib/useCaptcha'
 import { isNetworkError, NETWORK_ERROR_MESSAGE } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 
@@ -37,6 +38,25 @@ function accountErrorMessage(error: AuthError): string {
   return error.message
 }
 
+type CaptchaSlotProps = {
+  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus; retry: () => void }
+}
+
+/** Where the "are you a robot" check shows (nothing when Turnstile is not set up). */
+function CaptchaSlot({ captcha }: CaptchaSlotProps) {
+  if (captcha.status === 'off') return null
+  return (
+    <div className="captcha-slot-wrap">
+      <div aria-label="التحقق من أنك لست روبوت" className="captcha-slot" ref={captcha.slotRef} />
+      {captcha.status === 'error' && (
+        <p className="auth-error" role="alert">
+          تعذّر التحقق. <button className="auth-link" onClick={captcha.retry} type="button">إعادة المحاولة</button>
+        </p>
+      )}
+    </div>
+  )
+}
+
 function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
   const [view, setView] = useState<'welcome' | 'form' | 'forgot'>(initialView)
@@ -50,16 +70,23 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  // The check shows above the button of the current screen. Upgrading a guest by email is not checked by Supabase.
+  const isGuestUser = user?.is_anonymous === true
+  const captchaKey = view === 'form' && mode === 'sign-up' && isGuestUser ? '' : `${view}${resetSent ? '-sent' : ''}`
+  const captcha = useCaptcha(view === 'forgot' && resetSent ? '' : captchaKey)
+  const captchaPending = captcha.status === 'loading' || captcha.status === 'error'
+
   async function handleGuest() {
     setBusy(true)
     setError('')
-    try {
-      const captchaToken = await getCaptchaToken()
-      const { error: guestError } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
-      if (guestError) setError(accountErrorMessage(guestError))
-    } catch (captchaError) {
-      setError(captchaError instanceof Error ? captchaError.message : CAPTCHA_ERROR_MESSAGE)
+    const captchaToken = captcha.consume()
+    if (captcha.status !== 'off' && !captchaToken) {
+      setError(CAPTCHA_ERROR_MESSAGE)
+      setBusy(false)
+      return
     }
+    const { error: guestError } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
+    if (guestError) setError(accountErrorMessage(guestError))
     setBusy(false)
   }
 
@@ -84,10 +111,9 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     // updateUser (guest upgrade) is not checked by Supabase's CAPTCHA; the other requests are.
     let captchaToken: string | undefined
     if (!(mode === 'sign-up' && isGuest)) {
-      try {
-        captchaToken = await getCaptchaToken()
-      } catch (captchaError) {
-        setError(captchaError instanceof Error ? captchaError.message : CAPTCHA_ERROR_MESSAGE)
+      captchaToken = captcha.consume()
+      if (captcha.status !== 'off' && !captchaToken) {
+        setError(CAPTCHA_ERROR_MESSAGE)
         setBusy(false)
         return
       }
@@ -117,11 +143,9 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     event.preventDefault()
     setBusy(true)
     setError('')
-    let captchaToken: string | undefined
-    try {
-      captchaToken = await getCaptchaToken()
-    } catch (captchaError) {
-      setError(captchaError instanceof Error ? captchaError.message : CAPTCHA_ERROR_MESSAGE)
+    const captchaToken = captcha.consume()
+    if (captcha.status !== 'off' && !captchaToken) {
+      setError(CAPTCHA_ERROR_MESSAGE)
       setBusy(false)
       return
     }
@@ -195,8 +219,9 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
             <button className="auth-primary" onClick={() => setView('form')} type="button">
               تسجيل الدخول أو إنشاء حساب
             </button>
-            <button className="auth-secondary" disabled={busy} onClick={handleGuest} type="button">
-              {busy ? 'لحظة من فضلك…' : 'المتابعة كضيف'}
+            <CaptchaSlot captcha={captcha} />
+            <button className="auth-secondary" disabled={busy || captchaPending} onClick={handleGuest} type="button">
+              {busy ? 'لحظة من فضلك…' : captchaPending ? 'جارٍ التحقق…' : 'المتابعة كضيف'}
             </button>
           </div>
         ) : view === 'forgot' ? (
@@ -221,9 +246,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
                   type="email"
                   value={email}
                 />
+                <CaptchaSlot captcha={captcha} />
                 {error && <p aria-live="polite" className="auth-error">{error}</p>}
-                <button className="auth-primary" disabled={busy} type="submit">
-                  {busy ? 'لحظة من فضلك…' : 'أرسل الرابط'}
+                <button className="auth-primary" disabled={busy || captchaPending} type="submit">
+                  {busy ? 'لحظة من فضلك…' : captchaPending ? 'جارٍ التحقق…' : 'أرسل الرابط'}
                 </button>
               </form>
             )}
@@ -318,9 +344,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
                   </span>
                 </label>
               )}
+              {captchaKey && <CaptchaSlot captcha={captcha} />}
               {error && <p aria-live="polite" className="auth-error">{error}</p>}
-              <button className="auth-primary" disabled={busy} type="submit">
-                {busy ? 'لحظة من فضلك…' : mode === 'sign-in' ? 'دخول' : 'إنشاء حساب'}
+              <button className="auth-primary" disabled={busy || (captchaKey !== '' && captchaPending)} type="submit">
+                {busy ? 'لحظة من فضلك…' : captchaKey !== '' && captchaPending ? 'جارٍ التحقق…' : mode === 'sign-in' ? 'دخول' : 'إنشاء حساب'}
               </button>
               {mode === 'sign-in' && (
                 <button className="auth-link" onClick={openForgot} type="button">

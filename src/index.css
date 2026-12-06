@@ -55,7 +55,7 @@ button {
   text-align: center;
 }
 
-/* Turnstile's check box, only visible if Cloudflare needs the player to tap it (see lib/captcha.ts). */
+/* Turnstile's check box for the one-off requests that have no visible slot (see lib/captcha.ts). */
 .captcha-box {
   position: fixed;
   z-index: 200;
@@ -88,4 +88,14 @@ button {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The visible Turnstile check above sign-in buttons (see lib/useCaptcha.ts). */
+.captcha-slot-wrap { width: 100%; }
+.captcha-slot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 65px;
+  overflow: hidden;
 }

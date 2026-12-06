@@ -284,3 +284,10 @@
 
 - The profile shows the last 3 finished games (title, category, when, and how many of the 10 answers were found, green for a win and red for a loss). Migration `supabase/migrations/202612070005_recent_games.sql` (`get_recent_games`, run by hand). Until it is run the section is simply hidden.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Turnstile check in the page, hearts read keeps active runs (branch `fix/hearts-run-close`)
+
+- Turnstile: the check now shows above the sign-in / sign-up / guest / reset button (and the admin sign-in), starts as soon as it appears, and the button says "جارٍ التحقق…" until it is ready. Tokens are used once and a new check starts after each request. Guest upgrade by email has no check (Supabase does not check it). New `src/lib/useCaptcha.ts`; the old bottom-of-screen box remains only for requests without a slot (`getCaptchaToken`, used by the automatic guest sign-in).
+- Server: migration `supabase/migrations/202612070006_hearts_read_keeps_active_runs.sql` (run by hand): `get_player_hearts` no longer closes a run being played; it closes only runs open over an hour. Starting a new challenge still closes older open runs at once.
+- Data: `docs/cleanup-false-losses.sql` (preview + one-time cleanup of the false losses from Dec 4-5, run by hand).
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
