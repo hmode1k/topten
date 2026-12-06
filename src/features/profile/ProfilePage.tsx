@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
@@ -13,6 +13,8 @@ import './profile.css'
 type ProfilePageProps = {
   onBack: () => void
 }
+
+const TOP_CATEGORIES = 5
 
 function dayIcon(status: DayStatus) {
   if (status === 'won') return <TickIcon size={22} />
@@ -32,6 +34,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const remaining = useRefillCountdown(refillAt, refreshHearts)
   const [overview, setOverview] = useState<ProfileOverview | null>(null)
   const [overviewFailed, setOverviewFailed] = useState(false)
+  const [showAllCategories, setShowAllCategories] = useState(false)
+  const [categoryQuery, setCategoryQuery] = useState('')
   const [showAuth, setShowAuth] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [statsFailed, setStatsFailed] = useState(false)
@@ -72,6 +76,17 @@ function ProfilePage({ onBack }: ProfilePageProps) {
       : user?.email?.split('@')[0] || 'لاعب'
 
   const winRate = stats?.winRate ?? 0
+
+  // The top categories by number of solved challenges (not by percentage); the full list is searchable.
+  const rankedCategories = useMemo(
+    () => (overview?.categories ?? []).slice().sort((a, b) => b.solved - a.solved || b.total - a.total),
+    [overview],
+  )
+  const visibleCategories = useMemo(() => {
+    if (!showAllCategories) return rankedCategories.filter((category) => category.solved > 0).slice(0, TOP_CATEGORIES)
+    const query = categoryQuery.trim().toLowerCase()
+    return query ? rankedCategories.filter((category) => category.name.toLowerCase().includes(query)) : rankedCategories
+  }, [rankedCategories, showAllCategories, categoryQuery])
 
   async function handleSignOut() {
     setSigningOut(true)
@@ -140,13 +155,6 @@ function ProfilePage({ onBack }: ProfilePageProps) {
                 <div className="profile-streak__label">أفضل سلسلة</div>
               </div>
             </div>
-            <p className="profile-streak__hint">
-              {overview.streakAtRisk
-                ? 'ما فزت اليوم لسا. ربّح تحدي قبل نهاية اليوم عشان تحافظ على سلسلتك!'
-                : overview.currentStreak > 0
-                  ? 'عفية! فزت اليوم. كمّل بكرا.'
-                  : 'ربّح تحدي كل يوم لتبني سلسلة جديدة.'}
-            </p>
           </section>
         )}
 
@@ -213,22 +221,48 @@ function ProfilePage({ onBack }: ProfilePageProps) {
               <h2 className="profile-panel__title">التقدم حسب الفئة</h2>
               <span className="profile-panel__total" dir="ltr">{overview.totalSolved} / {overview.totalChallenges}</span>
             </div>
-            <ul className="profile-categories">
-              {overview.categories.map((category) => (
-                <li key={category.id}>
-                  <div className="profile-categories__row">
-                    <span className="profile-categories__name">{category.name}</span>
-                    <span className="profile-categories__count" dir="ltr">{category.solved} / {category.total}</span>
-                  </div>
-                  <div className="profile-categories__bar">
-                    <div
-                      className="profile-categories__fill"
-                      style={{ width: `${category.total > 0 ? Math.round((category.solved / category.total) * 100) : 0}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {visibleCategories.length === 0 ? (
+              <p className="profile-categories__empty">
+                {showAllCategories ? 'ما في فئة بهالاسم.' : 'لسا ما حللت أي تحدي. ابدأ والتقدم رح يظهر هون.'}
+              </p>
+            ) : (
+              <ul className="profile-categories">
+                {visibleCategories.map((category) => (
+                  <li key={category.id}>
+                    <div className="profile-categories__row">
+                      <span className="profile-categories__name">{category.name}</span>
+                      <span className="profile-categories__count" dir="ltr">{category.solved} / {category.total}</span>
+                    </div>
+                    <div className="profile-categories__bar">
+                      <div
+                        className="profile-categories__fill"
+                        style={{ width: `${category.total > 0 ? Math.round((category.solved / category.total) * 100) : 0}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {showAllCategories && (
+              <input
+                aria-label="ابحث عن فئة"
+                className="profile-categories__search"
+                onChange={(event) => setCategoryQuery(event.target.value)}
+                placeholder="ابحث عن فئة…"
+                type="search"
+                value={categoryQuery}
+              />
+            )}
+            {overview.categories.length > TOP_CATEGORIES && (
+              <button
+                aria-expanded={showAllCategories}
+                className="profile-categories__toggle"
+                onClick={() => { setShowAllCategories((value) => !value); setCategoryQuery('') }}
+                type="button"
+              >
+                {showAllCategories ? '− عرض الأعلى فقط' : `+ عرض كل الفئات (${overview.categories.length})`}
+              </button>
+            )}
           </section>
         )}
 

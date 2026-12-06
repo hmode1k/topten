@@ -274,3 +274,8 @@
 - Migration `supabase/migrations/202612070004_profile_overview.sql` (run by hand): `get_profile_overview`. Until it is run the page shows the old stats plus a "could not load streak and progress" message.
 - A day counts as won if any run was won that day (replaying a won challenge counts too). Days are Damascus days.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Profile: top categories and search (branch `feat/profile-categories-top5`)
+
+- Progress per category now shows only the top 5 by number of solved challenges (categories with none solved are hidden); a button shows all, with a search box. The paragraph under the streak was removed. Client only, no new SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
