@@ -175,4 +175,28 @@
     min-height: 46px;
     font-size: 18px;
   }
+
+  /* Challenge screen: the answer slots keep a fixed, smaller height instead of stretching to fill the screen,
+     which also pulls the guess box up so the bottom navigation no longer covers it. */
+  .challenge-answer-grid {
+    flex: 0 0 auto;
+    grid-template-rows: repeat(5, 46px);
+    gap: 8px;
+  }
+
+  .challenge-answer-slot {
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .challenge-answer-slot__number {
+    width: 32px;
+    flex-basis: 32px;
+    font-size: 17px;
+  }
+
+  .challenge-answer-slot__placeholder,
+  .challenge-answer-slot.is-answered .challenge-answer-slot__placeholder {
+    font-size: 18px;
+  }
 }

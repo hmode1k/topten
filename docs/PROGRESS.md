@@ -118,6 +118,10 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Challenge screen on phones
+
+- `src/mobile.css` (phone widths only): the answer slots have a fixed height of 46px (they stretched to 54-83px to fill the screen), slightly smaller number box and text, so the guess box moves up and no longer sits behind the bottom nav. Checked in a Chromium test page at 360x740 (guess box was 547-654 and overlapped the nav at 645; now 421-527), 390x844, 360x640 and 412x915.
+
 ## How to play on phones
 
 - `src/mobile.css` (phone widths only): the three step boxes take only the height they need (they used to stretch to fill the screen), the examples fit inside them with proper padding, and there is room for the start button above the bottom nav. Checked by rendering the page's markup and styles at 360x740, 390x844, 412x915 and 360x640 (Chromium test page): the button clears the nav on all of them.
