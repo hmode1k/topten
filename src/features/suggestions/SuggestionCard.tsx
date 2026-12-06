@@ -35,7 +35,7 @@ function SuggestionCard({ suggestion, voting, onVote }: SuggestionCardProps) {
           {authorName && <span>اقترحه: {authorName}</span>}
         </div>
       </div>
-      <div className="suggestion-vote" role="group" aria-label="التصويت">
+      <div className="suggestion-vote" dir="ltr" role="group" aria-label="التصويت">
         {voteButton(1, 'تصويت إيجابي', '▲')}
         <span aria-label={`النتيجة ${score}`} className="suggestion-vote__score">{score}</span>
         {voteButton(-1, 'تصويت سلبي', '▼')}

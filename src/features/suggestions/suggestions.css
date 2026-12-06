@@ -1,5 +1,7 @@
 .suggestions-page__content {
   gap: clamp(8px, 1.4svh, 14px);
+  /* Leaves room for the bottom navigation so the add button is never hidden behind it. */
+  padding-block-end: clamp(96px, 15svh, 140px);
 }
 
 .suggestions-page .games-header {
@@ -131,16 +133,17 @@
 .suggestion-vote {
   display: flex;
   flex: 0 0 auto;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  align-self: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 44px;
+  gap: 4px;
 }
 
 .suggestion-vote__button {
-  width: 44px;
-  min-height: 36px;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
   border: 3px solid var(--games-ink);
   background: #402d70;
   color: #c9b9ec;
@@ -161,14 +164,34 @@
 }
 
 .suggestion-vote__score {
+  min-width: 2ch;
+  text-align: center;
   color: #fff;
   font-size: clamp(16px, 2.6svh, 20px);
   font-variant-numeric: tabular-nums;
   font-weight: 900;
 }
 
+/* The colors are written out here because the shared button colors only exist on the home screen. */
 .suggestions-add {
+  width: 100%;
   flex: 0 0 auto;
+  border: 3px solid #090515;
+  background: #42dc7f;
+  box-shadow: 0 4px 0 #150b2f, inset 0 -4px 0 rgb(9 5 21 / 22%);
+  color: #090515;
+  font: inherit;
+  font-weight: 900;
+}
+
+.suggestions-add:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #150b2f, inset 0 -3px 0 rgb(9 5 21 / 22%);
+}
+
+.suggestions-add:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
 /* The suggest dialog. */
