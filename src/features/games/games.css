@@ -301,6 +301,19 @@
   background: var(--games-green);
 }
 
+/* The filled squares take the color of the difficulty: easy green, medium yellow, hard red. */
+.difficulty-meter--easy .is-filled {
+  background: var(--games-green);
+}
+
+.difficulty-meter--medium .is-filled {
+  background: #ffd84d;
+}
+
+.difficulty-meter--hard .is-filled {
+  background: var(--games-red);
+}
+
 .challenge-empty {
   display: grid;
   min-height: 120px;

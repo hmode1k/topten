@@ -30,7 +30,7 @@ function ChallengeCard({ challenge, onSelect, disabled = false }: ChallengeCardP
         )}
         <span className="challenge-difficulty">
           {challenge.difficultyLabel}
-          <span className="difficulty-meter" aria-label={`الصعوبة: ${challenge.difficultyLabel}`}>
+          <span className={`difficulty-meter difficulty-meter--${challenge.difficulty}`} aria-label={`الصعوبة: ${challenge.difficultyLabel}`}>
             {[1, 2, 3].map((level) => (
               <span
                 className={level <= difficultyLevels[challenge.difficulty] ? 'is-filled' : ''}

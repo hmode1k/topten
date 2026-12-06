@@ -118,6 +118,10 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Difficulty colors
+
+- The difficulty squares on challenge cards are green (easy), yellow (medium) or red (hard), on phone and PC (`ChallengeCard.tsx`, `games.css`).
+
 ## Challenge cards on phones
 
 - In `src/mobile.css` (phone widths only): the number / tick / x box is 32px (was 44-51px), the text's start padding follows it, and the card has a lower minimum height and less padding. Measured in a test page: a one-line card went from 96px to 81px, a card with a 2-line title from 154px to 126px; PC cards unchanged (117px).
