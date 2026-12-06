@@ -25,7 +25,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 21. **Error monitoring** (free Sentry-type tool).
 - [ ] 22. **Basic analytics** (players, completed rounds, ad completion rate).
 - [ ] 23. **Profile "last games" section** (currently empty placeholders).
-- [ ] 24. **Admin dashboard** for adding challenges and answers.
+- [x] 24. **Admin dashboard** for adding challenges and answers (see `docs/admin-dashboard.md`; needs the migration run + admin added).
 
 ## Tier 4 — polish
 

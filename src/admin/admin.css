@@ -1,0 +1,59 @@
+/* Admin dashboard (/admin). Same dark purple / green theme as the game, plain and readable. */
+.admin-page {
+  --a-bg: #100820; --a-card: #1c1033; --a-line: #3a2760; --a-text: #f3eefc; --a-dim: #a89bc7;
+  --a-green: #33c46b; --a-red: #d93a52;
+  box-sizing: border-box; min-height: 100vh; max-width: 760px; margin: 0 auto; padding: 16px 16px 80px;
+  background: var(--a-bg); color: var(--a-text); direction: rtl; text-align: start;
+  font-family: Tahoma, Arial, sans-serif; font-size: 15px; line-height: 1.5;
+}
+.admin-page--narrow { max-width: 420px; }
+.admin-page h1, .admin-page h3 { font-family: var(--font-pixel); letter-spacing: 0; margin: 8px 0 12px; }
+.admin-page h4 { margin: 14px 0 4px; }
+.admin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
+.admin-tabs button {
+  flex: 1; padding: 10px; border: 2px solid var(--a-line); border-radius: 10px; background: var(--a-card);
+  color: var(--a-dim); font: inherit; cursor: pointer;
+}
+.admin-tabs button.is-active { border-color: var(--a-green); color: var(--a-text); background: #153a2a; }
+.admin-tabs--small button { padding: 6px; font-size: 13px; }
+.admin-card { background: var(--a-card); border: 2px solid var(--a-line); border-radius: 12px; padding: 12px; margin: 0 0 12px; }
+.admin-card summary { cursor: pointer; }
+.admin-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-meta, .admin-hint { color: var(--a-dim); font-size: 13px; margin: 4px 0; }
+.admin-badge { border: 1px solid var(--a-line); border-radius: 999px; padding: 1px 10px; font-size: 12px; color: var(--a-dim); white-space: nowrap; }
+.admin-badge--on { border-color: var(--a-green); color: var(--a-green); }
+.admin-answer-list { margin: 8px 0; padding-inline-start: 24px; }
+.admin-answer-list small { color: var(--a-dim); }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.admin-btn {
+  padding: 8px 14px; border: 2px solid var(--a-line); border-radius: 10px; background: #2a1a4a;
+  color: var(--a-text); font: inherit; cursor: pointer;
+}
+.admin-btn:disabled { opacity: 0.5; cursor: default; }
+.admin-btn--green { background: var(--a-green); border-color: var(--a-green); color: #08210f; font-weight: 700; }
+.admin-btn--red { background: transparent; border-color: var(--a-red); color: #ff8a9a; }
+.admin-error { color: #ff8a9a; background: #3a1220; border-radius: 8px; padding: 8px 10px; }
+.admin-notice { color: #8be8ae; background: #123423; border-radius: 8px; padding: 8px 10px; }
+.admin-form { display: flex; flex-direction: column; gap: 10px; }
+.admin-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--a-dim); flex: 1; min-width: 0; }
+.admin-form input, .admin-form select, .admin-form textarea, .admin-toolbar input, .admin-toolbar select, .admin-card form input {
+  box-sizing: border-box; width: 100%; padding: 8px 10px; border: 2px solid var(--a-line); border-radius: 8px;
+  background: #0d0619; color: var(--a-text); font: inherit; font-size: 15px;
+}
+.admin-form .admin-check { flex-direction: row; align-items: center; gap: 8px; color: var(--a-text); }
+.admin-form .admin-check input { width: auto; }
+.admin-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.admin-row > * { flex: 1; min-width: 120px; }
+.admin-row > button { flex: 0 0 auto; }
+.admin-toolbar { margin-bottom: 12px; }
+.admin-answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.admin-answers li { display: flex; align-items: center; gap: 8px; }
+.admin-slot { width: 28px; flex: 0 0 28px; text-align: center; font-family: var(--font-pixel); font-size: 20px; color: var(--a-green); }
+.admin-answer-fields { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.admin-move { display: flex; flex-direction: column; gap: 2px; }
+.admin-move button { border: 1px solid var(--a-line); background: #2a1a4a; color: var(--a-text); border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+.admin-move button:disabled { opacity: 0.3; }
+.admin-cats { list-style: none; margin: 8px 0; padding: 0; }
+.admin-cats li { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--a-line); }
+.admin-cats .admin-btn { padding: 4px 10px; font-size: 13px; }

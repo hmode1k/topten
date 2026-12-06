@@ -1,0 +1,97 @@
+import { supabase } from '../lib/supabase'
+
+export type Difficulty = 'easy' | 'medium' | 'hard'
+export type AnswerItem = { label: string; aliases: string[] }
+
+export type AdminSuggestion = {
+  id: string
+  kind: 'challenge' | 'category'
+  title: string
+  description: string
+  difficulty: Difficulty | null
+  category_id: string | null
+  new_category_name: string | null
+  category_name: string | null
+  author_name: string | null
+  score: number
+  status: string
+  review_note: string | null
+  created_at: string
+  answers: AnswerItem[]
+}
+
+export type AdminCategory = {
+  id: string
+  name: string
+  sort_order: number
+  is_published: boolean
+  challenge_count: number
+}
+
+export type AdminChallengeRow = {
+  id: string
+  category_id: string
+  category_name: string
+  title: string
+  description: string
+  difficulty: Difficulty
+  is_published: boolean
+  daily_date: string | null
+  suggested_by: string | null
+  answer_count: number
+}
+
+export type AdminChallenge = {
+  id: string
+  category_id: string
+  title: string
+  description: string
+  difficulty: Difficulty
+  is_published: boolean
+  daily_date: string | null
+  answers: AnswerItem[]
+}
+
+async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args)
+  if (error) throw new Error(error.message)
+  return data as T
+}
+
+export const checkIsAdmin = () => call<boolean>('is_admin')
+
+export const listSuggestions = (status: string) =>
+  call<AdminSuggestion[]>('admin_list_suggestions', { p_status: status })
+
+export const updateSuggestion = (s: {
+  id: string; title: string; description: string; categoryId: string | null
+  newCategoryName: string | null; difficulty: Difficulty; answers: AnswerItem[]
+}) =>
+  call<void>('admin_update_suggestion', {
+    p_id: s.id, p_title: s.title, p_description: s.description, p_category_id: s.categoryId,
+    p_new_category_name: s.newCategoryName, p_difficulty: s.difficulty, p_answers: s.answers,
+  })
+
+export const approveSuggestion = (id: string) => call<string>('admin_approve_suggestion', { p_id: id })
+export const rejectSuggestion = (id: string, note: string) =>
+  call<void>('admin_reject_suggestion', { p_id: id, p_note: note || null })
+
+export const listCategories = () => call<AdminCategory[]>('admin_list_categories')
+export const saveCategory = (c: { id: string | null; name: string; sortOrder: number | null; isPublished: boolean }) =>
+  call<string>('admin_save_category', { p_id: c.id, p_name: c.name, p_sort_order: c.sortOrder, p_is_published: c.isPublished })
+export const deleteCategory = (id: string) => call<void>('admin_delete_category', { p_id: id })
+
+export const listChallenges = (categoryId: string | null) =>
+  call<AdminChallengeRow[]>('admin_list_challenges', { p_category_id: categoryId })
+export const getChallenge = (id: string) => call<AdminChallenge>('admin_get_challenge', { p_id: id })
+export const saveChallenge = (c: {
+  id: string | null; categoryId: string; title: string; description: string; difficulty: Difficulty
+  isPublished: boolean; dailyDate: string | null; answers: AnswerItem[]
+}) =>
+  call<string>('admin_save_challenge', {
+    p_id: c.id, p_category_id: c.categoryId, p_title: c.title, p_description: c.description,
+    p_difficulty: c.difficulty, p_is_published: c.isPublished, p_daily_date: c.dailyDate, p_answers: c.answers,
+  })
+export const setChallengePublished = (id: string, published: boolean) =>
+  call<void>('admin_set_challenge_published', { p_id: id, p_published: published })
+export const deleteChallenge = (id: string) => call<void>('admin_delete_challenge', { p_id: id })

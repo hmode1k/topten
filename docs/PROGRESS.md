@@ -236,3 +236,10 @@
 - Effect on data: runs started between that commit and this fix were closed immediately, so some test (and real) players have extra losses and `lost` marks on challenges they never really played. Not cleaned up.
 - Noticed: reading the hearts should never close a run that is being played; a server-side fix (for example `get_player_hearts` not closing open runs, or closing only old ones) would be safer than relying on the client. Not done.
 
+
+## Admin dashboard (branch `feat/admin-dashboard`)
+
+- New page `/admin` (lazy loaded, no guest account, noindex): email/password sign-in, then two sections: suggestions (approve, reject, edit with aliases) and challenges + categories (list, edit, publish/hide, delete, add, category CRUD). Plan: `docs/plans/admin-dashboard.md`, setup: `docs/admin-dashboard.md`.
+- Migration `supabase/migrations/202612070001_admin_dashboard.sql` (run by hand): `private.admins`, `is_admin()`, `admin_*` functions that all check admin status. Adds `challenges.suggested_by` and `suggestion_answers.items` (answers with aliases).
+- `vercel.json`: rewrites for `/admin`, `X-Robots-Tag` and no-store for it.
+- Not run (skipped at the user's request): lint, typecheck, tests and build. Nothing here has been compiled yet.
