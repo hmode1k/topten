@@ -2,7 +2,7 @@
 .admin-page {
   --a-bg: #100820; --a-card: #1c1033; --a-line: #3a2760; --a-text: #f3eefc; --a-dim: #a89bc7;
   --a-green: #33c46b; --a-red: #d93a52;
-  box-sizing: border-box; min-height: 100vh; max-width: 760px; margin: 0 auto; padding: 16px 16px 80px;
+  box-sizing: border-box; min-height: 100%; max-width: 760px; margin: 0 auto; padding: 16px 16px 80px;
   background: var(--a-bg); color: var(--a-text); direction: rtl; text-align: start;
   font-family: Tahoma, Arial, sans-serif; font-size: 15px; line-height: 1.5;
 }
@@ -65,3 +65,10 @@
 .admin-pick .admin-check input { width: auto; }
 .admin-pick small { color: var(--a-dim); }
 .admin-order { margin-inline-start: auto; background: var(--a-green); color: #08210f; border-radius: 999px; padding: 0 9px; font-weight: 700; }
+
+.admin-scroll {
+  position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; background: #100820;
+}
+.admin-home { display: inline-block; text-decoration: none; }
+.admin-actions--top { margin-top: 0; }

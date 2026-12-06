@@ -250,3 +250,9 @@
 - Migration `supabase/migrations/202612070002_admin_dailies.sql` (run by hand): `admin_list_dailies`, `admin_schedule_dailies`, `admin_unschedule_daily`.
 - Small fix: editing a daily in the challenges tab now preselects a category so it can be saved. Taken-day errors show a friendly message.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Admin: scrolling and home button (branch `fix/admin-scroll-home`)
+
+- Cause of no scrolling: the game locks `html` and `body` (`overflow: hidden`), so the admin page could not scroll. The admin page now scrolls inside its own full-screen box (`.admin-scroll`). Game screens are untouched.
+- Added a "🏠 الرئيسية" button (link to `/`) on the admin header, the sign-in screen and the "not allowed" screen.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
