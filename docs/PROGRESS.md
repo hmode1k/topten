@@ -118,6 +118,10 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Hearts timer format
+
+- The corner timer now shows hours and minutes only (for example `5:42`, no seconds, no leading zero), rounded up to the next minute. Code: `formatCountdown` in `src/components/PlayerStatusBar.tsx`.
+
 ## Phone polish (branch `feat/home-polish`)
 
 - New `src/mobile.css`: phone-only rules (600px wide or less), loaded last. First change: the home screen's main box starts below the corner buttons. Plan: `docs/plans/home-polish-mobile.md`.
