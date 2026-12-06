@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Volume slider
+
+- Settings: a 0 to 100 slider replaces the sound switch; the result sound and video follow it (`soundSettings.ts`, `SettingsModal.tsx`, `ChallengePlayPage.tsx`). Details and limits (iOS, ads): `docs/plans/volume-slider.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Challenge screen on phones
 
 - `src/mobile.css` (phone widths only): the answer slots have a fixed height of 46px (they stretched to 54-83px to fill the screen), slightly smaller number box and text, so the guess box moves up and no longer sits behind the bottom nav. Checked in a Chromium test page at 360x740 (guess box was 547-654 and overlapped the nav at 645; now 421-527), 390x844, 360x640 and 412x915.

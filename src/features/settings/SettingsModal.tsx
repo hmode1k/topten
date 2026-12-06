@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
-import { setSoundEnabled, useSoundEnabled } from './soundSettings'
+import { setVolume, useVolume } from './soundSettings'
 import './settings.css'
 
 type SettingsModalProps = {
@@ -13,7 +13,7 @@ type SettingsModalProps = {
 function SettingsModal({ onClose }: SettingsModalProps) {
   const { user } = useAuth()
   const dialogRef = useDialogFocus<HTMLElement>()
-  const soundOn = useSoundEnabled()
+  const volume = useVolume()
   const [showAuth, setShowAuth] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const isGuest = !user || user.is_anonymous === true
@@ -54,16 +54,21 @@ function SettingsModal({ onClose }: SettingsModalProps) {
 
           <div className="settings-group">
             <h3>الصوت</h3>
-            <button
-              aria-checked={soundOn}
-              className={`settings-switch${soundOn ? ' is-on' : ''}`}
-              onClick={() => setSoundEnabled(!soundOn)}
-              role="switch"
-              type="button"
-            >
-              <span>{soundOn ? 'مفعّل' : 'مغلق'}</span>
-              <span aria-hidden="true" className="settings-switch__knob" />
-            </button>
+            <div className="settings-volume">
+              <input
+                aria-label="مستوى الصوت"
+                aria-valuetext={volume === 0 ? 'مغلق' : `${volume}%`}
+                className="settings-volume__slider"
+                max={100}
+                min={0}
+                onChange={(event) => setVolume(Number(event.target.value))}
+                step={5}
+                style={{ '--volume': `${volume}%` } as CSSProperties}
+                type="range"
+                value={volume}
+              />
+              <output className="settings-volume__value">{volume === 0 ? 'مغلق' : `${volume}%`}</output>
+            </div>
           </div>
 
           <div className="settings-links">

@@ -7,7 +7,7 @@ Tick the box when an item is merged to `main`.
 
 - [x] 2. **Guest account abuse protection.** (Code done; the dashboard steps are in `docs/plans/captcha.md`.) CAPTCHA (e.g. Turnstile) on anonymous sign-in, plus limits so new guests can't farm hearts or ad rewards.
 - [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade, **password reset** and the redirect links on the real domain, with a real (non-team) email. Steps: pick a provider (Brevo: 300/day free), add its DNS records to the domain, enter SMTP host/port/user/password/sender in Supabase (Authentication, SMTP), raise the email rate limit (30/hour after custom SMTP), turn "Confirm email" on, add the domain to Redirect URLs, and optionally set Arabic email templates.
-- [ ] 5. **Fix sizing for mobile phones.** Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
+- [x] 5. **Fix sizing for mobile phones.** (Done for home, games, how to play, play screen and suggestions; phone-only rules in `src/mobile.css`.) Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
 
 ## Tier 2 — should be done for launch
 

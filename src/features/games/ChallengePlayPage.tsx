@@ -5,7 +5,7 @@ import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
 import ChallengeAttempts from './components/ChallengeAttempts'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
-import { useSoundEnabled } from '../settings/soundSettings'
+import { useVolume } from '../settings/soundSettings'
 import { checkChallengeGuess, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
@@ -36,7 +36,8 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [heartPromptOpen, setHeartPromptOpen] = useState(false)
   const [heartsLeft, setHeartsLeft] = useState<0 | 1 | 2 | null>(null)
   const [watchingHeartAd, setWatchingHeartAd] = useState(false)
-  const soundOn = useSoundEnabled()
+  const volume = useVolume()
+  const soundOn = volume > 0
   const { adjustHearts, applyHearts, refreshHearts, setRunActive } = useHearts()
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
@@ -273,6 +274,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
             <audio
               autoPlay
               loop={false}
+              ref={(element) => { if (element) element.volume = volume / 100 }}
               src={outcome === 'won' ? '/audio-win.mp3' : '/audio-lose.mp3'}
             />
           )}
@@ -295,6 +297,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
                 className="challenge-result-card__video"
                 muted={!soundOn}
                 playsInline
+                ref={(element) => { if (element) element.volume = volume / 100 }}
                 src={outcome === 'won' ? '/videos/win-card.webm' : '/videos/lose-full.webm'}
               />
               <button

@@ -53,7 +53,6 @@
 }
 
 .settings-choice,
-.settings-switch,
 .settings-link {
   min-height: 44px;
   border: 3px solid #090515;
@@ -79,41 +78,6 @@
 .settings-choice:disabled {
   opacity: 0.7;
   cursor: default;
-}
-
-.settings-switch {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-}
-
-.settings-switch__knob {
-  position: relative;
-  width: 52px;
-  height: 26px;
-  border: 3px solid #090515;
-  background: #1b1038;
-}
-
-.settings-switch__knob::after {
-  content: '';
-  position: absolute;
-  inset-block: 2px;
-  inset-inline-start: 2px;
-  width: 16px;
-  background: #a99bd8;
-}
-
-.settings-switch.is-on .settings-switch__knob {
-  background: #16562e;
-}
-
-.settings-switch.is-on .settings-switch__knob::after {
-  inset-inline-start: auto;
-  inset-inline-end: 2px;
-  background: #42dc7f;
 }
 
 .settings-links {
@@ -153,4 +117,50 @@
 .settings-account:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Volume slider (0 to 100). The filled part is drawn with a gradient driven by --volume. */
+.settings-volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-volume__slider {
+  flex: 1 1 auto;
+  height: 30px;
+  margin: 0;
+  appearance: none;
+  border: 3px solid #090515;
+  background: linear-gradient(to left, #42dc7f 0 var(--volume), #1b1038 var(--volume) 100%);
+  cursor: pointer;
+}
+
+.settings-volume__slider::-webkit-slider-thumb {
+  width: 18px;
+  height: 30px;
+  appearance: none;
+  border: 3px solid #090515;
+  background: #f4edff;
+}
+
+.settings-volume__slider::-moz-range-thumb {
+  width: 12px;
+  height: 24px;
+  border: 3px solid #090515;
+  border-radius: 0;
+  background: #f4edff;
+}
+
+.settings-volume__slider:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.settings-volume__value {
+  min-width: 44px;
+  color: #f4edff;
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
 }
