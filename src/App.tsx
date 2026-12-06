@@ -8,6 +8,7 @@ import PasswordRecoveryDialog from './features/auth/PasswordRecoveryDialog'
 import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import ProfilePage from './features/profile/ProfilePage'
+import SuggestionsPage from './features/suggestions/SuggestionsPage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 import type { GameChallenge } from './features/games/data'
 import { openedWithExpiredLink } from './lib/supabase'
@@ -49,6 +50,13 @@ function AppScreens() {
         {!user && <AuthDialog initialView="welcome" user={user} />}
       </>
     )
+  }
+
+  if (page === 'suggestions') {
+    return <>
+      <SuggestionsPage onNavigate={setPage} />
+      {!user && <AuthDialog initialView="welcome" user={user} />}
+    </>
   }
 
   if (page === 'how-to-play') {

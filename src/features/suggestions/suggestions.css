@@ -1,0 +1,256 @@
+.suggestions-page__content {
+  gap: clamp(8px, 1.4svh, 14px);
+}
+
+.suggestions-page .games-header {
+  flex-basis: clamp(92px, 13svh, 150px);
+}
+
+.suggestions-controls {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.suggest-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.suggest-tabs__button,
+.suggest-chip {
+  min-height: 38px;
+  padding: 4px 14px;
+  border: 3px solid var(--games-ink);
+  border-bottom-width: 5px;
+  background: #402d70;
+  box-shadow: 0 3px 0 #05030c;
+  color: #c9b9ec;
+  font: inherit;
+  font-size: clamp(13px, 2.2svh, 16px);
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.suggest-tabs__button.is-selected,
+.suggest-chip.is-selected {
+  border-color: var(--games-green);
+  background: var(--games-violet);
+  color: #fff;
+}
+
+.suggest-tabs__button:focus-visible,
+.suggest-chip:focus-visible,
+.suggestion-vote__button:focus-visible,
+.suggest-kind__button:focus-visible,
+.suggest-answers-toggle:focus-visible,
+.suggest-categories__option:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* One line of category chips that scrolls sideways. */
+.suggest-chips {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  padding-block-end: 6px;
+  overflow-x: auto;
+}
+
+.suggestion-list {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-block-end: 8px;
+}
+
+.suggestion-list__more {
+  align-self: center;
+}
+
+.suggestion-card {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 3px solid var(--games-ink);
+  border-bottom-width: 7px;
+  background: #160d2b;
+  box-shadow: 0 3px 0 #05030c;
+}
+
+.suggestion-card__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggestion-card__copy h3 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(16px, 2.6svh, 20px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.suggestion-card__copy p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--games-lilac);
+  font-size: clamp(13px, 2.1svh, 16px);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.suggestion-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: #9783c8;
+  font-size: clamp(12px, 1.9svh, 15px);
+}
+
+.suggestion-card__tag {
+  padding: 0 6px;
+  background: #402d70;
+  color: #d9ccf5;
+}
+
+.suggestion-vote {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+}
+
+.suggestion-vote__button {
+  width: 44px;
+  min-height: 36px;
+  border: 3px solid var(--games-ink);
+  background: #402d70;
+  color: #c9b9ec;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.suggestion-vote__button.is-active {
+  border-color: var(--games-green);
+  background: var(--games-violet);
+  color: #fff;
+}
+
+.suggestion-vote__button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.suggestion-vote__score {
+  color: #fff;
+  font-size: clamp(16px, 2.6svh, 20px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+}
+
+.suggestions-add {
+  flex: 0 0 auto;
+}
+
+/* The suggest dialog. */
+.suggest-kind {
+  display: flex;
+  gap: 8px;
+  margin-block: 10px;
+}
+
+.suggest-kind__button {
+  min-height: 40px;
+  flex: 1 1 0;
+  border: 3px solid #090515;
+  background: #a98af3;
+  color: #090515;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.suggest-kind__button.is-selected {
+  background: #42dc7f;
+}
+
+.suggest-form textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 3px solid #090515;
+  border-radius: 0;
+  background: #100820;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.suggest-categories {
+  display: flex;
+  max-height: 150px;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.suggest-categories__option {
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 3px solid #090515;
+  background: #3c1a85;
+  color: #f4edff;
+  font: inherit;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.suggest-categories__option.is-selected {
+  border-color: #42dc7f;
+  background: #803ef2;
+}
+
+.suggest-categories__option--new {
+  color: #ffe27a;
+}
+
+.suggest-categories__empty {
+  margin: 0;
+  color: #d9ccf5;
+  font-size: 14px;
+}
+
+.suggest-answers-toggle {
+  min-height: 40px;
+  border: 3px dashed #a98af3;
+  background: transparent;
+  color: #f4edff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.suggest-answers {
+  display: grid;
+  gap: 6px;
+}

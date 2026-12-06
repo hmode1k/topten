@@ -118,6 +118,12 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Suggestions page (branch `feat/suggestions`)
+
+- New page "اقتراحات" replaces the nav "اليوم" button: list with tabs (challenges / categories), category chips, top/newest sort, up/down votes, and a suggest form (accounts only; guests get a "you need an account" dialog but can vote). Migration `202612060002_suggestions.sql` (run by hand in Supabase). Plan: `docs/plans/suggestions.md`. Reviewing by hand: `docs/reviewing-suggestions.md`.
+- The nav button still uses the old "today" icon.
+- Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
+
 ## Accessibility (branch `feat/accessibility`)
 
 - Dialog focus handling, screen-reader text and a reduced-motion rule, with no visual changes. Plan and what was left out: `docs/plans/accessibility.md`.
