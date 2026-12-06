@@ -7,6 +7,7 @@ import { checkIsAdmin, listCategories, type AdminCategory } from './api'
 import SuggestionsSection from './SuggestionsSection'
 import CatalogSection from './CatalogSection'
 import DailySection from './DailySection'
+import PlayersSection from './PlayersSection'
 import './admin.css'
 
 type Access = 'loading' | 'signed-out' | 'denied' | 'admin'
@@ -27,7 +28,7 @@ function HomeLink() {
 function AdminContent() {
   const [session, setSession] = useState<Session | null>(null)
   const [access, setAccess] = useState<Access>('loading')
-  const [tab, setTab] = useState<'suggestions' | 'catalog' | 'daily'>('suggestions')
+  const [tab, setTab] = useState<'suggestions' | 'catalog' | 'daily' | 'players'>('suggestions')
   const [categories, setCategories] = useState<AdminCategory[]>([])
 
   useEffect(() => {
@@ -94,10 +95,12 @@ function AdminContent() {
         <button className={tab === 'suggestions' ? 'is-active' : ''} onClick={() => setTab('suggestions')}>الاقتراحات</button>
         <button className={tab === 'catalog' ? 'is-active' : ''} onClick={() => setTab('catalog')}>التحديات والفئات</button>
         <button className={tab === 'daily' ? 'is-active' : ''} onClick={() => setTab('daily')}>اليومية</button>
+        <button className={tab === 'players' ? 'is-active' : ''} onClick={() => setTab('players')}>اللاعبون</button>
       </nav>
       {tab === 'suggestions' && <SuggestionsSection categories={categories} onChanged={reloadCategories} />}
       {tab === 'catalog' && <CatalogSection categories={categories} onChanged={reloadCategories} />}
       {tab === 'daily' && <DailySection categories={categories} />}
+      {tab === 'players' && <PlayersSection />}
     </main>
   )
 }

@@ -116,3 +116,29 @@ export function friendlyError(message: string): string {
   if (message.includes('challenges_daily_date_idx')) return 'هذا اليوم محجوز لتحدٍّ آخر.'
   return message
 }
+
+export type AdminUser = {
+  id: string
+  email: string | null
+  display_name: string | null
+  is_anonymous: boolean
+  /** Comma separated sign-in methods, for example "email" or "google"; empty for guests. */
+  providers: string
+  created_at: string
+  last_seen: string | null
+  banned: boolean
+  is_admin: boolean
+  games_played: number
+  wins: number
+}
+
+export type UserFilter = 'all' | 'guest' | 'email' | 'google' | 'banned'
+
+export const listUsers = (search: string, filter: UserFilter, offset: number, limit = 25) =>
+  call<{ total: number; users: AdminUser[] }>('admin_list_users', {
+    p_search: search || null, p_filter: filter, p_limit: limit, p_offset: offset,
+  })
+export const setUserName = (id: string, name: string) => call<void>('admin_set_user_name', { p_user_id: id, p_name: name })
+export const setUserBanned = (id: string, banned: boolean) => call<void>('admin_set_user_banned', { p_user_id: id, p_banned: banned })
+export const resetUserHearts = (id: string) => call<void>('admin_reset_user_hearts', { p_user_id: id })
+export const deleteUser = (id: string) => call<void>('admin_delete_user', { p_user_id: id })

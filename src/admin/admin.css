@@ -72,3 +72,7 @@
 }
 .admin-home { display: inline-block; text-decoration: none; }
 .admin-actions--top { margin-top: 0; }
+
+.admin-badge--bad { border-color: var(--a-red); color: #ff8a9a; }
+.admin-id { font-size: 11px; word-break: break-all; }
+.admin-tabs button { font-size: 14px; }

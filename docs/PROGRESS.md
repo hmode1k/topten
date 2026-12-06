@@ -291,3 +291,9 @@
 - Server: migration `supabase/migrations/202612070006_hearts_read_keeps_active_runs.sql` (run by hand): `get_player_hearts` no longer closes a run being played; it closes only runs open over an hour. Starting a new challenge still closes older open runs at once.
 - Data: `docs/cleanup-false-losses.sql` (preview + one-time cleanup of the false losses from Dec 4-5, run by hand).
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Admin: players tab (branch `feat/admin-players`)
+
+- New tab "اللاعبون" in `/admin`: list with search and filters, rename, reset hearts, ban/unban, delete. Migration `supabase/migrations/202612070007_admin_players.sql` (run by hand).
+- A banned player is signed out at once; an access token already issued can work for up to an hour. Deleting a player deletes their progress and suggestions.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

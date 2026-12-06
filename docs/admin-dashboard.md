@@ -26,6 +26,7 @@ Page at `https://<your site>/admin`. Not linked anywhere, not indexed (`noindex`
   are deleted too), add new with aliases and an optional daily date. Categories: add, rename, reorder (number), hide, delete
   (only when empty; "daily" is protected).
 - **اليومية**: the next 30 days (and later ones) with the scheduled challenge per day or "empty" + add; edit, delete, unschedule; past dailies; and "schedule many at once" (pick existing 10-answer challenges in order, they take consecutive free days). Needs migration `202612070002_admin_dailies.sql`. One daily per day (Damascus time).
+- **اللاعبون**: all accounts (guests too) with name, email, sign-in method (guest / email / Google), games and wins, joined and last seen; search (email, name or id) and filters; rename, reset hearts, ban / unban (signs them out), delete (everything of theirs goes, typed confirmation). Admin accounts cannot be banned or deleted from here. Needs migration `202612070007_admin_players.sql`.
 - Aliases: type them after each answer separated by commas.
 
 ## Notes
