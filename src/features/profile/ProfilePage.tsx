@@ -4,8 +4,8 @@ import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
 import { useHearts } from '../hearts/HeartsContext'
 import { formatCountdown, useRefillCountdown } from '../hearts/useRefillCountdown'
-import { fetchProfileOverview, fetchProfileStats } from './api'
-import { formatDuration, type DayStatus, type ProfileOverview } from './overview'
+import { fetchProfileOverview, fetchProfileStats, fetchRecentGames } from './api'
+import { formatDuration, formatGameDate, type DayStatus, type ProfileOverview, type RecentGame } from './overview'
 import { CrossIcon, FlameIcon, MissedIcon, TickIcon, TrophyIcon } from './ProfileIcons'
 import type { ProfileStats } from './stats'
 import './profile.css'
@@ -34,6 +34,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const remaining = useRefillCountdown(refillAt, refreshHearts)
   const [overview, setOverview] = useState<ProfileOverview | null>(null)
   const [overviewFailed, setOverviewFailed] = useState(false)
+  // The recent games are optional: if they cannot load, the section is simply not shown.
+  const [recentGames, setRecentGames] = useState<RecentGame[]>([])
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [categoryQuery, setCategoryQuery] = useState('')
   const [showAuth, setShowAuth] = useState(false)
@@ -58,6 +60,10 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
     setOverview(null)
     setOverviewFailed(false)
+    setRecentGames([])
+    fetchRecentGames()
+      .then((value) => { if (current) setRecentGames(value) })
+      .catch((error: unknown) => console.error('Could not load recent games:', error))
     fetchProfileOverview()
       .then((value) => { if (current) setOverview(value) })
       .catch((error: unknown) => {
@@ -174,6 +180,26 @@ function ProfilePage({ onBack }: ProfilePageProps) {
               <li><TickIcon size={14} /> فزت</li>
               <li><CrossIcon size={14} /> خسرت</li>
               <li><MissedIcon size={14} /> فاتك</li>
+            </ul>
+          </section>
+        )}
+
+        {overview && recentGames.length > 0 && (
+          <section aria-label="آخر ألعابك" className="profile-recent">
+            <h2 className="profile-panel__title">آخر ألعابك</h2>
+            <ul className="profile-recent__list">
+              {recentGames.map((game, index) => (
+                <li className="profile-recent__row" key={index}>
+                  <div className="profile-recent__info">
+                    <span className="profile-recent__title">{game.title}</span>
+                    <span className="profile-recent__meta">{game.category_name} · {formatGameDate(game.date, overview.today)}</span>
+                  </div>
+                  <span className={`profile-recent__score profile-recent__score--${game.status}`} dir="ltr">
+                    <span className="sr-only">{game.status === 'won' ? 'فزت' : 'خسرت'}: </span>
+                    {game.found}/10
+                  </span>
+                </li>
+              ))}
             </ul>
           </section>
         )}

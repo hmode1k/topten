@@ -279,3 +279,8 @@
 
 - Progress per category now shows only the top 5 by number of solved challenges (categories with none solved are hidden); a button shows all, with a search box. The paragraph under the streak was removed. Client only, no new SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Profile: last 3 games (branch `feat/profile-recent-games`)
+
+- The profile shows the last 3 finished games (title, category, when, and how many of the 10 answers were found, green for a win and red for a loss). Migration `supabase/migrations/202612070005_recent_games.sql` (`get_recent_games`, run by hand). Until it is run the section is simply hidden.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

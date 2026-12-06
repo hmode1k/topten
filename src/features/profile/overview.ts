@@ -20,6 +20,8 @@ export type DayStatus = 'won' | 'lost' | 'missed' | 'today' | 'before'
 export type RoadmapDay = { date: string; dayOfMonth: number; status: DayStatus }
 
 export type ProfileOverview = {
+  /** Today's Damascus date. */
+  today: string
   currentStreak: number
   bestStreak: number
   /** True when the streak is alive but today has no win yet (so playing today keeps it going). */
@@ -44,6 +46,7 @@ export function buildOverview(row: OverviewRow): ProfileOverview {
   })
   const todayStatus = roadmap.find((day) => day.date === row.today)?.status
   return {
+    today: row.today,
     currentStreak: row.current_streak,
     bestStreak: row.best_streak,
     streakAtRisk: row.current_streak > 0 && todayStatus !== 'won',
@@ -61,4 +64,23 @@ export function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = String(totalSeconds % 60).padStart(2, '0')
   return `${minutes}:${seconds}`
+}
+
+export type RecentGame = {
+  title: string
+  category_name: string
+  status: 'won' | 'lost'
+  /** How many of the 10 answers were found. */
+  found: number
+  /** Damascus date of the game, YYYY-MM-DD. */
+  date: string
+}
+
+/** "اليوم", "أمس", or day/month. `today` is the Damascus date from the overview. */
+export function formatGameDate(date: string, today: string): string {
+  if (date === today) return 'اليوم'
+  const yesterday = new Date(`${today}T00:00:00Z`)
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+  if (date === yesterday.toISOString().slice(0, 10)) return 'أمس'
+  return `${Number(date.slice(8, 10))}/${Number(date.slice(5, 7))}`
 }

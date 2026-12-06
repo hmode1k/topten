@@ -438,3 +438,62 @@
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Last games. */
+.profile-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-recent__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-recent__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  background: #1b1038;
+  box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #40296f;
+}
+
+.profile-recent__info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-recent__title {
+  overflow: hidden;
+  color: #fff;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-recent__meta {
+  color: #b8abe0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profile-recent__score {
+  flex: none;
+  padding: 3px 10px;
+  border: 2px solid;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.profile-recent__score--won { border-color: #2d8a52; background: #12351f; color: #42dc7f; }
+.profile-recent__score--lost { border-color: #8a2d52; background: #35132a; color: #ff8fb0; }
