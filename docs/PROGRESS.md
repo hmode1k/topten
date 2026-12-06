@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Vercel security headers (branch `feat/vercel-headers`)
+
+- New `vercel.json` with safe headers (nosniff, no framing, referrer policy, permissions policy, HSTS). No CSP on purpose (ads); see `docs/plans/vercel-headers.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Suggestions page (branch `feat/suggestions`)
 
 - New page "اقتراحات" replaces the nav "اليوم" button: list with tabs (challenges / categories), category chips, top/newest sort, up/down votes, and a suggest form (accounts only; guests get a "you need an account" dialog but can vote). Migration `202612060002_suggestions.sql` (run by hand in Supabase). Plan: `docs/plans/suggestions.md`. Reviewing by hand: `docs/reviewing-suggestions.md`.

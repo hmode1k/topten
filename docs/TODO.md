@@ -15,7 +15,7 @@ Tick the box when an item is merged to `main`.
 - [x] 12. **Fix the fonts** (consistent Arabic font across the app, loading and fallback).
 - [x] 14. (Code done; run migration `202612060002_suggestions.sql` in Supabase. Review by hand: `docs/reviewing-suggestions.md`.) **Replace the "اليوم" (daily) button in the bottom nav with a new page where players suggest challenges** (form, database table with RLS, rate limit, a way for you to review them).
 - [ ] 15. **Leaderboard.** Build it, or hide the nav button until it exists. No buttons that do nothing at launch.
-- [ ] 16. **Security headers on Vercel** (needs a `vercel.json`).
+- [x] 16. **Security headers on Vercel** (needs a `vercel.json`).
 - [x] 17. **Error and loading states** for network or Supabase failures during sign-in, start, guess and ads.
 - [ ] 19. **CI on GitHub** (typecheck, lint, build, tests on every push) and add real tests.
 
