@@ -261,3 +261,9 @@
 
 - New tab icon (pixel "10" logo), page name "Top10", description, Open Graph / Twitter tags and a 1200x630 share image, web manifest. Plan: `docs/plans/share-preview.md`. TODO item 25 ticked.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Suggestions with aliases (branch `feat/suggest-aliases`)
+
+- The suggest-a-challenge form now has an "accepted alternatives" field under each answer (comma separated), with the same hint as the admin editor. The admin dashboard already shows and edits them, and approving copies them to the challenge.
+- Migration `supabase/migrations/202612070003_suggestion_aliases.sql` (run by hand, after 0001): `create_suggestion` takes answers as `[{label, aliases}]` (old text[] version dropped). Until it is run, sending a suggestion with the new site fails.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

@@ -293,3 +293,18 @@
 .suggest-difficulty-group {
   margin-block: 0;
 }
+
+.suggest-answers__hint {
+  margin: 0;
+  color: #d9ccf5;
+  font-size: 14px;
+}
+
+.suggest-answer {
+  display: grid;
+  gap: 4px;
+}
+
+.suggest-answer__aliases {
+  font-size: 0.85em;
+}

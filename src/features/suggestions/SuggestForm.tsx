@@ -27,6 +27,8 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
   const [newCategoryName, setNewCategoryName] = useState('')
   const [showAnswers, setShowAnswers] = useState(false)
   const [answers, setAnswers] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
+  // Other accepted spellings for each answer, typed as one comma separated text per answer.
+  const [aliases, setAliases] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
   const [suggestedCategories, setSuggestedCategories] = useState<string[]>([])
   const [difficulty, setDifficulty] = useState<ChallengeDifficulty>('medium')
   const [busy, setBusy] = useState(false)
@@ -83,7 +85,14 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
           : categoryChoice?.startsWith(SUGGESTED_PREFIX) ? categoryChoice.slice(SUGGESTED_PREFIX.length)
           : null,
         difficulty,
-        answers: kind === 'challenge' ? answers.map((answer) => answer.trim()).filter(Boolean) : [],
+        answers: kind === 'challenge'
+          ? answers
+              .map((answer, index) => ({
+                label: answer.trim(),
+                aliases: aliases[index].split(/[,،\n]/).map((alias) => alias.trim()).filter(Boolean),
+              }))
+              .filter((answer) => answer.label)
+          : [],
       })
       setSent(true)
       onSubmitted()
@@ -261,19 +270,34 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                   </button>
                   {showAnswers && (
                     <div className="suggest-answers">
+                      <p className="suggest-answers__hint">
+                        اكتب البدائل المقبولة لكل إجابة مفصولة بفاصلة، مثل: ميسي، ليونيل ميسي، Messi
+                      </p>
                       {answers.map((answer, index) => (
-                        <input
-                          aria-label={`الإجابة ${index + 1}`}
-                          key={index}
-                          maxLength={60}
-                          onChange={(event) => {
-                            const next = [...answers]
-                            next[index] = event.target.value
-                            setAnswers(next)
-                          }}
-                          placeholder={`${index + 1}`}
-                          value={answer}
-                        />
+                        <div className="suggest-answer" key={index}>
+                          <input
+                            aria-label={`الإجابة ${index + 1}`}
+                            maxLength={60}
+                            onChange={(event) => {
+                              const next = [...answers]
+                              next[index] = event.target.value
+                              setAnswers(next)
+                            }}
+                            placeholder={`${index + 1}`}
+                            value={answer}
+                          />
+                          <input
+                            aria-label={`بدائل مقبولة للإجابة ${index + 1}`}
+                            className="suggest-answer__aliases"
+                            onChange={(event) => {
+                              const next = [...aliases]
+                              next[index] = event.target.value
+                              setAliases(next)
+                            }}
+                            placeholder="بدائل مقبولة (اختياري)"
+                            value={aliases[index]}
+                          />
+                        </div>
                       ))}
                     </div>
                   )}

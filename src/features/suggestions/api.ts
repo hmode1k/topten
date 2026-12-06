@@ -54,6 +54,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   'The category name is too long.': 'اسم الفئة طويل (الحد 60 حرف).',
   'An answer is too long.': 'إحدى الإجابات طويلة (الحد 60 حرف).',
   'At most 10 answers.': 'الحد الأقصى 10 إجابات.',
+  'An alias is too long.': 'أحد البدائل طويل (الحد 60 حرف).',
+  'Too many aliases for one answer.': 'بدائل كثيرة لإجابة وحدة (الحد 20).',
   'You cannot vote on your own suggestion.': 'ما بتقدر تصوّت على اقتراحك.',
   'This suggestion is no longer available.': 'هالاقتراح ما عاد موجود.',
 }
@@ -108,7 +110,8 @@ export type NewSuggestion = {
   categoryId: string | null
   /** A proposed new category (challenges only); used when categoryId is null. */
   newCategoryName: string | null
-  answers: string[]
+  /** Each answer with the other spellings that should count (can be empty). */
+  answers: { label: string; aliases: string[] }[]
   /** Challenges only. */
   difficulty: ChallengeDifficulty
 }
