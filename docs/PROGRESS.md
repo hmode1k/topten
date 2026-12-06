@@ -256,3 +256,8 @@
 - Cause of no scrolling: the game locks `html` and `body` (`overflow: hidden`), so the admin page could not scroll. The admin page now scrolls inside its own full-screen box (`.admin-scroll`). Game screens are untouched.
 - Added a "🏠 الرئيسية" button (link to `/`) on the admin header, the sign-in screen and the "not allowed" screen.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Share preview and icon (branch `feat/share-preview`)
+
+- New tab icon (pixel "10" logo), page name "Top10", description, Open Graph / Twitter tags and a 1200x630 share image, web manifest. Plan: `docs/plans/share-preview.md`. TODO item 25 ticked.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

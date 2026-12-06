@@ -30,7 +30,7 @@ function AdminContent() {
   const [categories, setCategories] = useState<AdminCategory[]>([])
 
   useEffect(() => {
-    document.title = 'Top Ten — Admin'
+    document.title = 'Top10 — Admin'
     const meta = document.createElement('meta')
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
