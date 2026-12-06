@@ -3,9 +3,92 @@
  * keep the normal styles. This file is loaded last (see main.tsx) so it wins over the shared rules.
  */
 @media (max-width: 600px) {
-  /* Home: the main box starts below the settings button and the player card instead of sitting under them.
-     That makes the box shorter at the top, so there is less empty space around the mascot. */
+  /* Home: the main box hugs its content instead of stretching down the screen, and sits in the free space
+     between the corner row and the bottom navigation. The corner row is smaller, so less room is reserved. */
   .home-page {
-    padding-block-start: 86px;
+    padding-block-start: 70px;
+    padding-block-end: clamp(104px, 14svh, 132px);
+  }
+
+  .arcade {
+    height: auto;
+    max-height: 100%;
+    margin-block: auto;
+    padding-inline: 4px;
+  }
+
+  .arcade__screen {
+    margin-inline: 4px;
+    padding-inline: 6px;
+  }
+
+  .home-controls {
+    padding-inline: 4px;
+  }
+
+  .hero-art {
+    height: min(30svh, 260px);
+    flex-basis: min(30svh, 260px);
+  }
+
+  /* The player card in the corner: smaller. */
+  .home-player-status {
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    gap: 8px;
+    padding: 5px 8px 5px 7px;
+    border-width: 2px;
+  }
+
+  .home-player-status .account-control,
+  .home-player-status .account-control--profile {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    border-width: 3px;
+  }
+
+  .home-player-status__details {
+    gap: 3px;
+  }
+
+  .home-player-status__name {
+    max-width: 30vw;
+    font-size: 15px;
+  }
+
+  .home-player-status__meter {
+    gap: 5px;
+  }
+
+  .home-player-status__hearts,
+  .home-player-status__loading {
+    width: 60px;
+  }
+
+  /* A plain font for the timer digits: in the pixel font a 0 looks like an 8 at this size. */
+  .home-player-status__timer {
+    gap: 4px;
+    padding: 2px 5px 2px 4px;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .home-player-status__clock {
+    width: 9px;
+    height: 9px;
+    border-width: 1px;
+  }
+
+  .home-player-status__clock::before {
+    inset-inline-start: 3px;
+    height: 3px;
+  }
+
+  .home-player-status__clock::after {
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    width: 2px;
   }
 }
