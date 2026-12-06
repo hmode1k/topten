@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import type { GameCategory } from '../games/data'
+import { difficultyLabels, type ChallengeDifficulty, type GameCategory } from '../games/data'
 import { friendlyError } from '../../lib/errors'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import { createSuggestion, fetchSuggestions, type SuggestionKind } from './api'
@@ -28,6 +28,7 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
   const [showAnswers, setShowAnswers] = useState(false)
   const [answers, setAnswers] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
   const [suggestedCategories, setSuggestedCategories] = useState<string[]>([])
+  const [difficulty, setDifficulty] = useState<ChallengeDifficulty>('medium')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
@@ -81,6 +82,7 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
           : categoryChoice === NEW_CATEGORY ? newCategoryName.trim()
           : categoryChoice?.startsWith(SUGGESTED_PREFIX) ? categoryChoice.slice(SUGGESTED_PREFIX.length)
           : null,
+        difficulty,
         answers: kind === 'challenge' ? answers.map((answer) => answer.trim()).filter(Boolean) : [],
       })
       setSent(true)
@@ -215,6 +217,25 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                       />
                     </>
                   )}
+                </>
+              )}
+
+              {kind === 'challenge' && (
+                <>
+                  <span className="suggest-label" id="suggest-difficulty-label">الصعوبة</span>
+                  <div aria-labelledby="suggest-difficulty-label" className="suggest-kind suggest-difficulty-group" role="group">
+                    {(['easy', 'medium', 'hard'] as const).map((level) => (
+                      <button
+                        aria-pressed={difficulty === level}
+                        className={`suggest-kind__button${difficulty === level ? ' is-selected' : ''}`}
+                        key={level}
+                        onClick={() => setDifficulty(level)}
+                        type="button"
+                      >
+                        {difficultyLabels[level]}
+                      </button>
+                    ))}
+                  </div>
                 </>
               )}
 

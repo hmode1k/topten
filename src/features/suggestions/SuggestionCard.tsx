@@ -1,3 +1,4 @@
+import { difficultyLabels } from '../games/data'
 import type { Suggestion, VoteValue } from './api'
 
 type SuggestionCardProps = {
@@ -7,7 +8,7 @@ type SuggestionCardProps = {
 }
 
 function SuggestionCard({ suggestion, voting, onVote }: SuggestionCardProps) {
-  const { title, description, categoryName, authorName, score, myVote, isMine } = suggestion
+  const { title, description, categoryName, difficulty, authorName, score, myVote, isMine } = suggestion
 
   function voteButton(direction: 1 | -1, label: string, symbol: string) {
     const active: VoteValue = direction
@@ -32,6 +33,7 @@ function SuggestionCard({ suggestion, voting, onVote }: SuggestionCardProps) {
         {description && <p>{description}</p>}
         <div className="suggestion-card__meta">
           {categoryName && <span className="suggestion-card__tag">{categoryName}</span>}
+          {difficulty && <span className="suggestion-card__tag">{difficultyLabels[difficulty]}</span>}
           {authorName && <span>اقترحه: {authorName}</span>}
         </div>
       </div>

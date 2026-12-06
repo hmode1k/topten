@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase'
+import type { ChallengeDifficulty } from '../games/data'
 
 export type SuggestionKind = 'challenge' | 'category'
 export type SuggestionSort = 'top' | 'new'
@@ -11,6 +12,8 @@ export type Suggestion = {
   description: string
   categoryId: string | null
   categoryName: string | null
+  /** Only for challenges. */
+  difficulty: ChallengeDifficulty | null
   /** Who suggested it; null when there is no name to show. */
   authorName: string | null
   score: number
@@ -26,6 +29,7 @@ type SuggestionRow = {
   description: string
   category_id: string | null
   category_name: string | null
+  difficulty: ChallengeDifficulty | null
   author_name: string | null
   score: number
   my_vote: number
@@ -43,6 +47,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   'That category was already suggested.': 'هالفئة مقترحة من قبل. اخترها من القائمة عند اقتراح تحدي.',
   'That category already exists.': 'هالفئة موجودة أصلاً. اخترها من القائمة.',
   'Choose a category or suggest a new one.': 'اختر فئة أو اقترح فئة جديدة.',
+  'Invalid difficulty.': 'اختر مستوى الصعوبة.',
   'Unknown category.': 'هالفئة مو موجودة. اختر فئة ثانية.',
   'The headline must be 1 to 100 characters.': 'العنوان لازم يكون بين 1 و100 حرف.',
   'The description is too long.': 'الوصف طويل (الحد 300 حرف).',
@@ -86,6 +91,7 @@ export async function fetchSuggestions(options: {
     description: row.description,
     categoryId: row.category_id,
     categoryName: row.category_name,
+    difficulty: row.difficulty,
     authorName: row.author_name,
     score: row.score,
     myVote: toVote(row.my_vote),
@@ -103,6 +109,8 @@ export type NewSuggestion = {
   /** A proposed new category (challenges only); used when categoryId is null. */
   newCategoryName: string | null
   answers: string[]
+  /** Challenges only. */
+  difficulty: ChallengeDifficulty
 }
 
 export async function createSuggestion(input: NewSuggestion): Promise<void> {
@@ -113,6 +121,7 @@ export async function createSuggestion(input: NewSuggestion): Promise<void> {
     p_category_id: input.categoryId,
     p_new_category_name: input.newCategoryName,
     p_answers: input.answers,
+    p_difficulty: input.difficulty,
   })
   if (error) throw toError(error)
 }

@@ -4,7 +4,7 @@ Run these in the Supabase SQL editor. Approved and rejected suggestions disappea
 
 ## 1. See what is waiting (best votes first)
 ```sql
-select s.id, s.kind, s.title, s.description,
+select s.id, s.kind, s.title, s.description, s.difficulty,
        coalesce(c.name, s.new_category_name) as category,
        s.author_name, s.score, a.answers
 from public.suggestions s
@@ -15,7 +15,7 @@ order by s.score desc, s.created_at;
 ```
 
 ## 2. Approve a challenge
-Replace the ids, the category, the difficulty and the suggestion id. Step 2 is only for a suggested new category.
+Replace the ids, the category and the suggestion id (the difficulty comes from what the player chose; change it here if you disagree). Step 2 is only for a suggested new category.
 The suggestion must have all 10 answers (add or edit them first with an update on `private.suggestion_answers`).
 ```sql
 -- 2. (only if the category is new)
@@ -24,7 +24,7 @@ values ('movies', 'أفلام', (select coalesce(max(sort_order), 0) + 1 from pu
 
 -- 3. The challenge, unpublished first.
 insert into public.challenges (id, category_id, title, description, difficulty, sort_order, is_published)
-select 'movies-01', 'movies', s.title, s.description, 'medium',
+select 'movies-01', 'movies', s.title, s.description, coalesce(s.difficulty, 'medium'),
        (select coalesce(max(sort_order), 0) + 1 from public.challenges where category_id = 'movies'), false
 from public.suggestions s where s.id = 'SUGGESTION-ID';
 
