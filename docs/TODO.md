@@ -33,6 +33,12 @@ Tick the box when an item is merged to `main`.
 - [x] 26. Compress the win/lose videos and audio for mobile data. (Checked: all media is about 250 KB in total; nothing to do.)
 - [x] 27. Accessibility pass (focus states, contrast, labels, reduced motion). (Done without style changes; contrast and tap sizes left out, see `docs/plans/accessibility.md`.)
 
+## Added by the owner (in this order)
+
+- [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)
+- [ ] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
+- [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
+
 ## Notes
 
 - When the student-pack domain is linked, add it to Supabase Site URL and Redirect URLs (Authentication, URL Configuration) and keep only real domains there.

@@ -297,3 +297,7 @@
 - New tab "اللاعبون" in `/admin`: list with search and filters, rename, reset hearts, ban/unban, delete. Migration `supabase/migrations/202612070007_admin_players.sql` (run by hand).
 - A banned player is signed out at once; an access token already issued can work for up to an hour. Deleting a player deletes their progress and suggestions.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## To-do additions
+
+- Added items 28 (ads filter), 29 (1 heart every 2 hours) and 30 (infinite hearts from the admin dashboard) to `docs/TODO.md`.
