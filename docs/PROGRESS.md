@@ -267,3 +267,10 @@
 - The suggest-a-challenge form now has an "accepted alternatives" field under each answer (comma separated), with the same hint as the admin editor. The admin dashboard already shows and edits them, and approving copies them to the challenge.
 - Migration `supabase/migrations/202612070003_suggestion_aliases.sql` (run by hand, after 0001): `create_suggestion` takes answers as `[{label, aliases}]` (old text[] version dropped). Until it is run, sending a suggestion with the new site fails.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Profile overhaul (branch `feat/profile-overhaul`)
+
+- Profile page: email removed from the header, refill timer next to the hearts (same hook as home, now in `src/features/hearts/useRefillCountdown.ts`), daily streak (current and best), 14-day roadmap (tick / X / dash), stat tiles regrouped in 2 columns (played, won, lost, win rate, fastest win, days played), progress per category. The page now scrolls. Plan: `docs/plans/profile-overhaul.md`.
+- Migration `supabase/migrations/202612070004_profile_overview.sql` (run by hand): `get_profile_overview`. Until it is run the page shows the old stats plus a "could not load streak and progress" message.
+- A day counts as won if any run was won that day (replaying a won challenge counts too). Days are Damascus days.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

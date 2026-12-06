@@ -24,7 +24,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 20. **English language option.** The language buttons exist in settings (English is disabled). Needs a translation layer and LTR/RTL handling; do it after the fonts and mobile sizing are done.
 - [ ] 21. **Error monitoring** (free Sentry-type tool).
 - [ ] 22. **Basic analytics** (players, completed rounds, ad completion rate).
-- [ ] 23. **Profile "last games" section** (currently empty placeholders).
+- [x] 23. **Profile overhaul** (streak, 14-day roadmap, progress per category, regrouped stats, hearts timer; needs migration `202612070004_profile_overview.sql`; see `docs/plans/profile-overhaul.md`).
 - [x] 24. **Admin dashboard** for adding challenges and answers (see `docs/admin-dashboard.md`; needs the migration run + admin added).
 
 ## Tier 4 — polish

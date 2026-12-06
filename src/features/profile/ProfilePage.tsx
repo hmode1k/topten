@@ -3,7 +3,10 @@ import { useAuth } from '../../auth/AuthContext'
 import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
 import { useHearts } from '../hearts/HeartsContext'
-import { fetchProfileStats } from './api'
+import { formatCountdown, useRefillCountdown } from '../hearts/useRefillCountdown'
+import { fetchProfileOverview, fetchProfileStats } from './api'
+import { formatDuration, type DayStatus, type ProfileOverview } from './overview'
+import { CrossIcon, FlameIcon, MissedIcon, TickIcon, TrophyIcon } from './ProfileIcons'
 import type { ProfileStats } from './stats'
 import './profile.css'
 
@@ -11,10 +14,24 @@ type ProfilePageProps = {
   onBack: () => void
 }
 
+function dayIcon(status: DayStatus) {
+  if (status === 'won') return <TickIcon size={22} />
+  if (status === 'lost') return <CrossIcon size={22} />
+  if (status === 'missed') return <MissedIcon size={22} />
+  return null
+}
+
+function dayLabel(status: DayStatus): string {
+  return { won: 'فزت', lost: 'خسرت', missed: 'فاتك', today: 'اليوم', before: 'قبل أول لعبة' }[status]
+}
+
 function ProfilePage({ onBack }: ProfilePageProps) {
   const { user } = useAuth()
   const [stats, setStats] = useState<ProfileStats | null>(null)
-  const { hearts } = useHearts()
+  const { hearts, refillAt, refreshHearts } = useHearts()
+  const remaining = useRefillCountdown(refillAt, refreshHearts)
+  const [overview, setOverview] = useState<ProfileOverview | null>(null)
+  const [overviewFailed, setOverviewFailed] = useState(false)
   const [showAuth, setShowAuth] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [statsFailed, setStatsFailed] = useState(false)
@@ -35,6 +52,15 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         if (current) setStatsFailed(true)
       })
 
+    setOverview(null)
+    setOverviewFailed(false)
+    fetchProfileOverview()
+      .then((value) => { if (current) setOverview(value) })
+      .catch((error: unknown) => {
+        console.error('Could not load profile overview:', error)
+        if (current) setOverviewFailed(true)
+      })
+
     return () => { current = false }
   }, [userId, statsReload])
 
@@ -44,7 +70,6 @@ function ProfilePage({ onBack }: ProfilePageProps) {
     : typeof metadataName === 'string' && metadataName.trim()
       ? metadataName.trim().slice(0, 30)
       : user?.email?.split('@')[0] || 'لاعب'
-  const email = !isGuest ? user?.email : undefined
 
   const winRate = stats?.winRate ?? 0
 
@@ -64,13 +89,21 @@ function ProfilePage({ onBack }: ProfilePageProps) {
           <div aria-hidden="true" className="profile-avatar">؟</div>
           <div className="profile-header__details">
             <h1 className="profile-header__name" title={displayName}>{displayName}</h1>
-            {email && <p className="profile-header__email" dir="ltr">{email}</p>}
             {hearts !== null && (
-              <img
-                alt={`${hearts} من 3 قلوب`}
-                className="profile-header__hearts"
-                src={`/assets/hearts-${hearts}.png`}
-              />
+              <div className="profile-header__meter">
+                <img
+                  alt={`${hearts} من 3 قلوب`}
+                  className="profile-header__hearts"
+                  src={`/assets/hearts-${hearts}.png`}
+                />
+                {remaining !== null && (
+                  <span className="home-player-status__timer" dir="ltr" title="الوقت المتبقي حتى تعود القلوب كاملة">
+                    <span className="sr-only">الوقت المتبقي حتى تعود القلوب كاملة: </span>
+                    <span aria-hidden="true" className="home-player-status__clock" />
+                    {formatCountdown(remaining)}
+                  </span>
+                )}
+              </div>
             )}
           </div>
           <button aria-label="رجوع" className="profile-back" onClick={onBack} type="button">
@@ -84,6 +117,59 @@ function ProfilePage({ onBack }: ProfilePageProps) {
             <button className="text-button" onClick={() => setStatsReload((key) => key + 1)} type="button">إعادة المحاولة</button>
           </div>
         )}
+        {overviewFailed && (
+          <div className="profile-stats-error" role="alert">
+            <span>تعذّر تحميل السلسلة والتقدم.</span>
+            <button className="text-button" onClick={() => setStatsReload((key) => key + 1)} type="button">إعادة المحاولة</button>
+          </div>
+        )}
+
+        {overview && (
+          <section aria-label="السلسلة" className="profile-streak">
+            <div className="profile-streak__cell">
+              <FlameIcon className="profile-streak__icon" size={34} />
+              <div>
+                <div className="profile-streak__value">{overview.currentStreak}</div>
+                <div className="profile-streak__label">أيام متتالية</div>
+              </div>
+            </div>
+            <div className="profile-streak__cell profile-streak__cell--best">
+              <TrophyIcon className="profile-streak__icon" size={34} />
+              <div>
+                <div className="profile-streak__value">{overview.bestStreak}</div>
+                <div className="profile-streak__label">أفضل سلسلة</div>
+              </div>
+            </div>
+            <p className="profile-streak__hint">
+              {overview.streakAtRisk
+                ? 'ما فزت اليوم لسا. ربّح تحدي قبل نهاية اليوم عشان تحافظ على سلسلتك!'
+                : overview.currentStreak > 0
+                  ? 'عفية! فزت اليوم. كمّل بكرا.'
+                  : 'ربّح تحدي كل يوم لتبني سلسلة جديدة.'}
+            </p>
+          </section>
+        )}
+
+        {overview && (
+          <section aria-label="آخر 14 يوم" className="profile-panel">
+            <h2 className="profile-panel__title">آخر ١٤ يوم</h2>
+            <ol className="profile-roadmap">
+              {overview.roadmap.map((day) => (
+                <li className={`profile-roadmap__day profile-roadmap__day--${day.status}`} key={day.date}>
+                  <span className="profile-roadmap__mark">{dayIcon(day.status)}</span>
+                  <span className="profile-roadmap__date">{day.dayOfMonth}</span>
+                  <span className="sr-only">{dayLabel(day.status)}</span>
+                </li>
+              ))}
+            </ol>
+            <ul className="profile-legend">
+              <li><TickIcon size={14} /> فزت</li>
+              <li><CrossIcon size={14} /> خسرت</li>
+              <li><MissedIcon size={14} /> فاتك</li>
+            </ul>
+          </section>
+        )}
+
         <section aria-label="إحصائياتك" className="profile-stats">
           <div className="profile-stat">
             <div className="profile-stat__value">{stats?.played ?? 0}</div>
@@ -97,28 +183,54 @@ function ProfilePage({ onBack }: ProfilePageProps) {
             <div className="profile-stat__value">{stats?.lost ?? 0}</div>
             <div className="profile-stat__label">خسرت</div>
           </div>
-        </section>
-
-        <section aria-label="نسبة الفوز" className="profile-panel">
-          <div className="profile-rate">
-            <h2>نسبة الفوز</h2>
-            <div className="profile-rate__value">{winRate}%</div>
-          </div>
-          <div className="profile-bar">
-            <div className="profile-bar__track" />
-            <div className="profile-bar__fill" style={{ clipPath: `inset(0 0 0 ${100 - winRate}%)` }} />
-          </div>
-        </section>
-
-        <section aria-label="آخر الألعاب" className="profile-recent">
-          <h2>آخر الألعاب</h2>
-          {[0, 1, 2].map((slot) => (
-            <div className="profile-recent__row" key={slot}>
-              <span>--</span>
-              <span dir="ltr">-/10</span>
+          <div className="profile-stat profile-stat--rate">
+            <div className="profile-stat__value">{winRate}%</div>
+            <div className="profile-stat__label">نسبة الفوز</div>
+            <div className="profile-bar profile-bar--mini">
+              <div className="profile-bar__track" />
+              <div className="profile-bar__fill" style={{ clipPath: `inset(0 0 0 ${100 - winRate}%)` }} />
             </div>
-          ))}
+          </div>
+          {overview && (
+            <>
+              <div className="profile-stat">
+                <div className="profile-stat__value" dir="ltr">
+                  {overview.fastestWinSeconds === null ? '--' : formatDuration(overview.fastestWinSeconds)}
+                </div>
+                <div className="profile-stat__label">أسرع فوز</div>
+              </div>
+              <div className="profile-stat">
+                <div className="profile-stat__value">{overview.activeDays}</div>
+                <div className="profile-stat__label">أيام لعبت</div>
+              </div>
+            </>
+          )}
         </section>
+
+        {overview && overview.categories.length > 0 && (
+          <section aria-label="التقدم حسب الفئة" className="profile-panel">
+            <div className="profile-panel__head">
+              <h2 className="profile-panel__title">التقدم حسب الفئة</h2>
+              <span className="profile-panel__total" dir="ltr">{overview.totalSolved} / {overview.totalChallenges}</span>
+            </div>
+            <ul className="profile-categories">
+              {overview.categories.map((category) => (
+                <li key={category.id}>
+                  <div className="profile-categories__row">
+                    <span className="profile-categories__name">{category.name}</span>
+                    <span className="profile-categories__count" dir="ltr">{category.solved} / {category.total}</span>
+                  </div>
+                  <div className="profile-categories__bar">
+                    <div
+                      className="profile-categories__fill"
+                      style={{ width: `${category.total > 0 ? Math.round((category.solved / category.total) * 100) : 0}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section aria-label="الحساب" className="profile-account">
           {isGuest ? (

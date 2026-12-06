@@ -3,7 +3,9 @@
   --green: #42dc7f;
   position: relative;
   height: 100svh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 8px 16px;
   background-color: #100820;
   background-image: url('/background-tile.jpg');
@@ -16,9 +18,9 @@
 .profile-page__content {
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.6svh, 14px);
-  width: min(560px, 100%);
-  height: 100%;
+  gap: 12px;
+  width: min(640px, 100%);
+  min-height: 100%;
   margin-inline: auto;
   padding: clamp(10px, 2svh, 20px) 0 clamp(12px, 2.4svh, 24px);
 }
@@ -65,15 +67,10 @@
   white-space: nowrap;
 }
 
-.profile-header__email {
-  max-width: 55vw;
-  margin: 0;
-  overflow: hidden;
-  color: #cfc3f5;
-  font-size: clamp(11px, 1.6svh, 13px);
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.profile-header__meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .profile-header__hearts {
@@ -104,7 +101,7 @@
 
 .profile-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -190,31 +187,6 @@
   background: repeating-linear-gradient(to right, #42dc7f 0, #42dc7f calc(10% - 3px), transparent calc(10% - 3px), transparent 10%);
 }
 
-.profile-recent {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(5px, 1svh, 8px);
-}
-
-.profile-recent h2 {
-  margin: 0 0 2px;
-  color: #fff;
-  font-size: clamp(15px, 2.3svh, 18px);
-  text-shadow: 2px 2px 0 var(--ink);
-}
-
-.profile-recent__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(6px, 1.1svh, 9px) 14px;
-  border: 3px dashed #46327f;
-  background: #170d33;
-  color: #a99bd8;
-  font-size: clamp(13px, 1.9svh, 15px);
-  font-weight: 700;
-}
-
 .profile-account {
   display: flex;
   flex-direction: column;
@@ -281,4 +253,166 @@
   background: #6b1f33;
   color: #ffd6dc;
   font-weight: 800;
+}
+
+/* Timer next to the hearts (the timer itself reuses the home screen's look). */
+.profile-header__meter .home-player-status__timer { font-size: 15px; }
+
+.profile-stat--rate .profile-stat__value { color: #ffe27a; }
+
+.profile-bar--mini {
+  height: 10px;
+  margin: 8px 8px 0;
+}
+
+.profile-panel__title {
+  margin: 0;
+  color: #e4dcff;
+  font-size: 16px;
+}
+
+.profile-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-panel__total {
+  color: #42dc7f;
+  font-size: 20px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Streak: current and best side by side, with a short line under them. */
+.profile-streak {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profile-streak__cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 3px solid var(--ink);
+  background: #3a2210;
+  box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #8a5a2a;
+}
+
+.profile-streak__cell--best {
+  background: #2f2a10;
+  box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #8a7a2a;
+}
+
+.profile-streak__icon { flex: none; }
+
+.profile-streak__value {
+  color: #fff;
+  font-size: 38px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.profile-streak__label {
+  margin-top: 4px;
+  color: #f0e4d0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-streak__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #d8ceff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Roadmap: the last 14 days, oldest first (right to left), two rows of seven. */
+.profile-roadmap {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-roadmap__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 4px;
+  border: 2px solid #46327f;
+  background: #170d33;
+}
+
+.profile-roadmap__day--won { border-color: #2d8a52; background: #12351f; }
+.profile-roadmap__day--lost { border-color: #8a2d52; background: #35132a; }
+.profile-roadmap__day--before { border-style: dashed; opacity: 0.45; }
+.profile-roadmap__day--today { border-color: #ffe27a; border-style: dashed; }
+
+.profile-roadmap__mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.profile-roadmap__date {
+  color: #cfc3f5;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.profile-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  color: #cfc3f5;
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.profile-legend li { display: flex; align-items: center; gap: 5px; }
+
+/* Progress per category. */
+.profile-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-categories__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: #fff;
+  font-size: 15px;
+}
+
+.profile-categories__count { color: #cfc3f5; font-size: 14px; }
+
+.profile-categories__bar {
+  height: 10px;
+  margin-top: 4px;
+  background: #34236b;
+}
+
+.profile-categories__fill {
+  height: 100%;
+  background: #42dc7f;
 }
