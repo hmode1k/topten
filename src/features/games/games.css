@@ -938,26 +938,8 @@
   }
 }
 
-.games-page__content.games-page__content--main > .games-header .games-header__art {
-  width: clamp(76px, 12vw, 102px);
-  height: 100%;
-  flex-basis: clamp(76px, 12vw, 102px);
-}
-
-/* Same mascot size as the how-to-play screen. */
-.games-page__content.games-page__content--main > .games-header .games-header__art img {
-  width: 100%;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-}
-
-@media (max-height: 800px) {
-  .games-page__content.games-page__content--main > .games-header .games-header__art {
-    width: clamp(66px, 10vw, 86px);
-    flex-basis: clamp(66px, 10vw, 86px);
-  }
-}
+/* The main games screen has no mascot rules of its own: it follows the same header rules as the how-to-play
+   screen (the ":not(--directory)" rules above), so the two always match. */
 
 .directory-heading .games-header__art img {
   width: 60%;

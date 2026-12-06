@@ -120,7 +120,8 @@
 
 ## Games screen mascot
 
-- The mascot on the main games screen ("ابدأ اللعب") now has the same size as on the how-to-play screen, on all screen sizes (`src/features/games/games.css`). The category directory heading is unchanged.
+- The main games screen ("ابدأ اللعب") has no mascot rules of its own any more: it follows the same header rules as the how-to-play screen, so they match exactly. Measured in a test page (Chromium): 46x46 at 360x740, 48x48 at 390x844 and 50x50 at 1280x900 on both screens. The earlier attempt copied the how-to-play rules that look right in the file but lose to a stronger rule there (the real how-to-play mascot is about 50px, not 100px), which made it too big.
+- The category directory heading is unchanged.
 
 ## Hearts timer format
 
