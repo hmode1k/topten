@@ -1,10 +1,12 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { GameCategory } from '../games/data'
 import { friendlyError } from '../../lib/errors'
 import { useDialogFocus } from '../../lib/useDialogFocus'
-import { createSuggestion, type SuggestionKind } from './api'
+import { createSuggestion, fetchSuggestions, type SuggestionKind } from './api'
 
 const NEW_CATEGORY = 'new'
+// A category other players already suggested (not approved yet); the choice looks like 'suggested:<name>'.
+const SUGGESTED_PREFIX = 'suggested:'
 const ANSWER_COUNT = 10
 
 type SuggestFormProps = {
@@ -25,9 +27,24 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
   const [newCategoryName, setNewCategoryName] = useState('')
   const [showAnswers, setShowAnswers] = useState(false)
   const [answers, setAnswers] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
+  const [suggestedCategories, setSuggestedCategories] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+
+  // Categories other players suggested also appear in the list, so the same one is not suggested again.
+  useEffect(() => {
+    let current = true
+    fetchSuggestions({ kind: 'category', categoryId: null, sort: 'top', offset: 0, limit: 50 })
+      .then((list) => { if (current) setSuggestedCategories(list.map((item) => item.title)) })
+      .catch((loadError: unknown) => console.error('Could not load suggested categories:', loadError))
+    return () => { current = false }
+  }, [])
+
+  const filteredSuggested = useMemo(() => {
+    const query = categoryQuery.trim().toLowerCase()
+    return query ? suggestedCategories.filter((name) => name.toLowerCase().includes(query)) : suggestedCategories
+  }, [suggestedCategories, categoryQuery])
 
   const filteredCategories = useMemo(() => {
     const query = categoryQuery.trim().toLowerCase()
@@ -57,8 +74,13 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
         kind,
         title: title.trim(),
         description: description.trim(),
-        categoryId: kind === 'challenge' && categoryChoice !== NEW_CATEGORY ? categoryChoice : null,
-        newCategoryName: kind === 'challenge' && categoryChoice === NEW_CATEGORY ? newCategoryName.trim() : null,
+        categoryId: kind === 'challenge' && categoryChoice !== NEW_CATEGORY && !categoryChoice?.startsWith(SUGGESTED_PREFIX)
+          ? categoryChoice
+          : null,
+        newCategoryName: kind !== 'challenge' ? null
+          : categoryChoice === NEW_CATEGORY ? newCategoryName.trim()
+          : categoryChoice?.startsWith(SUGGESTED_PREFIX) ? categoryChoice.slice(SUGGESTED_PREFIX.length)
+          : null,
         answers: kind === 'challenge' ? answers.map((answer) => answer.trim()).filter(Boolean) : [],
       })
       setSent(true)
@@ -156,7 +178,19 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                         {category.name}
                       </button>
                     ))}
-                    {filteredCategories.length === 0 && (
+                    {filteredSuggested.map((name) => (
+                      <button
+                        aria-selected={categoryChoice === SUGGESTED_PREFIX + name}
+                        className={`suggest-categories__option suggest-categories__option--suggested${categoryChoice === SUGGESTED_PREFIX + name ? ' is-selected' : ''}`}
+                        key={SUGGESTED_PREFIX + name}
+                        onClick={() => { setCategoryChoice(SUGGESTED_PREFIX + name); setError('') }}
+                        role="option"
+                        type="button"
+                      >
+                        {name} <small>(مقترحة)</small>
+                      </button>
+                    ))}
+                    {filteredCategories.length === 0 && filteredSuggested.length === 0 && (
                       <p className="suggest-categories__empty">ما في فئة بهالاسم.</p>
                     )}
                     <button

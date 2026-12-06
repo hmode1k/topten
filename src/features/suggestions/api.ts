@@ -40,6 +40,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   'An account is required to suggest.': 'لازم يكون عندك حساب لتقترح.',
   'Daily suggestion limit reached.': 'وصلت للحد اليومي من الاقتراحات (5). جرّب بكرا.',
   'You already suggested this.': 'أنت اقترحت هالعنوان من قبل.',
+  'That category was already suggested.': 'هالفئة مقترحة من قبل. اخترها من القائمة عند اقتراح تحدي.',
   'That category already exists.': 'هالفئة موجودة أصلاً. اخترها من القائمة.',
   'Choose a category or suggest a new one.': 'اختر فئة أو اقترح فئة جديدة.',
   'Unknown category.': 'هالفئة مو موجودة. اختر فئة ثانية.',
@@ -67,12 +68,14 @@ export async function fetchSuggestions(options: {
   categoryId: string | null
   sort: SuggestionSort
   offset: number
+  /** How many to return (default one page, at most 50). */
+  limit?: number
 }): Promise<Suggestion[]> {
   const { data, error } = await supabase.rpc('list_suggestions', {
     p_kind: options.kind,
     p_category_id: options.categoryId,
     p_sort: options.sort,
-    p_limit: SUGGESTIONS_PAGE_SIZE,
+    p_limit: options.limit ?? SUGGESTIONS_PAGE_SIZE,
     p_offset: options.offset,
   })
   if (error) throw toError(error)

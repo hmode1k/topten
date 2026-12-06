@@ -121,6 +121,7 @@
 ## Suggestions page (branch `feat/suggestions`)
 
 - New page "اقتراحات" replaces the nav "اليوم" button: list with tabs (challenges / categories), category chips, top/newest sort, up/down votes, and a suggest form (accounts only; guests get a "you need an account" dialog but can vote). Migration `202612060002_suggestions.sql` (run by hand in Supabase). Plan: `docs/plans/suggestions.md`. Reviewing by hand: `docs/reviewing-suggestions.md`.
+- Categories other players suggested also appear (marked "(مقترحة)") in the challenge form's category list, and suggesting a category that is already waiting is refused (migration `202612060003`, run by hand). A challenge that picks one stores its name as the proposed new category.
 - The nav button still uses the old "today" icon.
 - UI fix: votes sit in one row (arrow, score, arrow) so cards are shorter; the "+ اقترح" button is green and sits above the nav bar (the shared button colors only exist on the home screen, so this page sets its own).
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
