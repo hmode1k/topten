@@ -57,3 +57,11 @@
 .admin-cats { list-style: none; margin: 8px 0; padding: 0; }
 .admin-cats li { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--a-line); }
 .admin-cats .admin-btn { padding: 4px 10px; font-size: 13px; }
+.admin-day--today { border-color: var(--a-green); }
+.admin-day p { margin: 4px 0; }
+.admin-pick { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; border: 2px solid var(--a-line); border-radius: 8px; }
+.admin-pick li { padding: 6px 10px; border-bottom: 1px solid var(--a-line); }
+.admin-pick .admin-check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--a-text); font-size: 15px; }
+.admin-pick .admin-check input { width: auto; }
+.admin-pick small { color: var(--a-dim); }
+.admin-order { margin-inline-start: auto; background: var(--a-green); color: #08210f; border-radius: 999px; padding: 0 9px; font-weight: 700; }

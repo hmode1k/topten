@@ -243,3 +243,10 @@
 - Migration `supabase/migrations/202612070001_admin_dashboard.sql` (run by hand): `private.admins`, `is_admin()`, `admin_*` functions that all check admin status. Adds `challenges.suggested_by` and `suggestion_answers.items` (answers with aliases).
 - `vercel.json`: rewrites for `/admin`, `X-Robots-Tag` and no-store for it.
 - Not run (skipped at the user's request): lint, typecheck, tests and build. Nothing here has been compiled yet.
+
+## Admin: daily challenges tab (branch `feat/admin-dailies`)
+
+- New tab "اليومية" in `/admin`: 30-day calendar with empty days marked, add / edit / delete / unschedule per day, past list, and bulk scheduling of existing challenges onto consecutive free days. Plan: `docs/plans/admin-dailies.md`.
+- Migration `supabase/migrations/202612070002_admin_dailies.sql` (run by hand): `admin_list_dailies`, `admin_schedule_dailies`, `admin_unschedule_daily`.
+- Small fix: editing a daily in the challenges tab now preselects a category so it can be saved. Taken-day errors show a friendly message.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

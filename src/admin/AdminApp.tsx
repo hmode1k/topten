@@ -5,6 +5,7 @@ import { getCaptchaToken } from '../lib/captcha'
 import { checkIsAdmin, listCategories, type AdminCategory } from './api'
 import SuggestionsSection from './SuggestionsSection'
 import CatalogSection from './CatalogSection'
+import DailySection from './DailySection'
 import './admin.css'
 
 type Access = 'loading' | 'signed-out' | 'denied' | 'admin'
@@ -12,7 +13,7 @@ type Access = 'loading' | 'signed-out' | 'denied' | 'admin'
 export default function AdminApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [access, setAccess] = useState<Access>('loading')
-  const [tab, setTab] = useState<'suggestions' | 'catalog'>('suggestions')
+  const [tab, setTab] = useState<'suggestions' | 'catalog' | 'daily'>('suggestions')
   const [categories, setCategories] = useState<AdminCategory[]>([])
 
   useEffect(() => {
@@ -72,10 +73,11 @@ export default function AdminApp() {
       <nav className="admin-tabs">
         <button className={tab === 'suggestions' ? 'is-active' : ''} onClick={() => setTab('suggestions')}>الاقتراحات</button>
         <button className={tab === 'catalog' ? 'is-active' : ''} onClick={() => setTab('catalog')}>التحديات والفئات</button>
+        <button className={tab === 'daily' ? 'is-active' : ''} onClick={() => setTab('daily')}>اليومية</button>
       </nav>
-      {tab === 'suggestions'
-        ? <SuggestionsSection categories={categories} onChanged={reloadCategories} />
-        : <CatalogSection categories={categories} onChanged={reloadCategories} />}
+      {tab === 'suggestions' && <SuggestionsSection categories={categories} onChanged={reloadCategories} />}
+      {tab === 'catalog' && <CatalogSection categories={categories} onChanged={reloadCategories} />}
+      {tab === 'daily' && <DailySection categories={categories} />}
     </main>
   )
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   deleteCategory, deleteChallenge, getChallenge, listChallenges, saveCategory, saveChallenge, setChallengePublished,
-  type AdminCategory, type AdminChallengeRow,
+  friendlyError, type AdminCategory, type AdminChallengeRow,
 } from './api'
 import ChallengeEditor, { type EditorValue } from './ChallengeEditor'
 
@@ -28,7 +28,7 @@ export default function CatalogSection({ categories, onChanged }: { categories: 
     try {
       setRows(await listChallenges(filter || null))
     } catch (e) {
-      setError((e as Error).message)
+      setError(friendlyError((e as Error).message))
     }
   }, [filter])
 
@@ -50,7 +50,7 @@ export default function CatalogSection({ categories, onChanged }: { categories: 
       await load()
       onChanged()
     } catch (e) {
-      setError((e as Error).message)
+      setError(friendlyError((e as Error).message))
     } finally {
       setBusy(false)
     }
@@ -64,13 +64,13 @@ export default function CatalogSection({ categories, onChanged }: { categories: 
         id: c.id,
         value: {
           title: c.title, description: c.description ?? '', difficulty: c.difficulty,
-          categoryId: c.category_id === 'daily' ? '' : c.category_id, newCategoryName: '',
+          categoryId: c.category_id === 'daily' ? (categories.find((x) => x.id !== 'daily')?.id ?? '') : c.category_id, newCategoryName: '',
           isPublished: c.is_published, dailyDate: c.daily_date ?? '', answers: c.answers,
         },
       })
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
-      setError((e as Error).message)
+      setError(friendlyError((e as Error).message))
     }
   }
 
@@ -169,7 +169,7 @@ function CategoriesPanel({ categories, onChanged }: { categories: AdminCategory[
       await action()
       onChanged()
     } catch (e) {
-      setError((e as Error).message)
+      setError(friendlyError((e as Error).message))
     } finally {
       setBusy(false)
     }

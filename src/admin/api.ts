@@ -95,3 +95,24 @@ export const saveChallenge = (c: {
 export const setChallengePublished = (id: string, published: boolean) =>
   call<void>('admin_set_challenge_published', { p_id: id, p_published: published })
 export const deleteChallenge = (id: string) => call<void>('admin_delete_challenge', { p_id: id })
+
+export type AdminDaily = {
+  id: string
+  title: string
+  difficulty: Difficulty
+  is_published: boolean
+  daily_date: string
+  answer_count: number
+}
+
+export const listDailies = () => call<{ today: string; items: AdminDaily[] }>('admin_list_dailies')
+export const scheduleDailies = (start: string, ids: string[]) =>
+  call<string>('admin_schedule_dailies', { p_start: start, p_ids: ids })
+export const unscheduleDaily = (id: string, categoryId: string) =>
+  call<void>('admin_unschedule_daily', { p_id: id, p_category_id: categoryId })
+
+// Turns database errors into short Arabic messages where we know them.
+export function friendlyError(message: string): string {
+  if (message.includes('challenges_daily_date_idx')) return 'هذا اليوم محجوز لتحدٍّ آخر.'
+  return message
+}
