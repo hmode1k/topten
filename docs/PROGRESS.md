@@ -118,6 +118,10 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Games screen mascot
+
+- The mascot on the main games screen ("ابدأ اللعب") now has the same size as on the how-to-play screen, on all screen sizes (`src/features/games/games.css`). The category directory heading is unchanged.
+
 ## Hearts timer format
 
 - The corner timer now shows hours and minutes only (for example `5:42`, no seconds, no leading zero), rounded up to the next minute. Code: `formatCountdown` in `src/components/PlayerStatusBar.tsx`.

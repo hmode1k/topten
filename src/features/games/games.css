@@ -939,21 +939,30 @@
 }
 
 .games-page__content.games-page__content--main > .games-header .games-header__art {
-  width: clamp(60px, 11vw, 105px);
+  width: clamp(76px, 12vw, 102px);
   height: 100%;
-  flex-basis: clamp(60px, 11vw, 105px);
+  flex-basis: clamp(76px, 12vw, 102px);
 }
 
+/* Same mascot size as the how-to-play screen. */
 .games-page__content.games-page__content--main > .games-header .games-header__art img {
+  width: 100%;
   height: auto;
   max-width: 100%;
   max-height: 100%;
 }
 
-.directory-heading .games-header__art img,
-.games-page__content.games-page__content--main > .games-header .games-header__art img {
+@media (max-height: 800px) {
+  .games-page__content.games-page__content--main > .games-header .games-header__art {
+    width: clamp(66px, 10vw, 86px);
+    flex-basis: clamp(66px, 10vw, 86px);
+  }
+}
+
+.directory-heading .games-header__art img {
   width: 60%;
 }
+
 /* Shown while the daily challenge opens from the home screen. */
 .games-page--loading {
   display: grid;
