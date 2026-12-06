@@ -89,4 +89,22 @@
     inset-inline-start: 3px;
     width: 2px;
   }
+
+  /* Challenge cards: a smaller number / tick / x box, so the title and description wrap less and the card is
+     not as tall. The text's start padding follows the box size (box 32px + its offset 10px + a 6px gap). */
+  .challenge-card {
+    min-height: 76px;
+    padding: 10px 12px;
+  }
+
+  .challenge-card__badge {
+    width: 32px;
+    inset-block-start: 10px;
+    inset-inline-start: 10px;
+    filter: drop-shadow(2px 2px 0 var(--games-ink));
+  }
+
+  .challenge-card__copy {
+    padding-inline-start: 48px;
+  }
 }

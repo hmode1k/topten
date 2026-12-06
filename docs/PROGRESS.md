@@ -118,6 +118,10 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Challenge cards on phones
+
+- In `src/mobile.css` (phone widths only): the number / tick / x box is 32px (was 44-51px), the text's start padding follows it, and the card has a lower minimum height and less padding. Measured in a test page: a one-line card went from 96px to 81px, a card with a 2-line title from 154px to 126px; PC cards unchanged (117px).
+
 ## Games screen mascot
 
 - The main games screen ("ابدأ اللعب") has no mascot rules of its own any more: it follows the same header rules as the how-to-play screen, so they match exactly. Measured in a test page (Chromium): 46x46 at 360x740, 48x48 at 390x844 and 50x50 at 1280x900 on both screens. The earlier attempt copied the how-to-play rules that look right in the file but lose to a stronger rule there (the real how-to-play mascot is about 50px, not 100px), which made it too big.
