@@ -107,4 +107,72 @@
   .challenge-card__copy {
     padding-inline-start: 48px;
   }
+
+  /* How to play: the three step boxes take only the height they need (they used to stretch to fill the screen),
+     the examples fit inside them, and there is room for the start button above the bottom navigation. */
+  .how-to-play-page__content {
+    gap: 12px;
+    padding-block-end: clamp(96px, 15svh, 140px);
+  }
+
+  .instruction-steps {
+    flex: 0 0 auto;
+    grid-template-rows: none;
+    gap: 10px;
+  }
+
+  .instruction-step {
+    grid-template-columns: 34px minmax(0, 1fr) 84px;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .instruction-step__number {
+    font-size: 20px;
+  }
+
+  .instruction-step__copy h2 {
+    font-size: 18px;
+  }
+
+  .instruction-step__copy p {
+    font-size: 13px;
+  }
+
+  .instruction-example {
+    justify-self: end;
+  }
+
+  .instruction-example--slots {
+    width: 84px;
+  }
+
+  .instruction-example__guess {
+    min-width: 0;
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+
+  .instruction-example__swatch {
+    width: 24px;
+  }
+
+  .instruction-result {
+    min-width: 76px;
+    font-size: 11px;
+  }
+
+  .how-to-play-stats__item {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .how-to-play-stats__item strong {
+    font-size: 26px;
+  }
+
+  .how-to-play-start {
+    min-height: 46px;
+    font-size: 18px;
+  }
 }

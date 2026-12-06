@@ -163,6 +163,10 @@
 .how-to-play-start {
   width: 100%;
   flex: 0 0 auto;
+  /* Written out because the shared button colors only exist on the home screen. */
+  border-color: #090515;
+  background: #42dc7f;
+  color: #090515;
 }
 
 @media (max-height: 800px) {

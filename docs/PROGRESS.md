@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## How to play on phones
+
+- `src/mobile.css` (phone widths only): the three step boxes take only the height they need (they used to stretch to fill the screen), the examples fit inside them with proper padding, and there is room for the start button above the bottom nav. Checked by rendering the page's markup and styles at 360x740, 390x844, 412x915 and 360x640 (Chromium test page): the button clears the nav on all of them.
+- All screen sizes (`how-to-play.css`): the start button now has its own green colors (the shared button colors only exist on the home screen, so it was uncolored).
+
 ## Difficulty colors
 
 - The difficulty squares on challenge cards are green (easy), yellow (medium) or red (hard), on phone and PC (`ChallengeCard.tsx`, `games.css`).
