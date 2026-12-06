@@ -8,6 +8,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import OfflineBanner from './components/OfflineBanner'
 import ConfigErrorScreen from './components/ConfigErrorScreen'
 import { supabaseConfigError } from './lib/supabase'
+import './mobile.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

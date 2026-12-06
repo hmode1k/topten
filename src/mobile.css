@@ -1,0 +1,11 @@
+/*
+ * Phone-only polish. Everything here is inside a phone-width media query, so wider screens (PC, tablets)
+ * keep the normal styles. This file is loaded last (see main.tsx) so it wins over the shared rules.
+ */
+@media (max-width: 600px) {
+  /* Home: the main box starts below the settings button and the player card instead of sitting under them.
+     That makes the box shorter at the top, so there is less empty space around the mascot. */
+  .home-page {
+    padding-block-start: 86px;
+  }
+}

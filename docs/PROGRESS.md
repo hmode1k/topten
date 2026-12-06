@@ -118,6 +118,11 @@
 - Not run (skipped at the user's request): lint, typecheck, tests and build, so this has not been compiled.
 - A link that has expired or was already used shows a notice (see below). Known gap: accounts created with Google have no password to reset.
 
+## Phone polish (branch `feat/home-polish`)
+
+- New `src/mobile.css`: phone-only rules (600px wide or less), loaded last. First change: the home screen's main box starts below the corner buttons. Plan: `docs/plans/home-polish-mobile.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
+
 ## Vercel security headers (branch `feat/vercel-headers`)
 
 - New `vercel.json` with safe headers (nosniff, no framing, referrer policy, permissions policy, HSTS). No CSP on purpose (ads); see `docs/plans/vercel-headers.md`.
