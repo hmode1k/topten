@@ -40,6 +40,9 @@ Tick the box when an item is merged to `main`.
 - [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)
 - [x] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
 - [ ] 32. **Rewrite all the texts in the game.** Many of the Arabic texts read oddly or need changing: go through every screen (home, game, results, settings, auth, profile, errors, admin is optional) and rewrite them in natural, consistent Arabic (the owner's Syrian/simple tone where it fits). Collect all texts first, agree on the list with the owner, then change them in one pass.
+- [ ] 33. **Fix the challenge playing screen on PC.** The game screen is built for phones; check and fix the layout on wide screens (sizes, centering, keyboard use).
+- [ ] 34. **Show wrong answers on the challenge playing screen.** Display the wrong guesses the player already tried (and the strike count) so they can see what they used.
+- [ ] 35. **Hint button.** Reveals a hint during a challenge. Open decision: one free hint per game and the rest through an ad, or all through ads. Needs a server-side rule so hints cannot be abused (fairness logic stays on the server).
 
 ## Notes
 
@@ -64,3 +67,15 @@ Tick the box when an item is merged to `main`.
 ## Later
 
 - [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
+- [ ] 36. **Make profiles shareable.** A link or share card for a player's profile (ties in with public profiles and the leaderboard).
+
+## Suggestions (not approved yet, for the owner to pick)
+
+- **Privacy policy and terms page** (needed for ads and for sign-up with email; most ad networks ask for it).
+- **Report a problem / contact button** inside the game, so players can tell you about wrong answers or bugs.
+- **Sound and vibration toggle** in settings, and sound effects for correct, wrong and win.
+- **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
+- **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.
+- **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
+- **Tutorial or first-time hint** explaining how the game works on the first visit.
+- **Daily reminder / notifications** (later, once there is a stable player base).
