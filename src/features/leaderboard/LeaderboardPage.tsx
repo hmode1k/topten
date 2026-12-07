@@ -10,6 +10,7 @@ import './leaderboard.css'
 
 type LeaderboardPageProps = {
   onNavigate: (page: AppPage) => void
+  onOpenPlayer: (publicId: number) => void
 }
 
 const PERIODS: Array<{ id: LeaderboardPeriod; label: string }> = [
@@ -28,32 +29,48 @@ function resetText(resetsAt: string | null): string {
   return days === 1 ? 'يتجدد بعد يوم' : `يتجدد بعد ${days} أيام`
 }
 
-function PodiumSpot({ entry, place }: { entry: LeaderboardEntry | undefined; place: 1 | 2 | 3 }) {
+type OpenPlayer = (publicId: number) => void
+
+function PodiumSpot({ entry, place, onOpen }: { entry: LeaderboardEntry | undefined; place: 1 | 2 | 3; onOpen: OpenPlayer }) {
   if (!entry) return <div className={`lb-podium__spot lb-podium__spot--${place} is-empty`} />
   return (
-    <div className={`lb-podium__spot lb-podium__spot--${place}${entry.is_me ? ' is-me' : ''}`}>
+    <button
+      aria-label={`ملف ${entry.name}`}
+      className={`lb-podium__spot lb-podium__spot--${place}${entry.is_me ? ' is-me' : ''}`}
+      disabled={entry.public_id === null}
+      onClick={() => { if (entry.public_id !== null) onOpen(entry.public_id) }}
+      type="button"
+    >
       <div className="lb-podium__avatar"><AvatarImage avatarId={entry.avatar_id} /></div>
       <span className="lb-podium__name">{entry.name}</span>
       <div className="lb-podium__block">
         <span className="lb-podium__place">{place}</span>
         <span className="lb-podium__score">{entry.score}</span>
       </div>
-    </div>
+    </button>
   )
 }
 
-function Row({ entry }: { entry: LeaderboardEntry }) {
+function Row({ entry, onOpen }: { entry: LeaderboardEntry; onOpen: OpenPlayer }) {
   return (
-    <li className={`lb-row${entry.is_me ? ' is-me' : ''}`}>
-      <span className="lb-row__rank">{entry.rank}</span>
-      <span className="lb-row__avatar"><AvatarImage avatarId={entry.avatar_id} /></span>
-      <span className="lb-row__name">{entry.name}{entry.is_me ? ' (أنت)' : ''}</span>
-      <span className="lb-row__score">{entry.score}</span>
+    <li>
+      <button
+        aria-label={`ملف ${entry.name}`}
+        className={`lb-row${entry.is_me ? ' is-me' : ''}`}
+        disabled={entry.public_id === null}
+        onClick={() => { if (entry.public_id !== null) onOpen(entry.public_id) }}
+        type="button"
+      >
+        <span className="lb-row__rank">{entry.rank}</span>
+        <span className="lb-row__avatar"><AvatarImage avatarId={entry.avatar_id} /></span>
+        <span className="lb-row__name">{entry.name}{entry.is_me ? ' (أنت)' : ''}</span>
+        <span className="lb-row__score">{entry.score}</span>
+      </button>
     </li>
   )
 }
 
-function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
+function LeaderboardPage({ onNavigate, onOpenPlayer }: LeaderboardPageProps) {
   const { user } = useAuth()
   const isGuest = !user || user.is_anonymous === true
   const [period, setPeriod] = useState<LeaderboardPeriod>('weekly')
@@ -117,11 +134,11 @@ function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
           {!loading && !error && entries.length > 0 && (
             <>
               <div className="lb-podium" aria-label="أول ثلاثة">
-                <PodiumSpot entry={top[1]} place={2} />
-                <PodiumSpot entry={top[0]} place={1} />
-                <PodiumSpot entry={top[2]} place={3} />
+                <PodiumSpot entry={top[1]} onOpen={onOpenPlayer} place={2} />
+                <PodiumSpot entry={top[0]} onOpen={onOpenPlayer} place={1} />
+                <PodiumSpot entry={top[2]} onOpen={onOpenPlayer} place={3} />
               </div>
-              {rest.length > 0 && <ol className="lb-list">{rest.map((entry) => <Row entry={entry} key={entry.rank} />)}</ol>}
+              {rest.length > 0 && <ol className="lb-list">{rest.map((entry) => <Row entry={entry} key={entry.rank} onOpen={onOpenPlayer} />)}</ol>}
             </>
           )}
           {isGuest && !loading && (
@@ -131,7 +148,7 @@ function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
 
         {meOutside && (
           <ol className="lb-list lb-list--me" aria-label="ترتيبك">
-            <Row entry={meOutside} />
+            <Row entry={meOutside} onOpen={onOpenPlayer} />
           </ol>
         )}
       </div>

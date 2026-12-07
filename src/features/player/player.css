@@ -1,0 +1,20 @@
+/* Public profile extras (the rest reuses the profile page styles). */
+.profile-avatar--static { cursor: default; }
+
+.player-joined { margin: 0; color: #b49be9; font-size: 14px; font-weight: 800; }
+.player-note { margin: 18px 0; color: #b49be9; font-size: 16px; font-weight: 800; text-align: center; }
+
+.player-rank {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.player-rank__item {
+  display: grid;
+  gap: 2px;
+  padding: 10px 6px;
+  border: 3px solid #090515;
+  background: #2a1a4e;
+  text-align: center;
+}

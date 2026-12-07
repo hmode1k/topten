@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import { useAuth } from './auth/AuthContext'
@@ -9,6 +9,8 @@ import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import ProfilePage from './features/profile/ProfilePage'
 import SuggestionsPage from './features/suggestions/SuggestionsPage'
+import PublicProfilePage from './features/player/PublicProfilePage'
+import { parsePlayerPath } from './features/player/api'
 import LeaderboardPage from './features/leaderboard/LeaderboardPage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 import type { GameChallenge } from './features/games/data'
@@ -19,6 +21,42 @@ function AppScreens() {
   const [page, setPage] = useState<AppPage>('home')
   // Today's daily challenge chosen on the home screen; the games page starts it and then clears this.
   const [dailyToStart, setDailyToStart] = useState<GameChallenge | null>(null)
+
+  // A player's public profile lives at /user/<number>; the address changes when one is opened, so the link can be shared.
+  const [viewedPlayer, setViewedPlayer] = useState<number | null>(() => parsePlayerPath(window.location.pathname))
+  const openedInApp = useRef(false)
+
+  useEffect(() => {
+    function handlePopState() {
+      setViewedPlayer(parsePlayerPath(window.location.pathname))
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  function openPlayer(publicId: number) {
+    window.history.pushState({ player: true }, '', `/user/${publicId}`)
+    openedInApp.current = true
+    setViewedPlayer(publicId)
+  }
+
+  function closePlayer() {
+    // Opened from the leaderboard: go back one step. Opened from a shared link: there is nothing behind it, so go home.
+    if (openedInApp.current && (window.history.state as { player?: boolean } | null)?.player) {
+      openedInApp.current = false
+      window.history.back()
+    } else {
+      window.history.replaceState(null, '', '/')
+      setViewedPlayer(null)
+    }
+  }
+
+  function leavePlayerTo(nextPage: AppPage) {
+    openedInApp.current = false
+    window.history.replaceState(null, '', '/')
+    setViewedPlayer(null)
+    setPage(nextPage)
+  }
 
   if (loading) {
     return <main className="auth-loading" lang="ar" dir="rtl">لحظة من فضلك…</main>
@@ -31,6 +69,13 @@ function AppScreens() {
         <PasswordRecoveryDialog />
       </main>
     )
+  }
+
+  if (viewedPlayer !== null) {
+    return <>
+      <PublicProfilePage onBack={closePlayer} onNavigate={leavePlayerTo} publicId={viewedPlayer} />
+      {!user && <AuthDialog initialView="welcome" user={user} />}
+    </>
   }
 
   if (page === 'games') {
@@ -62,7 +107,7 @@ function AppScreens() {
 
   if (page === 'leaders') {
     return <>
-      <LeaderboardPage onNavigate={setPage} />
+      <LeaderboardPage onNavigate={setPage} onOpenPlayer={openPlayer} />
       {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }

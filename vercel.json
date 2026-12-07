@@ -47,6 +47,10 @@
     {
       "source": "/admin",
       "destination": "/index.html"
+    },
+    {
+      "source": "/user/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

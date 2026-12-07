@@ -60,7 +60,10 @@
   padding-top: 6px;
 }
 
-.lb-podium__spot { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 4px; }
+.lb-podium__spot { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.lb-podium__spot:disabled { cursor: default; }
+.lb-podium__spot:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+.lb-podium__spot.is-empty { cursor: default; }
 
 .lb-podium__avatar {
   width: clamp(48px, 9svh, 72px);
@@ -111,6 +114,10 @@
 .lb-list--me { flex: 0 0 auto; }
 
 .lb-row {
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -129,3 +136,6 @@
 
 .lb-row__name { min-width: 0; flex: 1; overflow: hidden; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .lb-row__score { font-size: 18px; font-weight: 900; color: #ffe27a; }
+
+.lb-row:disabled { cursor: default; }
+.lb-row:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }

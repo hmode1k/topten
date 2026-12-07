@@ -7,6 +7,8 @@ export type LeaderboardEntry = {
   score: number
   name: string
   avatar_id: string | null
+  /** The number used in the player's /user/<number> link; null if it could not be read. */
+  public_id: number | null
   is_me: boolean
 }
 

@@ -365,3 +365,8 @@
 ## Leaderboard shows admin accounts (branch `fix/leaderboard-show-admins`)
 
 - The first version hid admin accounts, so the owner (who plays on an admin account) could not see themselves. Migration `202612070014_leaderboard_show_admins.sql` removes that rule. To hide an admin again later, add the `private.admins` check back.
+
+## Public profiles (branch `feat/public-profiles`)
+
+- Tap a player on the leaderboard to open their profile at `/user/<number>` (a public number, not the account id). See `docs/plans/public-profiles.md`. Needs migration `202612070015_public_profiles.sql`, run by hand (it also puts the admin filter back on the leaderboard).
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

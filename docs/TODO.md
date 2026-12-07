@@ -68,7 +68,7 @@ Tick the box when an item is merged to `main`.
 ## Later
 
 - [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
-- [ ] 36. **Make profiles shareable.** A link or share card for a player's profile (ties in with public profiles and the leaderboard).
+- [ ] 36. **Share button for profiles.** Profiles already have links (`/user/<number>`); what is left is a share / copy-link button on a profile (and maybe a share card).
 
 ## Suggestions (not approved yet, for the owner to pick)
 
