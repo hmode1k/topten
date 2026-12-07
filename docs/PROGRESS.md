@@ -355,3 +355,9 @@
 
 - The home notice, the leaderboard, suggestions (page, form and server error messages) and a few labels were converted from dialect to simple standard Arabic; "مرة ثانية" became "مرة أخرى" across the app. Nothing else changed.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Username change and how-to-play scroll (branch `feat/username-change`)
+
+- Players with an account can change their name every 14 days from the profile (see `docs/plans/username-change.md`). Needs migration `202612070013_username_change.sql`, run by hand.
+- The how-to-play page scrolls as a whole now.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

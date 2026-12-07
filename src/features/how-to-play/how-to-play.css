@@ -15,7 +15,6 @@
   min-height: 0;
   flex: 1 1 auto;
   grid-auto-rows: minmax(76px, auto);
-  overflow-y: auto;
   gap: clamp(8px, 1.8svh, 18px);
 }
 
@@ -257,4 +256,22 @@
     min-height: 36px;
     font-size: 14px;
   }
+}
+
+/* The whole page scrolls (the steps list is now longer than a screen); the bottom padding keeps the start button above the navigation. */
+.games-page.how-to-play-page {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.how-to-play-page .how-to-play-page__content {
+  height: auto;
+  min-height: 100%;
+  padding-block-end: clamp(96px, 15svh, 140px);
+}
+
+.how-to-play-page .instruction-steps {
+  flex: 0 0 auto;
+  overflow: visible;
 }

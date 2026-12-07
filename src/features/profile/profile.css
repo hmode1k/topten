@@ -583,3 +583,72 @@
   background: #f4edff;
   transform: translateX(-50%) rotate(45deg);
 }
+
+/* Name row with a small pencil that opens the rename window. */
+.profile-header__namerow { display: flex; max-width: 100%; align-items: center; gap: 8px; }
+
+.profile-header__rename {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #a98af3;
+  background: #2b1a52;
+  color: #e4dcff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.profile-header__rename:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+
+/* Rename window. Colors are written out so it does not depend on shared variables. */
+.name-dialog {
+  position: relative;
+  display: flex;
+  width: min(100%, 380px);
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border: 4px solid #090515;
+  border-top-color: #a36dff;
+  background: #6427d8;
+  box-shadow: 0 8px 0 #05030c, inset 0 -6px 0 rgb(9 5 21 / 20%);
+  color: #f4edff;
+}
+
+.name-dialog h2 { margin: 0; font-size: 22px; }
+.name-dialog form { display: flex; flex-direction: column; gap: 8px; }
+.name-dialog label { font-size: 15px; font-weight: 800; }
+.name-dialog__note { margin: 0; color: #d8ccff; font-size: 14px; font-weight: 700; }
+
+.name-dialog__close {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 10px;
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.name-dialog__input {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 3px solid #090515;
+  background: #fff;
+  color: #1b1038;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.name-dialog__input:disabled { opacity: 0.6; }
+.name-dialog__locked { margin: 0; padding: 8px 10px; border: 2px solid #ffe27a; background: #3a2a00; color: #ffe27a; font-size: 14px; font-weight: 800; }
+.name-dialog__error { margin: 0; color: #ffd6dc; font-size: 14px; font-weight: 800; }
+.name-dialog__save { min-height: 46px; }

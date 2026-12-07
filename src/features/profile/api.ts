@@ -29,3 +29,19 @@ export async function fetchWinStreaks(): Promise<WinStreaks> {
   if (error) throw new Error(error.message)
   return data as WinStreaks
 }
+
+export type NameChangeStatus = { is_guest: boolean; can_change: boolean; next_change_at: string | null }
+
+export async function fetchNameChangeStatus(): Promise<NameChangeStatus> {
+  const { data, error } = await supabase.rpc('get_name_change_status')
+  if (error) throw new Error(error.message)
+  return data as NameChangeStatus
+}
+
+export async function changeDisplayName(name: string): Promise<void> {
+  const { error } = await supabase.rpc('change_display_name', { p_name: name })
+  if (error) throw new Error(error.message)
+  // Reload the signed-in player so the new name shows everywhere at once.
+  const { error: refreshError } = await supabase.auth.refreshSession()
+  if (refreshError) console.error('Could not refresh the session after the name change:', refreshError.message)
+}

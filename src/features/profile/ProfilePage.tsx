@@ -10,6 +10,7 @@ import AvatarImage from '../avatars/AvatarImage'
 import AvatarPicker from '../avatars/AvatarPicker'
 import { useAvatars } from '../avatars/AvatarContext'
 import { HeadingWithInfo } from './InfoTip'
+import NameDialog from './NameDialog'
 import { CrossIcon, FlameIcon, MissedIcon, TickIcon, TrophyIcon } from './ProfileIcons'
 import type { ProfileStats } from './stats'
 import './profile.css'
@@ -37,6 +38,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const { hearts, refillAt, refreshHearts } = useHearts()
   const { avatarId } = useAvatars()
   const [pickingAvatar, setPickingAvatar] = useState(false)
+  const [renaming, setRenaming] = useState(false)
   const remaining = useRefillCountdown(refillAt, refreshHearts)
   const [overview, setOverview] = useState<ProfileOverview | null>(null)
   const [overviewFailed, setOverviewFailed] = useState(false)
@@ -128,7 +130,19 @@ function ProfilePage({ onBack }: ProfilePageProps) {
             <span aria-hidden="true" className="profile-avatar__edit">✎</span>
           </button>
           <div className="profile-header__details">
-            <h1 className="profile-header__name" title={displayName}>{displayName}</h1>
+            <div className="profile-header__namerow">
+              <h1 className="profile-header__name" title={displayName}>{displayName}</h1>
+              {!isGuest && (
+                <button
+                  aria-label="تغيير الاسم"
+                  className="profile-header__rename"
+                  onClick={() => setRenaming(true)}
+                  type="button"
+                >
+                  ✎
+                </button>
+              )}
+            </div>
             {hearts !== null && (
               <div className="profile-header__meter">
                 <img
@@ -367,6 +381,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
       </div>
       {showAuth && isGuest && user && <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />}
       {pickingAvatar && <AvatarPicker onClose={() => setPickingAvatar(false)} />}
+      {renaming && <NameDialog currentName={typeof metadataName === 'string' ? metadataName.trim() : ''} onClose={() => setRenaming(false)} />}
     </main>
   )
 }
