@@ -97,7 +97,7 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
       setSent(true)
       onSubmitted()
     } catch (submitError) {
-      setError(friendlyError(submitError, 'تعذّر إرسال الاقتراح. جرّب مرة ثانية.'))
+      setError(friendlyError(submitError, 'تعذّر إرسال الاقتراح. جرّب مرة أخرى.'))
     }
     setBusy(false)
   }
@@ -126,14 +126,14 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
         {sent ? (
           <div className="auth-welcome">
             <h2 id="suggest-title">وصلنا اقتراحك ✔</h2>
-            <p>شكراً! رح نراجعه، وإذا انقبل بينضاف للعبة.</p>
+            <p>شكراً! سنراجعه، وإذا قُبل فسيُضاف إلى اللعبة.</p>
             <button className="auth-primary" onClick={onClose} type="button">تمام</button>
           </div>
         ) : (
           <>
             <header className="auth-dialog__header">
-              <h2 id="suggest-title">اقترح شي جديد</h2>
-              <p>بتقدر تقترح تحدي أو فئة كاملة.</p>
+              <h2 id="suggest-title">اقترح شيئاً جديداً</h2>
+              <p>يمكنك اقتراح تحدٍّ أو فئة كاملة.</p>
             </header>
             <div className="suggest-kind" role="group" aria-label="نوع الاقتراح">
               <button
@@ -202,7 +202,7 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                       </button>
                     ))}
                     {filteredCategories.length === 0 && filteredSuggested.length === 0 && (
-                      <p className="suggest-categories__empty">ما في فئة بهالاسم.</p>
+                      <p className="suggest-categories__empty">لا توجد فئة بهذا الاسم.</p>
                     )}
                     <button
                       aria-selected={categoryChoice === NEW_CATEGORY}
@@ -211,7 +211,7 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                       role="option"
                       type="button"
                     >
-                      + ما لقيت فئتي؟ اقترحها
+                      + لم تجد فئتك؟ اقترحها
                     </button>
                   </div>
                   {categoryChoice === NEW_CATEGORY && (

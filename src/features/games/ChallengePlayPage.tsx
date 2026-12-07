@@ -312,7 +312,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
                 src={outcome === 'won' ? '/videos/win-card.webm' : '/videos/lose-full.webm'}
               />
               <button
-                aria-label="العب مرة ثانية"
+                aria-label="العب مرة أخرى"
                 className="challenge-result-card__action challenge-result-card__action--retry"
                 disabled={restarting}
                 onClick={retryChallenge}

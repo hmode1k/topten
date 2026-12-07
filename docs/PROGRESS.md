@@ -350,3 +350,8 @@
 - Profile: the daily roadmap has the title "التحدي اليومي · آخر ١٤ يوماً", its legend (tick / cross / dash meaning) is gone, the stats headline has no info box, the last-games and category boxes are shorter.
 - How to play: 6 steps (was 3); the list scrolls inside its box when it does not fit.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Standard Arabic everywhere (branch `feat/text-standard-arabic`)
+
+- The home notice, the leaderboard, suggestions (page, form and server error messages) and a few labels were converted from dialect to simple standard Arabic; "مرة ثانية" became "مرة أخرى" across the app. Nothing else changed.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

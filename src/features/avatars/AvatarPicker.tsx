@@ -34,7 +34,7 @@ function AvatarPicker({ onClose }: AvatarPickerProps) {
       await chooseAvatar(rule.id)
       onClose()
     } catch (caught) {
-      setError(isNetworkError(caught) ? NETWORK_ERROR_MESSAGE : 'تعذّر حفظ الصورة. جرّب مرة ثانية.')
+      setError(isNetworkError(caught) ? NETWORK_ERROR_MESSAGE : 'تعذّر حفظ الصورة. جرّب مرة أخرى.')
       setSavingId(null)
     }
   }

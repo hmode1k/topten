@@ -39,7 +39,7 @@ function LoseHeartBreak({ heartsLeft }: LoseHeartBreakProps) {
 
   return (
     <div
-      aria-label={`خسرت قلب. باقي لك ${heartsLeft} من 3`}
+      aria-label={`خسرت قلباً. تبقّى لك ${heartsLeft} من 3`}
       className={`lose-hearts${visible ? ' is-visible' : ''}`}
       role="img"
     >

@@ -1,4 +1,4 @@
-export const NETWORK_ERROR_MESSAGE = 'تعذّر الاتصال بالإنترنت. تأكد من اتصالك وجرّب مرة ثانية.'
+export const NETWORK_ERROR_MESSAGE = 'تعذّر الاتصال بالإنترنت. تأكد من اتصالك وجرّب مرة أخرى.'
 
 const NETWORK_PATTERN = /failed to fetch|networkerror|network request failed|load failed|fetch failed|timed? ?out/i
 const ARABIC_PATTERN = /[؀-ۿ]/

@@ -84,7 +84,7 @@ function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
   return (
     <main className="games-page leaderboard-page" lang="ar" dir="rtl">
       <div className="games-page__content leaderboard-page__content">
-        <GamesHeader title="المتصدرون" subtitle="مين حلّ أكبر عدد من التحديات؟" />
+        <GamesHeader title="المتصدرون" subtitle="من حلّ أكبر عدد من التحديات؟" />
 
         <div className="lb-tabs" role="group" aria-label="نوع الترتيب">
           {PERIODS.map((item) => (
@@ -106,12 +106,12 @@ function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
           {!loading && error && (
             <div className="lb-note lb-note--center" role="alert">
               <p>{error}</p>
-              <button className="lb-retry" onClick={() => setReloadKey((key) => key + 1)} type="button">جرّب مرة ثانية</button>
+              <button className="lb-retry" onClick={() => setReloadKey((key) => key + 1)} type="button">جرّب مرة أخرى</button>
             </div>
           )}
           {!loading && !error && entries.length === 0 && (
             <p className="lb-note lb-note--center">
-              {period === 'weekly' ? 'ما حدا حلّ تحدي هالأسبوع لسا. كن الأول!' : 'ما في متصدرين لسا. كن الأول!'}
+              {period === 'weekly' ? 'لم يحلّ أحد تحدياً هذا الأسبوع بعد. كن الأول!' : 'لا يوجد متصدرون بعد. كن الأول!'}
             </p>
           )}
           {!loading && !error && entries.length > 0 && (
@@ -125,7 +125,7 @@ function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
             </>
           )}
           {isGuest && !loading && (
-            <p className="lb-note lb-note--center">سجّل حساب لتظهر في المتصدرين.</p>
+            <p className="lb-note lb-note--center">أنشئ حساباً لتظهر في المتصدرين.</p>
           )}
         </div>
 

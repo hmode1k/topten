@@ -54,13 +54,13 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate }: HomePageProps) {
     if (todayLoading) return
     if (!today) {
       if (todayFailed) {
-        setDailyNotice('تعذّر تحميل تحدي اليوم. جرّب مرة ثانية.')
+        setDailyNotice('تعذّر تحميل تحدي اليوم. جرّب مرة أخرى.')
         setReloadKey((key) => key + 1)
       }
       return
     }
     if (!today.challenge) {
-      setDailyNotice('ما في تحدي اليوم هلق. ارجع بعد شوي.')
+      setDailyNotice('لا يوجد تحدٍّ لليوم الآن. عُد بعد قليل.')
       return
     }
     if (today.result) {

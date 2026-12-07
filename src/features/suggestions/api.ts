@@ -41,23 +41,23 @@ export const SUGGESTIONS_PAGE_SIZE = 20
 
 // The database speaks English; the player sees these.
 const ERROR_MESSAGES: Record<string, string> = {
-  'An account is required to suggest.': 'لازم يكون عندك حساب لتقترح.',
-  'Daily suggestion limit reached.': 'وصلت للحد اليومي من الاقتراحات (5). جرّب بكرا.',
-  'You already suggested this.': 'أنت اقترحت هالعنوان من قبل.',
-  'That category was already suggested.': 'هالفئة مقترحة من قبل. اخترها من القائمة عند اقتراح تحدي.',
-  'That category already exists.': 'هالفئة موجودة أصلاً. اخترها من القائمة.',
+  'An account is required to suggest.': 'تحتاج إلى حساب لتقترح.',
+  'Daily suggestion limit reached.': 'وصلت للحد اليومي من الاقتراحات (5). جرّب غداً.',
+  'You already suggested this.': 'لقد اقترحت هذا العنوان من قبل.',
+  'That category was already suggested.': 'هذه الفئة مقترحة من قبل. اخترها من القائمة عند اقتراح تحدٍّ.',
+  'That category already exists.': 'هذه الفئة موجودة أصلاً. اخترها من القائمة.',
   'Choose a category or suggest a new one.': 'اختر فئة أو اقترح فئة جديدة.',
   'Invalid difficulty.': 'اختر مستوى الصعوبة.',
-  'Unknown category.': 'هالفئة مو موجودة. اختر فئة ثانية.',
-  'The headline must be 1 to 100 characters.': 'العنوان لازم يكون بين 1 و100 حرف.',
+  'Unknown category.': 'هذه الفئة غير موجودة. اختر فئة أخرى.',
+  'The headline must be 1 to 100 characters.': 'يجب أن يتراوح العنوان بين 1 و100 حرف.',
   'The description is too long.': 'الوصف طويل (الحد 300 حرف).',
   'The category name is too long.': 'اسم الفئة طويل (الحد 60 حرف).',
   'An answer is too long.': 'إحدى الإجابات طويلة (الحد 60 حرف).',
   'At most 10 answers.': 'الحد الأقصى 10 إجابات.',
   'An alias is too long.': 'أحد البدائل طويل (الحد 60 حرف).',
-  'Too many aliases for one answer.': 'بدائل كثيرة لإجابة وحدة (الحد 20).',
-  'You cannot vote on your own suggestion.': 'ما بتقدر تصوّت على اقتراحك.',
-  'This suggestion is no longer available.': 'هالاقتراح ما عاد موجود.',
+  'Too many aliases for one answer.': 'بدائل كثيرة لإجابة واحدة (الحد 20).',
+  'You cannot vote on your own suggestion.': 'لا يمكنك التصويت على اقتراحك.',
+  'This suggestion is no longer available.': 'لم يعد هذا الاقتراح موجوداً.',
 }
 
 /** Turns a database error into a message the player can read (Arabic text passes through friendlyError). */

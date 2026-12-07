@@ -106,7 +106,7 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
       patchItem(suggestion.id, { score })
     } catch (voteFailure) {
       patchItem(suggestion.id, { myVote: suggestion.myVote, score: suggestion.score })
-      setVoteError(friendlyError(voteFailure, 'تعذّر تسجيل صوتك. جرّب مرة ثانية.'))
+      setVoteError(friendlyError(voteFailure, 'تعذّر تسجيل صوتك. جرّب مرة أخرى.'))
     }
     setVotingIds((ids) => ids.filter((id) => id !== suggestion.id))
   }
@@ -119,7 +119,7 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
   return (
     <main className="games-page suggestions-page" lang="ar" dir="rtl">
       <div className="games-page__content suggestions-page__content">
-        <GamesHeader title="اقتراحات" subtitle="صوّت للتحديات الجديدة أو اقترح تحدي من عندك" />
+        <GamesHeader title="اقتراحات" subtitle="صوّت للتحديات الجديدة أو اقترح تحدياً من عندك" />
 
         <div className="suggestions-controls">
           <div className="suggest-tabs" role="group" aria-label="نوع الاقتراحات">
@@ -197,7 +197,7 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
               </button>
             </div>
           ) : items.length === 0 ? (
-            <p className="catalog-status">ما في اقتراحات هون بعد. كن أول واحد يقترح!</p>
+            <p className="catalog-status">لا توجد اقتراحات هنا بعد. كن أول من يقترح!</p>
           ) : (
             <>
               {items.map((item) => (
