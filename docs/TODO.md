@@ -39,6 +39,7 @@ Tick the box when an item is merged to `main`.
 
 - [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)
 - [x] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
+- [ ] 32. **Rewrite all the texts in the game.** Many of the Arabic texts read oddly or need changing: go through every screen (home, game, results, settings, auth, profile, errors, admin is optional) and rewrite them in natural, consistent Arabic (the owner's Syrian/simple tone where it fits). Collect all texts first, agree on the list with the owner, then change them in one pass.
 
 ## Notes
 
