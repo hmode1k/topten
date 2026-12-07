@@ -361,3 +361,7 @@
 - Players with an account can change their name every 14 days from the profile (see `docs/plans/username-change.md`). Needs migration `202612070013_username_change.sql`, run by hand.
 - The how-to-play page scrolls as a whole now.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Leaderboard shows admin accounts (branch `fix/leaderboard-show-admins`)
+
+- The first version hid admin accounts, so the owner (who plays on an admin account) could not see themselves. Migration `202612070014_leaderboard_show_admins.sql` removes that rule. To hide an admin again later, add the `private.admins` check back.
