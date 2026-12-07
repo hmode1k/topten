@@ -511,3 +511,15 @@
 
 .profile-recent__score--won { border-color: #2d8a52; background: #12351f; color: #42dc7f; }
 .profile-recent__score--lost { border-color: #8a2d52; background: #35132a; color: #ff8fb0; }
+
+/* Two streak blocks (wins in a row, days in a row), each with a small heading. */
+.profile-streak-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-streak__cell--win {
+  background: #12351f;
+  box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #2d8a52;
+}

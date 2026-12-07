@@ -317,3 +317,8 @@
 
 - Avatars on the home card and profile are squares again (no rounding). The picker shows "تعذّر تحميل الصور" with a retry button instead of loading forever when the library cannot be loaded (most likely cause: migration `202612070009_avatars.sql` not run yet).
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Profile: win streak above the daily streak (branch `feat/win-streak`)
+
+- New "سلسلة الفوز" block (challenges won in a row, current and best; a loss or a game left midway resets it; replays of an already-won challenge are ignored) above the day streak, which is now titled "السلسلة اليومية" (days in a row with at least one win in ANY challenge, not only the daily one; this was already how it worked). Migration `supabase/migrations/202612070010_win_streaks.sql` (`get_win_streaks`, run by hand); until it is run the win-streak block is simply hidden.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

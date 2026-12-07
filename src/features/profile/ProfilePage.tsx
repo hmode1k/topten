@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
 import { useHearts } from '../hearts/HeartsContext'
 import { formatCountdown, useRefillCountdown } from '../hearts/useRefillCountdown'
-import { fetchProfileOverview, fetchProfileStats, fetchRecentGames } from './api'
+import { fetchProfileOverview, fetchProfileStats, fetchRecentGames, fetchWinStreaks, type WinStreaks } from './api'
 import { formatDuration, formatGameDate, type DayStatus, type ProfileOverview, type RecentGame } from './overview'
 import AvatarImage from '../avatars/AvatarImage'
 import AvatarPicker from '../avatars/AvatarPicker'
@@ -41,6 +41,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const [overviewFailed, setOverviewFailed] = useState(false)
   // The recent games are optional: if they cannot load, the section is simply not shown.
   const [recentGames, setRecentGames] = useState<RecentGame[]>([])
+  const [winStreaks, setWinStreaks] = useState<WinStreaks | null>(null)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [categoryQuery, setCategoryQuery] = useState('')
   const [showAuth, setShowAuth] = useState(false)
@@ -66,6 +67,10 @@ function ProfilePage({ onBack }: ProfilePageProps) {
     setOverview(null)
     setOverviewFailed(false)
     setRecentGames([])
+    setWinStreaks(null)
+    fetchWinStreaks()
+      .then((value) => { if (current) setWinStreaks(value) })
+      .catch((error: unknown) => console.error('Could not load win streaks:', error))
     fetchRecentGames()
       .then((value) => { if (current) setRecentGames(value) })
       .catch((error: unknown) => console.error('Could not load recent games:', error))
@@ -158,20 +163,45 @@ function ProfilePage({ onBack }: ProfilePageProps) {
           </div>
         )}
 
-        {overview && (
-          <section aria-label="السلسلة" className="profile-streak">
-            <div className="profile-streak__cell">
-              <FlameIcon className="profile-streak__icon" size={34} />
-              <div>
-                <div className="profile-streak__value">{overview.currentStreak}</div>
-                <div className="profile-streak__label">أيام متتالية</div>
+        {winStreaks && (
+          <section aria-label="سلسلة الفوز" className="profile-streak-block">
+            <h2 className="profile-panel__title">سلسلة الفوز</h2>
+            <div className="profile-streak">
+              <div className="profile-streak__cell profile-streak__cell--win">
+                <TickIcon className="profile-streak__icon" size={34} />
+                <div>
+                  <div className="profile-streak__value">{winStreaks.current}</div>
+                  <div className="profile-streak__label">فوز متتالي</div>
+                </div>
+              </div>
+              <div className="profile-streak__cell profile-streak__cell--best">
+                <TrophyIcon className="profile-streak__icon" size={34} />
+                <div>
+                  <div className="profile-streak__value">{winStreaks.best}</div>
+                  <div className="profile-streak__label">أفضل سلسلة</div>
+                </div>
               </div>
             </div>
-            <div className="profile-streak__cell profile-streak__cell--best">
-              <TrophyIcon className="profile-streak__icon" size={34} />
-              <div>
-                <div className="profile-streak__value">{overview.bestStreak}</div>
-                <div className="profile-streak__label">أفضل سلسلة</div>
+          </section>
+        )}
+
+        {overview && (
+          <section aria-label="السلسلة اليومية" className="profile-streak-block">
+            <h2 className="profile-panel__title">السلسلة اليومية</h2>
+            <div className="profile-streak">
+              <div className="profile-streak__cell">
+                <FlameIcon className="profile-streak__icon" size={34} />
+                <div>
+                  <div className="profile-streak__value">{overview.currentStreak}</div>
+                  <div className="profile-streak__label">أيام متتالية</div>
+                </div>
+              </div>
+              <div className="profile-streak__cell profile-streak__cell--best">
+                <TrophyIcon className="profile-streak__icon" size={34} />
+                <div>
+                  <div className="profile-streak__value">{overview.bestStreak}</div>
+                  <div className="profile-streak__label">أفضل سلسلة</div>
+                </div>
               </div>
             </div>
           </section>

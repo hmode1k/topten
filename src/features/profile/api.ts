@@ -21,3 +21,11 @@ export async function fetchRecentGames(): Promise<RecentGame[]> {
   if (error) throw new Error(error.message)
   return (data ?? []) as RecentGame[]
 }
+
+export type WinStreaks = { current: number; best: number }
+
+export async function fetchWinStreaks(): Promise<WinStreaks> {
+  const { data, error } = await supabase.rpc('get_win_streaks')
+  if (error) throw new Error(error.message)
+  return data as WinStreaks
+}
