@@ -523,3 +523,63 @@
   background: #12351f;
   box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #2d8a52;
 }
+
+/* Section titles with an "i" explanation button. */
+.info-row {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+}
+
+.info-tip { display: inline-flex; }
+
+.info-tip__button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid #a98af3;
+  background: #2b1a52;
+  color: #e4dcff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.info-tip__button[aria-expanded='true'] { background: #a98af3; color: #1b1038; }
+.info-tip__button:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+
+.info-tip__bubble {
+  position: absolute;
+  z-index: 30;
+  inset-block-end: calc(100% + 10px);
+  inset-inline-start: 0;
+  width: min(280px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border: 3px solid #090515;
+  background: #f4edff;
+  box-shadow: 0 4px 0 #05030c;
+  color: #2a1650;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: start;
+}
+
+/* The little arrow under the bubble, pointing at the "i" (its position is set from the button). */
+.info-tip__bubble::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -9px;
+  left: var(--arrow-x, 20px);
+  width: 12px;
+  height: 12px;
+  border-right: 3px solid #090515;
+  border-bottom: 3px solid #090515;
+  background: #f4edff;
+  transform: translateX(-50%) rotate(45deg);
+}

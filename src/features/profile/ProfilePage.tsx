@@ -9,6 +9,7 @@ import { formatDuration, formatGameDate, type DayStatus, type ProfileOverview, t
 import AvatarImage from '../avatars/AvatarImage'
 import AvatarPicker from '../avatars/AvatarPicker'
 import { useAvatars } from '../avatars/AvatarContext'
+import { HeadingWithInfo } from './InfoTip'
 import { CrossIcon, FlameIcon, MissedIcon, TickIcon, TrophyIcon } from './ProfileIcons'
 import type { ProfileStats } from './stats'
 import './profile.css'
@@ -165,7 +166,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
         {winStreaks && (
           <section aria-label="سلسلة الفوز" className="profile-streak-block">
-            <h2 className="profile-panel__title">سلسلة الفوز</h2>
+            <HeadingWithInfo text="عدد التحديات اللي ربحتها ورا بعض. كل ما تربح تحدي بتزيد، وإذا خسرت أو طلعت من تحدي قبل ما تخلّصه بترجع لصفر. «أفضل سلسلة» هي أعلى رقم وصلتله." title="سلسلة الفوز" />
             <div className="profile-streak">
               <div className="profile-streak__cell profile-streak__cell--win">
                 <TickIcon className="profile-streak__icon" size={34} />
@@ -187,7 +188,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
         {overview && (
           <section aria-label="السلسلة اليومية" className="profile-streak-block">
-            <h2 className="profile-panel__title">السلسلة اليومية</h2>
+            <HeadingWithInfo text="عدد الأيام المتتالية اللي ربحت فيها تحدي واحد على الأقل (أي تحدي، مو بس التحدي اليومي). إذا فات يوم بدون ما تربح بترجع لصفر. اليوم بينتهي عند منتصف الليل بتوقيت دمشق." title="السلسلة اليومية" />
             <div className="profile-streak">
               <div className="profile-streak__cell">
                 <FlameIcon className="profile-streak__icon" size={34} />
@@ -208,8 +209,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         )}
 
         {overview && (
-          <section aria-label="آخر 14 يوم" className="profile-panel">
-            <h2 className="profile-panel__title">آخر ١٤ يوم</h2>
+          <section aria-label="سجلّ آخر ١٤ يوم" className="profile-panel">
+            <HeadingWithInfo text="سجلّ أيامك الأخيرة: علامة ✓ يعني ربحت تحدي هاليوم، علامة ✕ يعني لعبت وما ربحت، والشرطة يعني ما لعبت. الإطار الأصفر هو اليوم." title="سجلّ آخر ١٤ يوم" />
             <ol className="profile-roadmap">
               {overview.roadmap.map((day) => (
                 <li className={`profile-roadmap__day profile-roadmap__day--${day.status}`} key={day.date}>
@@ -229,7 +230,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
         {overview && recentGames.length > 0 && (
           <section aria-label="آخر ألعابك" className="profile-recent">
-            <h2 className="profile-panel__title">آخر ألعابك</h2>
+            <HeadingWithInfo text="آخر ٣ ألعاب خلّصتها، مع عدد الإجابات اللي لقيتها من أصل ١٠. الأخضر ربح والأحمر خسارة." title="آخر ألعابك" />
             <ul className="profile-recent__list">
               {recentGames.map((game, index) => (
                 <li className="profile-recent__row" key={index}>
@@ -247,47 +248,50 @@ function ProfilePage({ onBack }: ProfilePageProps) {
           </section>
         )}
 
-        <section aria-label="إحصائياتك" className="profile-stats">
-          <div className="profile-stat">
-            <div className="profile-stat__value">{stats?.played ?? 0}</div>
-            <div className="profile-stat__label">لعبت</div>
-          </div>
-          <div className="profile-stat profile-stat--won">
-            <div className="profile-stat__value">{stats?.won ?? 0}</div>
-            <div className="profile-stat__label">فزت</div>
-          </div>
-          <div className="profile-stat profile-stat--lost">
-            <div className="profile-stat__value">{stats?.lost ?? 0}</div>
-            <div className="profile-stat__label">خسرت</div>
-          </div>
-          <div className="profile-stat profile-stat--rate">
-            <div className="profile-stat__value">{winRate}%</div>
-            <div className="profile-stat__label">نسبة الفوز</div>
-            <div className="profile-bar profile-bar--mini">
-              <div className="profile-bar__track" />
-              <div className="profile-bar__fill" style={{ clipPath: `inset(0 0 0 ${100 - winRate}%)` }} />
+        <div className="profile-streak-block">
+          <HeadingWithInfo text="لعبت: كل مرة لعبت فيها تحدي (قبل ما تربحه). فزت: عدد التحديات المختلفة اللي ربحتها. خسرت: عدد مرات الخسارة. نسبة الفوز: فزت ÷ لعبت. أسرع فوز: أقل وقت خلّصت فيه تحدي. أيام لعبت: عدد الأيام اللي لعبت فيها." title="إحصائياتك" />
+          <section aria-label="إحصائياتك" className="profile-stats">
+            <div className="profile-stat">
+              <div className="profile-stat__value">{stats?.played ?? 0}</div>
+              <div className="profile-stat__label">لعبت</div>
             </div>
-          </div>
-          {overview && (
-            <>
-              <div className="profile-stat">
-                <div className="profile-stat__value" dir="ltr">
-                  {overview.fastestWinSeconds === null ? '--' : formatDuration(overview.fastestWinSeconds)}
+            <div className="profile-stat profile-stat--won">
+              <div className="profile-stat__value">{stats?.won ?? 0}</div>
+              <div className="profile-stat__label">فزت</div>
+            </div>
+            <div className="profile-stat profile-stat--lost">
+              <div className="profile-stat__value">{stats?.lost ?? 0}</div>
+              <div className="profile-stat__label">خسرت</div>
+            </div>
+            <div className="profile-stat profile-stat--rate">
+              <div className="profile-stat__value">{winRate}%</div>
+              <div className="profile-stat__label">نسبة الفوز</div>
+              <div className="profile-bar profile-bar--mini">
+                <div className="profile-bar__track" />
+                <div className="profile-bar__fill" style={{ clipPath: `inset(0 0 0 ${100 - winRate}%)` }} />
+              </div>
+            </div>
+            {overview && (
+              <>
+                <div className="profile-stat">
+                  <div className="profile-stat__value" dir="ltr">
+                    {overview.fastestWinSeconds === null ? '--' : formatDuration(overview.fastestWinSeconds)}
+                  </div>
+                  <div className="profile-stat__label">أسرع فوز</div>
                 </div>
-                <div className="profile-stat__label">أسرع فوز</div>
-              </div>
-              <div className="profile-stat">
-                <div className="profile-stat__value">{overview.activeDays}</div>
-                <div className="profile-stat__label">أيام لعبت</div>
-              </div>
-            </>
-          )}
-        </section>
+                <div className="profile-stat">
+                  <div className="profile-stat__value">{overview.activeDays}</div>
+                  <div className="profile-stat__label">أيام لعبت</div>
+                </div>
+              </>
+            )}
+          </section>
+        </div>
 
         {overview && overview.categories.length > 0 && (
           <section aria-label="التقدم حسب الفئة" className="profile-panel">
             <div className="profile-panel__head">
-              <h2 className="profile-panel__title">التقدم حسب الفئة</h2>
+              <HeadingWithInfo text="عدد التحديات اللي حليتها من كل فئة. بنعرض أعلى ٥ فئات حسب عدد اللي حليته، والزر تحت بيعرض الباقي مع بحث. الرقم على اليسار هو مجموع اللي حليته من كل التحديات." title="التقدم حسب الفئة" />
               <span className="profile-panel__total" dir="ltr">{overview.totalSolved} / {overview.totalChallenges}</span>
             </div>
             {visibleCategories.length === 0 ? (

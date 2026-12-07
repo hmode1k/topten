@@ -322,3 +322,8 @@
 
 - New "سلسلة الفوز" block (challenges won in a row, current and best; a loss or a game left midway resets it; replays of an already-won challenge are ignored) above the day streak, which is now titled "السلسلة اليومية" (days in a row with at least one win in ANY challenge, not only the daily one; this was already how it worked). Migration `supabase/migrations/202612070010_win_streaks.sql` (`get_win_streaks`, run by hand); until it is run the win-streak block is simply hidden.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Profile: titles and "i" explanation bubbles (branch `feat/profile-info-tips`)
+
+- The 14-day roadmap now has the title "سجلّ آخر ١٤ يوم"; the stats tiles got the title "إحصائياتك". Every profile section title (win streak, daily streak, last 14 days, last games, stats, progress per category) has a small "i" button that opens a short explanation bubble above it (closes on tapping elsewhere or Escape; stays inside the screen). New `src/features/profile/InfoTip.tsx`. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
