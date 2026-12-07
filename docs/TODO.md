@@ -71,9 +71,8 @@ Tick the box when an item is merged to `main`.
 
 ## Suggestions (not approved yet, for the owner to pick)
 
-- **Privacy policy and terms page** (needed for ads and for sign-up with email; most ad networks ask for it).
 - **Report a problem / contact button** inside the game, so players can tell you about wrong answers or bugs.
-- **Sound and vibration toggle** in settings, and sound effects for correct, wrong and win.
+- **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
 - **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
 - **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.
 - **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
