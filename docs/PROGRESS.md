@@ -333,3 +333,8 @@
 - PC (width over 600px): the bottom navigation is hidden while playing, and the answer slots are a little smaller.
 - Phone and PC: wrong guesses of the current run show as red chips under the guess box (new `ChallengeWrongGuesses.tsx`); they reset on a new attempt.
 - Not run (skipped at the user's request): lint, typecheck, tests, build. No SQL.
+
+## Leaderboard (branch `feat/leaderboard`)
+
+- New leaderboard page (weekly and all-time), enabled in the bottom navigation. Server function `get_leaderboard` in migration `202612070011_leaderboard.sql` (run by hand). See `docs/plans/leaderboard.md`.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

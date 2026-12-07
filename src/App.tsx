@@ -9,6 +9,7 @@ import GamesPage from './features/games/GamesPage'
 import HomePage from './features/home/HomePage'
 import ProfilePage from './features/profile/ProfilePage'
 import SuggestionsPage from './features/suggestions/SuggestionsPage'
+import LeaderboardPage from './features/leaderboard/LeaderboardPage'
 import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 import type { GameChallenge } from './features/games/data'
 import { openedWithExpiredLink } from './lib/supabase'
@@ -55,6 +56,13 @@ function AppScreens() {
   if (page === 'suggestions') {
     return <>
       <SuggestionsPage onNavigate={setPage} />
+      {!user && <AuthDialog initialView="welcome" user={user} />}
+    </>
+  }
+
+  if (page === 'leaders') {
+    return <>
+      <LeaderboardPage onNavigate={setPage} />
       {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }

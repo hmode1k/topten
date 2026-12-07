@@ -1,6 +1,6 @@
 import './BottomNavigation.css'
 
-export type AppPage = 'home' | 'games' | 'how-to-play' | 'profile' | 'suggestions'
+export type AppPage = 'home' | 'games' | 'how-to-play' | 'profile' | 'suggestions' | 'leaders'
 
 type BottomNavigationProps = {
   activePage: AppPage
@@ -23,7 +23,7 @@ function BottomNavigation({
     <>
     <nav className="bottom-nav" aria-label="التنقل الرئيسي">
       {navigationItems.map((item) => {
-        const page = item.id === 'home' || item.id === 'games' || item.id === 'how-to-play' || item.id === 'suggestions'
+        const page = item.id === 'home' || item.id === 'games' || item.id === 'how-to-play' || item.id === 'suggestions' || item.id === 'leaders'
           ? item.id
           : null
         const isActive = item.id === activePage
