@@ -1,20 +1,16 @@
 /* Public profile extras (the rest reuses the profile page styles). */
 .profile-avatar--static { cursor: default; }
 
-.player-joined { margin: 0; color: #b49be9; font-size: 14px; font-weight: 800; }
+.player-joined { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: #b49be9; font-size: 14px; font-weight: 800; }
 .player-note { margin: 18px 0; color: #b49be9; font-size: 16px; font-weight: 800; text-align: center; }
 
-.player-rank {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+.player-rank-chip {
+  padding: 1px 8px;
+  border: 2px solid #ffd34d;
+  background: #3a2a00;
+  color: #ffd34d;
+  font-size: 13px;
 }
 
-.player-rank__item {
-  display: grid;
-  gap: 2px;
-  padding: 10px 6px;
-  border: 3px solid #090515;
-  background: #2a1a4e;
-  text-align: center;
-}
+/* Room for the bottom navigation under the last section. */
+.player-page .profile-page__content { padding-block-end: clamp(96px, 15svh, 140px); }

@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import { friendlyError } from '../../lib/errors'
 import AvatarImage from '../avatars/AvatarImage'
-import { formatDuration } from '../profile/overview'
+import ProfileSections from '../profile/ProfileSections'
 import { fetchPublicProfile, type PublicProfile } from './api'
 import '../profile/profile.css'
 import './player.css'
@@ -52,18 +52,21 @@ function PublicProfilePage({ publicId, onBack, onNavigate }: PublicProfilePagePr
     return () => { current = false }
   }, [publicId, userId, reloadKey])
 
-  const winRate = profile && profile.played > 0 ? Math.round((profile.solved / profile.played) * 100) : 0
-
   return (
-    <main className="profile-page" lang="ar" dir="rtl">
+    <main className="profile-page player-page" lang="ar" dir="rtl">
       <div className="profile-page__content">
         <header className="profile-header">
           <div className="profile-avatar profile-avatar--static">
-            <AvatarImage avatarId={profile?.avatar_id ?? null} />
+            <AvatarImage avatarId={profile?.avatarId ?? null} />
           </div>
           <div className="profile-header__details">
             <h1 className="profile-header__name" title={profile?.name}>{profile?.name ?? ''}</h1>
-            {profile && <p className="player-joined">عضو منذ {formatJoined(profile.joined_at)}</p>}
+            {profile && (
+              <p className="player-joined">
+                عضو منذ {formatJoined(profile.joinedAt)}
+                {profile.rank !== null && <span className="player-rank-chip">الترتيب #{profile.rank}</span>}
+              </p>
+            )}
           </div>
           <button aria-label="رجوع" className="profile-back" onClick={onBack} type="button">›</button>
         </header>
@@ -78,51 +81,13 @@ function PublicProfilePage({ publicId, onBack, onNavigate }: PublicProfilePagePr
         {!loading && notFound && <p className="player-note">لم نجد هذا اللاعب.</p>}
 
         {profile && (
-          <>
-            <section aria-label="ترتيب اللاعب" className="player-rank">
-              <div className="player-rank__item">
-                <div className="profile-stat__value">{profile.rank === null ? '--' : `#${profile.rank}`}</div>
-                <div className="profile-stat__label">الترتيب العام</div>
-              </div>
-              <div className="player-rank__item">
-                <div className="profile-stat__value">{profile.solved}</div>
-                <div className="profile-stat__label">تحديات محلولة</div>
-              </div>
-              <div className="player-rank__item">
-                <div className="profile-stat__value">{profile.solved_week}</div>
-                <div className="profile-stat__label">هذا الأسبوع</div>
-              </div>
-            </section>
-
-            <section aria-label="إحصائيات اللاعب" className="profile-stats">
-              <div className="profile-stat">
-                <div className="profile-stat__value">{profile.best_win_streak}</div>
-                <div className="profile-stat__label">أفضل سلسلة فوز</div>
-              </div>
-              <div className="profile-stat">
-                <div className="profile-stat__value">{profile.best_day_streak}</div>
-                <div className="profile-stat__label">أفضل سلسلة أيام</div>
-              </div>
-              <div className="profile-stat">
-                <div className="profile-stat__value">{profile.played}</div>
-                <div className="profile-stat__label">لعب</div>
-              </div>
-              <div className="profile-stat profile-stat--rate">
-                <div className="profile-stat__value">{winRate}%</div>
-                <div className="profile-stat__label">نسبة الفوز</div>
-              </div>
-              <div className="profile-stat">
-                <div className="profile-stat__value" dir="ltr">
-                  {profile.fastest_win_seconds === null ? '--' : formatDuration(profile.fastest_win_seconds)}
-                </div>
-                <div className="profile-stat__label">أسرع فوز</div>
-              </div>
-              <div className="profile-stat">
-                <div className="profile-stat__value">{profile.active_days}</div>
-                <div className="profile-stat__label">أيام اللعب</div>
-              </div>
-            </section>
-          </>
+          <ProfileSections
+            isSelf={false}
+            overview={profile.overview}
+            recentGames={profile.recentGames}
+            stats={profile.stats}
+            winStreaks={profile.winStreaks}
+          />
         )}
       </div>
       <BottomNavigation activePage="leaders" onNavigate={onNavigate} />

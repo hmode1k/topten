@@ -370,3 +370,9 @@
 
 - Tap a player on the leaderboard to open their profile at `/user/<number>` (a public number, not the account id). See `docs/plans/public-profiles.md`. Needs migration `202612070015_public_profiles.sql`, run by hand (it also puts the admin filter back on the leaderboard).
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Full public profile (branch `feat/public-profile-full`)
+
+- A public profile now shows everything the own profile shows (streaks, daily roadmap, last games, stats, category progress), without hearts or the account section. The own profile and the public one share `ProfileSections.tsx`, with wording for "you" and for a third person.
+- Needs migration `202612070016_public_profile_full.sql`, run by hand (replaces `get_public_profile` from `0015`).
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
