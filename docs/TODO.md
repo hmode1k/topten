@@ -36,8 +36,7 @@ Tick the box when an item is merged to `main`.
 ## Added by the owner (in this order)
 
 - [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)
-- [ ] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
-- [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
+- [x] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
 
 ## Notes
 
@@ -58,3 +57,7 @@ Tick the box when an item is merged to `main`.
 - Warning before leaving an unfinished challenge (in-app back, nav, browser back, tab close).
 - Settings modal on the home screen: gear button, sound switch, language buttons (English disabled), log in / log out.
 - English Privacy Policy and Terms of Use as public pages (`/privacy.html`, `/terms.html`), linked from settings.
+
+## Later
+
+- [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).

@@ -118,8 +118,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
                   src={`/assets/hearts-${hearts}.png`}
                 />
                 {remaining !== null && (
-                  <span className="home-player-status__timer" dir="ltr" title="الوقت المتبقي حتى تعود القلوب كاملة">
-                    <span className="sr-only">الوقت المتبقي حتى تعود القلوب كاملة: </span>
+                  <span className="home-player-status__timer" dir="ltr" title="الوقت المتبقي للقلب التالي">
+                    <span className="sr-only">الوقت المتبقي للقلب التالي: </span>
                     <span aria-hidden="true" className="home-player-status__clock" />
                     {formatCountdown(remaining)}
                   </span>

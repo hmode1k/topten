@@ -8,7 +8,7 @@ type HeartsContextValue = {
   /** The player's hearts, or null until they have been loaded for the first time. */
   hearts: Hearts | null
   loadFailed: boolean
-  /** When the hearts refill to full (a time in ms), or null while they are full or not loaded. */
+  /** When the next heart comes back (a time in ms), or null while the hearts are full or not loaded. */
   refillAt: number | null
   /** Reads the hearts from the server again and updates the saved value. Returns what the server said. */
   refreshHearts: () => Promise<PlayerHeartSnapshot | null>
@@ -29,8 +29,9 @@ const HeartsContext = createContext<HeartsContextValue | null>(null)
 const STALE_AFTER_MS = 60_000
 const RETRY_AFTER_MS = 8_000
 
-// Hearts refill all at once this long after the first one was lost (the server decides; see get_player_hearts).
-const REFILL_AFTER_MS = 12 * 60 * 60 * 1000
+// One heart comes back every 2 hours (the server decides; see refill_player_hearts). The saved time is when the
+// current wait started, so the next heart is due that long after it.
+const REFILL_AFTER_MS = 2 * 60 * 60 * 1000
 
 /** Keeps the loss time in step with a local change: set when hearts drop below full, cleared when full. */
 function withLossTime(snapshot: PlayerHeartSnapshot, hearts: Hearts): PlayerHeartSnapshot {

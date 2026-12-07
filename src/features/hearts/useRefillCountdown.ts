@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 
-// Hours and minutes only, rounded up to the next minute (for example 5:42), so it never shows 0:00 early.
+// Hours, minutes and seconds (for example 1:59:59), rounded up to the next second so it never shows 0:00:00 early.
+// The hours show because a heart takes 2 hours: without them 59:59 would look like minutes.
 export function formatCountdown(ms: number): string {
-  const totalMinutes = Math.max(0, Math.ceil(ms / 60000))
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = String(totalMinutes % 60).padStart(2, '0')
-  return `${hours}:${minutes}`
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000))
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0')
+  const seconds = String(totalSeconds % 60).padStart(2, '0')
+  return `${hours}:${minutes}:${seconds}`
 }
 
-/** Time left until the hearts refill, ticking every second; reads the hearts again when it reaches zero. */
+/** Time left until the next heart, ticking every second; reads the hearts again when it reaches zero. */
 export function useRefillCountdown(refillAt: number | null, refreshHearts: () => Promise<unknown>): number | null {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -19,8 +21,13 @@ export function useRefillCountdown(refillAt: number | null, refreshHearts: () =>
   }, [refillAt])
   const remaining = refillAt === null ? null : refillAt - now
   const finished = remaining !== null && remaining <= 0
+  // At zero, read the hearts now, and again every few seconds until the server shows the new heart
+  // (this device's clock can run a little ahead of the server's).
   useEffect(() => {
-    if (finished) void refreshHearts()
+    if (!finished) return
+    void refreshHearts()
+    const id = window.setInterval(() => void refreshHearts(), 10_000)
+    return () => window.clearInterval(id)
   }, [finished, refreshHearts])
   return remaining === null ? null : Math.max(0, remaining)
 }

@@ -301,3 +301,8 @@
 ## To-do additions
 
 - Added items 28 (ads filter), 29 (1 heart every 2 hours) and 30 (infinite hearts from the admin dashboard) to `docs/TODO.md`.
+
+## Hearts: 1 every 2 hours (branch `feat/hearts-two-hour-refill`)
+
+- Server: migration `202612070008_two_hour_heart_refill.sql` (run by hand). Client: the timer counts to the next heart and shows H:MM:SS again. Plan: `docs/plans/two-hour-hearts.md`. Item 30 (infinite hearts) moved to "Later" at the end of the to-do list.
+- Not run (skipped at the user's request): lint, typecheck, tests and build.
