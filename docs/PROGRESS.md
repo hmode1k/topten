@@ -306,3 +306,9 @@
 
 - Server: migration `202612070008_two_hour_heart_refill.sql` (run by hand). Client: the timer counts to the next heart and shows H:MM:SS again. Plan: `docs/plans/two-hour-hearts.md`. Item 30 (infinite hearts) moved to "Later" at the end of the to-do list.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Avatars (branch `feat/avatars`)
+
+- 24 DiceBear pixel-art avatars (CC0): 16 free, 8 unlocked by best streak (3, 7, 14, 30 days) or challenges won (10, 25, 50, 100). Default `a01`. Tap the picture on the profile to choose; it shows on the profile and the home card. Server checks the unlock. Plan: `docs/plans/avatars.md`; migration `supabase/migrations/202612070009_avatars.sql` (run by hand).
+- New dependencies `@dicebear/core` and `@dicebear/collection` (^9) added to `package.json` only (no network here, so `package-lock.json` is not updated; Vercel installs them on build).
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

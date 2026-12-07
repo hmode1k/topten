@@ -34,17 +34,32 @@
 }
 
 .profile-avatar {
-  display: grid;
+  position: relative;
   flex: none;
-  place-items: center;
   width: clamp(56px, 10svh, 80px);
   height: clamp(56px, 10svh, 80px);
-  border: 3px dashed #8f74e6;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #a36dff;
+  border-radius: 50%;
   background: #4c1d95;
   box-shadow: 0 4px 0 #150b2f;
-  color: #c9b8ff;
-  font-size: clamp(32px, 5.4svh, 46px);
+  cursor: pointer;
+}
+
+.profile-avatar:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+
+/* Small pencil that shows the picture can be changed. */
+.profile-avatar__edit {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  padding: 1px 0 3px;
+  background: rgb(8 5 16 / 72%);
+  color: #fff;
+  font-size: 13px;
   line-height: 1;
+  text-align: center;
 }
 
 .profile-header__details {

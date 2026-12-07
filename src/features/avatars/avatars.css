@@ -1,0 +1,125 @@
+/* Avatars: the picture, the picker window and its tiles. Colors are written out (no shared variables needed). */
+.avatar-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.avatar-image--empty {
+  background: #4c1d95;
+}
+
+.avatar-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 440px);
+  max-height: calc(100svh - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 4px solid #090515;
+  border-top-color: #a36dff;
+  background: #6427d8;
+  box-shadow: 0 8px 0 #05030c, inset 0 -6px 0 rgb(9 5 21 / 20%);
+  color: #f4edff;
+}
+
+.avatar-picker h2 {
+  margin: 0;
+  font-size: 24px;
+  text-align: center;
+}
+
+.avatar-picker__close {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 10px;
+  border: 0;
+  background: transparent;
+  color: #f4edff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.avatar-picker__count {
+  margin: 0;
+  color: #e4dcff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.avatar-picker__error {
+  margin: 0;
+  color: #ffd0dc;
+  font-weight: 700;
+  text-align: center;
+}
+
+.avatar-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avatar-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 3px solid #090515;
+  background: #2f1f66;
+  box-shadow: 0 3px 0 #05030c;
+  cursor: pointer;
+}
+
+.avatar-tile.is-selected { border-color: #42dc7f; box-shadow: 0 0 0 2px #42dc7f, 0 3px 0 #05030c; }
+.avatar-tile.is-locked { cursor: default; }
+.avatar-tile.is-locked .avatar-tile__image { filter: grayscale(1) brightness(0.45); }
+.avatar-tile:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+
+.avatar-tile__image { position: absolute; inset: 0; }
+
+.avatar-tile__lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* A small pixel padlock drawn with CSS. */
+.avatar-tile__padlock {
+  position: relative;
+  width: 14px;
+  height: 10px;
+  margin-top: 6px;
+  background: #ffe27a;
+}
+
+.avatar-tile__padlock::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 2px;
+  width: 6px;
+  height: 5px;
+  border: 2px solid #ffe27a;
+  border-bottom: 0;
+}

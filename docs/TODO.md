@@ -33,6 +33,8 @@ Tick the box when an item is merged to `main`.
 - [x] 26. Compress the win/lose videos and audio for mobile data. (Checked: all media is about 250 KB in total; nothing to do.)
 - [x] 27. Accessibility pass (focus states, contrast, labels, reduced motion). (Done without style changes; contrast and tap sizes left out, see `docs/plans/accessibility.md`.)
 
+- [x] 31. **Avatars** (DiceBear pixel-art, 24 avatars, 8 locked; see `docs/plans/avatars.md`; needs migration `202612070009_avatars.sql`).
+
 ## Added by the owner (in this order)
 
 - [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)

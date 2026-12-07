@@ -1,4 +1,6 @@
 import { useAuth } from '../auth/AuthContext'
+import AvatarImage from '../features/avatars/AvatarImage'
+import { useAvatars } from '../features/avatars/AvatarContext'
 import { useHearts } from '../features/hearts/HeartsContext'
 import { formatCountdown, useRefillCountdown } from '../features/hearts/useRefillCountdown'
 import AccountControl from './AccountControl'
@@ -9,6 +11,7 @@ type PlayerStatusBarProps = {
 
 function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
   const { user } = useAuth()
+  const { avatarId } = useAvatars()
   const { hearts, loadFailed, refillAt, refreshHearts } = useHearts()
   const remaining = useRefillCountdown(refillAt, refreshHearts)
 
@@ -20,7 +23,13 @@ function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
 
   return (
     <button aria-label="الملف الشخصي" className="home-player-status" dir="rtl" onClick={onOpenProfile} type="button">
-      <AccountControl />
+      {avatarId ? (
+        <div aria-hidden="true" className="account-control account-control--profile">
+          <AvatarImage avatarId={avatarId} />
+        </div>
+      ) : (
+        <AccountControl />
+      )}
       <div className="home-player-status__details">
         <span className="home-player-status__name" title={displayName}>{displayName}</span>
         <div className="home-player-status__meter">

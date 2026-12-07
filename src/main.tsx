@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthContext'
+import { AvatarProvider } from './features/avatars/AvatarContext'
 import { HeartsProvider } from './features/hearts/HeartsContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import OfflineBanner from './components/OfflineBanner'
@@ -27,10 +28,12 @@ createRoot(document.getElementById('root')!).render(
     ) : (
       <AuthProvider>
         <HeartsProvider>
-          <ErrorBoundary>
-            <OfflineBanner />
-            <App />
-          </ErrorBoundary>
+          <AvatarProvider>
+            <ErrorBoundary>
+              <OfflineBanner />
+              <App />
+            </ErrorBoundary>
+          </AvatarProvider>
         </HeartsProvider>
       </AuthProvider>
     )}

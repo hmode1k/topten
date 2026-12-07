@@ -6,6 +6,9 @@ import { useHearts } from '../hearts/HeartsContext'
 import { formatCountdown, useRefillCountdown } from '../hearts/useRefillCountdown'
 import { fetchProfileOverview, fetchProfileStats, fetchRecentGames } from './api'
 import { formatDuration, formatGameDate, type DayStatus, type ProfileOverview, type RecentGame } from './overview'
+import AvatarImage from '../avatars/AvatarImage'
+import AvatarPicker from '../avatars/AvatarPicker'
+import { useAvatars } from '../avatars/AvatarContext'
 import { CrossIcon, FlameIcon, MissedIcon, TickIcon, TrophyIcon } from './ProfileIcons'
 import type { ProfileStats } from './stats'
 import './profile.css'
@@ -31,6 +34,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const { user } = useAuth()
   const [stats, setStats] = useState<ProfileStats | null>(null)
   const { hearts, refillAt, refreshHearts } = useHearts()
+  const { avatarId } = useAvatars()
+  const [pickingAvatar, setPickingAvatar] = useState(false)
   const remaining = useRefillCountdown(refillAt, refreshHearts)
   const [overview, setOverview] = useState<ProfileOverview | null>(null)
   const [overviewFailed, setOverviewFailed] = useState(false)
@@ -107,7 +112,15 @@ function ProfilePage({ onBack }: ProfilePageProps) {
     <main className="profile-page" lang="ar" dir="rtl">
       <div className="profile-page__content">
         <header className="profile-header">
-          <div aria-hidden="true" className="profile-avatar">؟</div>
+          <button
+            aria-label="تغيير الصورة"
+            className="profile-avatar"
+            onClick={() => setPickingAvatar(true)}
+            type="button"
+          >
+            <AvatarImage avatarId={avatarId} />
+            <span aria-hidden="true" className="profile-avatar__edit">✎</span>
+          </button>
           <div className="profile-header__details">
             <h1 className="profile-header__name" title={displayName}>{displayName}</h1>
             {hearts !== null && (
@@ -324,6 +337,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         </section>
       </div>
       {showAuth && isGuest && user && <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />}
+      {pickingAvatar && <AvatarPicker onClose={() => setPickingAvatar(false)} />}
     </main>
   )
 }
