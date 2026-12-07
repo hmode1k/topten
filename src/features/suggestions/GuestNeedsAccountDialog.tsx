@@ -26,8 +26,8 @@ function GuestNeedsAccountDialog({ onSignIn, onClose }: GuestNeedsAccountDialogP
         role="dialog"
       >
         <div className="auth-welcome">
-          <h2 id="guest-suggest-title">لازم يكون عندك حساب</h2>
-          <p id="guest-suggest-body">لتقدر تقترح تحديات أو فئات لازم تسجّل حساب. التصويت متاح للجميع.</p>
+          <h2 id="guest-suggest-title">تحتاج إلى حساب</h2>
+          <p id="guest-suggest-body">لاقتراح تحديات أو فئات تحتاج إلى حساب. التصويت متاح للجميع.</p>
           <button className="auth-primary" onClick={onSignIn} type="button">
             تسجيل الدخول / حساب جديد
           </button>

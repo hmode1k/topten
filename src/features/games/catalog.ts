@@ -38,7 +38,7 @@ export type TodayChallenge = {
 }
 
 const START_ERROR_MESSAGES: Record<string, string> = {
-  "Today's challenge can only be played once.": 'تحدي اليوم يُلعب مرة وحدة بس. التحدي الجديد بكرا.',
+  "Today's challenge can only be played once.": 'تحدي اليوم يُلعب مرة واحدة فقط. التحدي الجديد غداً.',
 }
 
 export type ChallengeGuessFeedback = {

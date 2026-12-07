@@ -4,7 +4,7 @@
 
 export const CAPTCHA_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-export const CAPTCHA_ERROR_MESSAGE = 'تعذّر التحقق من أنك لست روبوت. أعد المحاولة.'
+export const CAPTCHA_ERROR_MESSAGE = 'تعذّر التحقق من أنك لست روبوتاً. أعد المحاولة.'
 
 type TurnstileApi = {
   render: (container: HTMLElement, options: Record<string, unknown>) => string

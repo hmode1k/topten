@@ -1,6 +1,6 @@
 const stats = [
   { value: '10', label: 'خانات للحل' },
-  { value: '5', label: 'محاولات' },
+  { value: '5', label: 'أخطاء حتى الخسارة' },
 ]
 
 function HowToPlayStats() {

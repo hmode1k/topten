@@ -169,7 +169,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   async function retryChallenge() {
     // Today's daily challenge can be played once; the server refuses a second try, so say so without asking it.
     if (challenge.playOnce) {
-      setRestartError('تحدي اليوم يُلعب مرة وحدة بس. التحدي الجديد بكرا.')
+      setRestartError('تحدي اليوم يُلعب مرة واحدة فقط. التحدي الجديد غداً.')
       return
     }
     setRestarting(true)
@@ -259,22 +259,22 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
             className="leave-confirm__card"
             role="dialog"
           >
-            <h2 id="leave-confirm-title">بدك تطلع؟</h2>
-            <p id="leave-confirm-body">إذا طلعت من التحدي هلق رح تخسر قلب.</p>
+            <h2 id="leave-confirm-title">هل تريد الخروج؟</h2>
+            <p id="leave-confirm-body">إذا خرجت الآن من التحدي ستخسر قلباً.</p>
             <button
               autoFocus
               className="pixel-button pixel-button--play leave-confirm__button"
               onClick={() => setPendingLeave(null)}
               type="button"
             >
-              كمّل اللعب
+              تابع اللعب
             </button>
             <button
               className="pixel-button leave-confirm__button leave-confirm__button--leave"
               onClick={() => pendingLeave.run()}
               type="button"
             >
-              اطلع وخسّر قلب
+              اخرج واخسر قلباً
             </button>
           </section>
         </div>

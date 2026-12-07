@@ -23,12 +23,12 @@ export async function abandonChallengeRun(runId: string): Promise<void> {
 }
 
 const AD_ERROR_MESSAGES: Record<string, string> = {
-  'Daily ad reward limit reached.': 'وصلت للحد اليومي للقلوب من الإعلانات. جرّب بكرا.',
-  'Ad watch time is too short.': 'لازم تشاهد الإعلان أكثر قبل ما تاخد القلب.',
-  'Reward session expired.': 'انتهت جلسة الإعلان. افتح إعلان جديد.',
-  'Reward session is invalid or already used.': 'هالإعلان انحسب من قبل. افتح إعلان جديد.',
+  'Daily ad reward limit reached.': 'وصلت إلى الحد اليومي للقلوب من الإعلانات. جرّب غداً.',
+  'Ad watch time is too short.': 'يجب مشاهدة الإعلان لمدة أطول قبل الحصول على القلب.',
+  'Reward session expired.': 'انتهت جلسة الإعلان. افتح إعلاناً جديداً.',
+  'Reward session is invalid or already used.': 'تم احتساب هذا الإعلان من قبل. افتح إعلاناً جديداً.',
   'Hearts are already full.': 'قلوبك كاملة أصلاً.',
-  'Sign in is required.': 'لازم تسجّل الدخول أولاً.',
+  'Sign in is required.': 'يجب تسجيل الدخول أولاً.',
 }
 
 // A failed edge function call only says "non-2xx status code"; the real reason is in the response body.

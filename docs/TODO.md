@@ -39,7 +39,7 @@ Tick the box when an item is merged to `main`.
 
 - [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)
 - [x] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
-- [ ] 32. **Rewrite all the texts in the game.** Many of the Arabic texts read oddly or need changing: go through every screen (home, game, results, settings, auth, profile, errors, admin is optional) and rewrite them in natural, consistent Arabic (the owner's Syrian/simple tone where it fits). Collect all texts first, agree on the list with the owner, then change them in one pass.
+- [x] 32. **Rewrite all the texts in the game.** Many of the Arabic texts read oddly or need changing: go through every screen (home, game, results, settings, auth, profile, errors, admin is optional) and rewrite them in natural, consistent Arabic (the owner's Syrian/simple tone where it fits). Collect all texts first, agree on the list with the owner, then change them in one pass.
 - [x] 33. **Fix the challenge playing screen on PC.** The game screen is built for phones; check and fix the layout on wide screens (sizes, centering, keyboard use).
 - [x] 34. **Show wrong answers on the challenge playing screen.** Display the wrong guesses the player already tried (and the strike count) so they can see what they used.
 - [ ] 35. **Hint button.** Reveals a hint during a challenge. Open decision: one free hint per game and the rest through an ad, or all through ads. Needs a server-side rule so hints cannot be abused (fairness logic stays on the server).

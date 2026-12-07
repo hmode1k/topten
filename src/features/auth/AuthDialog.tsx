@@ -16,14 +16,14 @@ type FormMode = 'sign-in' | 'sign-up'
 
 const MIN_PASSWORD_LENGTH = 8
 const MAX_DISPLAY_NAME_LENGTH = 20
-const ACCEPT_TERMS_ERROR = 'لازم توافق على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب.'
+const ACCEPT_TERMS_ERROR = 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب.'
 
 // Supabase limits how often the same address can be sent an email.
 function resetErrorMessage(error: AuthError): string {
   if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
   if (/captcha/i.test(error.message)) return CAPTCHA_ERROR_MESSAGE
   if (error.status === 429 || /rate limit/i.test(error.message)) {
-    return 'طلبت رابط قبل شوي. استنى دقيقة وجرّب مرة ثانية.'
+    return 'طلبت رابطاً قبل قليل. انتظر دقيقة ثم جرّب مرة أخرى.'
   }
   return error.message
 }
@@ -33,7 +33,7 @@ function accountErrorMessage(error: AuthError): string {
   if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
   if (/captcha/i.test(error.message)) return CAPTCHA_ERROR_MESSAGE
   if (/already (been )?registered|already exists|already linked/i.test(error.message)) {
-    return 'هالحساب موجود من قبل. استخدم تسجيل الدخول بدل إنشاء حساب.'
+    return 'هذا الحساب موجود مسبقاً. استخدم تسجيل الدخول بدلاً من إنشاء حساب.'
   }
   return error.message
 }
@@ -101,7 +101,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
       return
     }
     if (mode === 'sign-up' && password.length < MIN_PASSWORD_LENGTH) {
-      setError(`كلمة السر لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`)
+      setError(`يجب أن تتكون كلمة السر من ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`)
       return
     }
     setBusy(true)
@@ -228,11 +228,11 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
           <>
             <header className="auth-dialog__header">
               <h2 id="auth-title">نسيت كلمة السر؟</h2>
-              <p>اكتب بريدك الإلكتروني وبنبعتلك رابط لتغيير كلمة السر.</p>
+              <p>اكتب بريدك الإلكتروني وسنرسل لك رابطاً لتغيير كلمة السر.</p>
             </header>
             {resetSent ? (
               <p aria-live="polite" className="auth-success">
-                إذا في حساب بهالبريد، أرسلنا لك رابط لتغيير كلمة السر. شيّك على بريدك (وكمان مجلد الرسائل غير المرغوبة).
+                إذا كان هناك حساب بهذا البريد، فقد أرسلنا لك رابطاً لتغيير كلمة السر. تحقق من بريدك (ومن مجلد الرسائل غير المرغوبة).
               </p>
             ) : (
               <form className="auth-form" onSubmit={handleForgot}>

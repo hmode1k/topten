@@ -13,8 +13,8 @@ const STATUS_TEXT: Record<AdStatus, string> = {
   playing: 'شاهد الإعلان حتى يظهر زر التخطي واضغطه، أو أكمل الإعلان',
   completed: 'اكتمل الإعلان ✔',
   skipped: 'تم تخطي الإعلان',
-  unavailable: 'ما في إعلان متاح هلق، جرّب بعد شوي.',
-  blocked: 'تعذّر تحميل الإعلان. يمكن عندك مانع إعلانات.',
+  unavailable: 'لا يوجد إعلان متاح الآن، جرّب بعد قليل.',
+  blocked: 'تعذّر تحميل الإعلان. ربما لديك مانع إعلانات.',
 }
 
 type RewardedAdModalProps = {
@@ -251,22 +251,22 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
             className="leave-confirm__card"
             role="dialog"
           >
-            <h2 id="ad-leave-title">بدك تطلع؟</h2>
-            <p id="ad-leave-body">إذا طلعت هلق من الإعلان رح تخسر القلب.</p>
+            <h2 id="ad-leave-title">هل تريد الخروج؟</h2>
+            <p id="ad-leave-body">إذا خرجت الآن من الإعلان فلن تحصل على القلب.</p>
             <button
               autoFocus
               className="pixel-button pixel-button--play leave-confirm__button"
               onClick={keepWatching}
               type="button"
             >
-              كمّل الإعلان
+              تابع الإعلان
             </button>
             <button
               className="pixel-button leave-confirm__button leave-confirm__button--leave"
               onClick={onClose}
               type="button"
             >
-              اطلع بدون قلب
+              اخرج دون قلب
             </button>
           </section>
         </div>

@@ -343,3 +343,10 @@
 
 - The 14-day roadmap on the profile now counts only the daily challenge (✓ won it, ✕ lost it, dash did not play it). Streaks, fastest win and category progress are unchanged.
 - The profile text (title and explanation) is updated in the text rewrite that follows. Run the migration by hand in the Supabase SQL editor.
+
+## Text rewrite (branch `feat/text-rewrite-3`)
+
+- Profile, how to play, game/ad/hearts modals, sign-in and error messages rewritten in simple standard Arabic (no dialect). Home, nav bar, leaderboard and suggestions were left as they were, as the owner asked.
+- Profile: the daily roadmap has the title "التحدي اليومي · آخر ١٤ يوماً", its legend (tick / cross / dash meaning) is gone, the stats headline has no info box, the last-games and category boxes are shorter.
+- How to play: 6 steps (was 3); the list scrolls inside its box when it does not fit.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

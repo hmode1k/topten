@@ -8,10 +8,10 @@ const MIN_PASSWORD_LENGTH = 8
 
 function passwordErrorMessage(error: AuthError): string {
   if (error.code === 'same_password' || /different from the old/i.test(error.message)) {
-    return 'كلمة السر الجديدة لازم تكون مختلفة عن القديمة.'
+    return 'يجب أن تختلف كلمة السر الجديدة عن القديمة.'
   }
   if (/session/i.test(error.message)) {
-    return 'انتهت صلاحية الرابط. اطلب رابط جديد من شاشة تسجيل الدخول.'
+    return 'انتهت صلاحية الرابط. اطلب رابطاً جديداً من شاشة تسجيل الدخول.'
   }
   return error.message
 }
@@ -29,7 +29,7 @@ function PasswordRecoveryDialog() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`كلمة السر لازم تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`)
+      setError(`يجب أن تتكون كلمة السر من ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`)
       return
     }
     if (password !== confirmPassword) {
@@ -65,7 +65,7 @@ function PasswordRecoveryDialog() {
         {saved ? (
           <div className="auth-welcome">
             <h2 id="recovery-title">تم تغيير كلمة السر ✔</h2>
-            <p>صرت مسجّل دخولك بكلمة السر الجديدة.</p>
+            <p>تم تسجيل دخولك بكلمة السر الجديدة.</p>
             <button className="auth-primary" onClick={finishPasswordRecovery} type="button">
               متابعة
             </button>

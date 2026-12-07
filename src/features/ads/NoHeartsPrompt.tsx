@@ -21,10 +21,10 @@ function NoHeartsPrompt({ onClose, onWatchAd }: NoHeartsPromptProps) {
         lang="ar"
         role="dialog"
       >
-        <h2 id="no-hearts-title">خلصت قلوبك!</h2>
-        <p id="no-hearts-body">بدك تشاهد إعلان لتكسب قلب وتكمل هالتحدي؟</p>
+        <h2 id="no-hearts-title">انتهت قلوبك!</h2>
+        <p id="no-hearts-body">هل تريد مشاهدة إعلان لتكسب قلباً وتكمل هذا التحدي؟</p>
         <button className="pixel-button pixel-button--play no-hearts-dialog__watch" onClick={onWatchAd} type="button">
-          شاهد إعلان واكسب قلب
+          شاهد إعلاناً واكسب قلباً
         </button>
         <button className="no-hearts-dialog__cancel" onClick={onClose} type="button">
           ليس الآن

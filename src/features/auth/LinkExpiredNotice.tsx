@@ -21,8 +21,8 @@ function LinkExpiredNotice({ onClose }: { onClose: () => void }) {
         role="alertdialog"
       >
         <div className="auth-welcome">
-          <h2 id="link-expired-title">الرابط ما عاد يشتغل</h2>
-          <p>الرابط انتهت صلاحيته أو انستخدم من قبل. اطلب رابط جديد من شاشة تسجيل الدخول عن طريق «نسيت كلمة السر؟».</p>
+          <h2 id="link-expired-title">لم يعد الرابط يعمل</h2>
+          <p>انتهت صلاحية الرابط أو سبق استخدامه. اطلب رابطاً جديداً من شاشة تسجيل الدخول عبر «نسيت كلمة السر؟».</p>
           <button className="auth-primary" onClick={handleClose} type="button">
             حسناً
           </button>

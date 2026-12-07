@@ -4,10 +4,11 @@ type InstructionStepCardProps = {
   number: number
   title: string
   description: string
-  example: InstructionExample
+  example?: InstructionExample
 }
 
-function StepExample({ example }: { example: InstructionExample }) {
+function StepExample({ example }: { example?: InstructionExample }) {
+  if (!example) return null
   if (example === 'answer-slots') {
     return (
       <div className="instruction-example instruction-example--slots" aria-hidden="true">
@@ -45,7 +46,7 @@ function InstructionStepCard({ number, title, description, example }: Instructio
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
-      <StepExample example={example} />
+      {example && <StepExample example={example} />}
     </article>
   )
 }

@@ -14,7 +14,8 @@
   display: grid;
   min-height: 0;
   flex: 1 1 auto;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(76px, auto);
+  overflow-y: auto;
   gap: clamp(8px, 1.8svh, 18px);
 }
 

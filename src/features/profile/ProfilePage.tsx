@@ -28,7 +28,7 @@ function dayIcon(status: DayStatus) {
 }
 
 function dayLabel(status: DayStatus): string {
-  return { won: 'فزت', lost: 'خسرت', missed: 'فاتك', today: 'اليوم', before: 'قبل أول لعبة' }[status]
+  return { won: 'فزت', lost: 'خسرت', missed: 'لم تلعب', today: 'اليوم', before: 'قبل أول لعبة' }[status]
 }
 
 function ProfilePage({ onBack }: ProfilePageProps) {
@@ -166,13 +166,13 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
         {winStreaks && (
           <section aria-label="سلسلة الفوز" className="profile-streak-block">
-            <HeadingWithInfo text="عدد التحديات اللي ربحتها ورا بعض. كل ما تربح تحدي بتزيد، وإذا خسرت أو طلعت من تحدي قبل ما تخلّصه بترجع لصفر. «أفضل سلسلة» هي أعلى رقم وصلتله." title="سلسلة الفوز" />
+            <HeadingWithInfo text="عدد التحديات التي فزت بها متتالية. تعود السلسلة إلى الصفر إذا خسرت أو خرجت من تحدٍّ قبل إنهائه. «أفضل سلسلة» هي أعلى رقم وصلت إليه." title="سلسلة الفوز" />
             <div className="profile-streak">
               <div className="profile-streak__cell profile-streak__cell--win">
                 <TickIcon className="profile-streak__icon" size={34} />
                 <div>
                   <div className="profile-streak__value">{winStreaks.current}</div>
-                  <div className="profile-streak__label">فوز متتالي</div>
+                  <div className="profile-streak__label">فوز متتالٍ</div>
                 </div>
               </div>
               <div className="profile-streak__cell profile-streak__cell--best">
@@ -188,7 +188,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
         {overview && (
           <section aria-label="السلسلة اليومية" className="profile-streak-block">
-            <HeadingWithInfo text="عدد الأيام المتتالية اللي ربحت فيها تحدي واحد على الأقل (أي تحدي، مو بس التحدي اليومي). إذا فات يوم بدون ما تربح بترجع لصفر. اليوم بينتهي عند منتصف الليل بتوقيت دمشق." title="السلسلة اليومية" />
+            <HeadingWithInfo text="عدد الأيام المتتالية التي فزت فيها بتحدٍّ واحد على الأقل (أي تحدٍّ). إذا مرّ يوم دون فوز تعود إلى الصفر. ينتهي اليوم عند منتصف الليل بتوقيت دمشق." title="السلسلة اليومية" />
             <div className="profile-streak">
               <div className="profile-streak__cell">
                 <FlameIcon className="profile-streak__icon" size={34} />
@@ -209,8 +209,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         )}
 
         {overview && (
-          <section aria-label="سجلّ آخر ١٤ يوم" className="profile-panel">
-            <HeadingWithInfo text="سجلّ أيامك الأخيرة: علامة ✓ يعني ربحت تحدي هاليوم، علامة ✕ يعني لعبت وما ربحت، والشرطة يعني ما لعبت. الإطار الأصفر هو اليوم." title="سجلّ آخر ١٤ يوم" />
+          <section aria-label="التحدي اليومي · آخر ١٤ يوماً" className="profile-panel">
+            <HeadingWithInfo text="نتيجتك في التحدي اليومي خلال آخر ١٤ يوماً. الإطار الأصفر هو اليوم." title="التحدي اليومي · آخر ١٤ يوماً" />
             <ol className="profile-roadmap">
               {overview.roadmap.map((day) => (
                 <li className={`profile-roadmap__day profile-roadmap__day--${day.status}`} key={day.date}>
@@ -220,17 +220,12 @@ function ProfilePage({ onBack }: ProfilePageProps) {
                 </li>
               ))}
             </ol>
-            <ul className="profile-legend">
-              <li><TickIcon size={14} /> فزت</li>
-              <li><CrossIcon size={14} /> خسرت</li>
-              <li><MissedIcon size={14} /> فاتك</li>
-            </ul>
           </section>
         )}
 
         {overview && recentGames.length > 0 && (
           <section aria-label="آخر ألعابك" className="profile-recent">
-            <HeadingWithInfo text="آخر ٣ ألعاب خلّصتها، مع عدد الإجابات اللي لقيتها من أصل ١٠. الأخضر ربح والأحمر خسارة." title="آخر ألعابك" />
+            <HeadingWithInfo text="آخر ٣ ألعاب لعبتها." title="آخر ألعابك" />
             <ul className="profile-recent__list">
               {recentGames.map((game, index) => (
                 <li className="profile-recent__row" key={index}>
@@ -249,7 +244,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         )}
 
         <div className="profile-streak-block">
-          <HeadingWithInfo text="لعبت: كل مرة لعبت فيها تحدي (قبل ما تربحه). فزت: عدد التحديات المختلفة اللي ربحتها. خسرت: عدد مرات الخسارة. نسبة الفوز: فزت ÷ لعبت. أسرع فوز: أقل وقت خلّصت فيه تحدي. أيام لعبت: عدد الأيام اللي لعبت فيها." title="إحصائياتك" />
+          <h2 className="profile-panel__title">إحصائياتك</h2>
           <section aria-label="إحصائياتك" className="profile-stats">
             <div className="profile-stat">
               <div className="profile-stat__value">{stats?.played ?? 0}</div>
@@ -291,12 +286,12 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         {overview && overview.categories.length > 0 && (
           <section aria-label="التقدم حسب الفئة" className="profile-panel">
             <div className="profile-panel__head">
-              <HeadingWithInfo text="عدد التحديات اللي حليتها من كل فئة. بنعرض أعلى ٥ فئات حسب عدد اللي حليته، والزر تحت بيعرض الباقي مع بحث. الرقم على اليسار هو مجموع اللي حليته من كل التحديات." title="التقدم حسب الفئة" />
+              <HeadingWithInfo text="عدد التحديات المحلولة من كل فئة مختلفة." title="التقدم حسب الفئة" />
               <span className="profile-panel__total" dir="ltr">{overview.totalSolved} / {overview.totalChallenges}</span>
             </div>
             {visibleCategories.length === 0 ? (
               <p className="profile-categories__empty">
-                {showAllCategories ? 'ما في فئة بهالاسم.' : 'لسا ما حللت أي تحدي. ابدأ والتقدم رح يظهر هون.'}
+                {showAllCategories ? 'لا توجد فئة بهذا الاسم.' : 'لم تحل أي تحدٍّ بعد. ابدأ اللعب وسيظهر تقدمك هنا.'}
               </p>
             ) : (
               <ul className="profile-categories">
@@ -350,8 +345,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
                   <rect fill="#2b1760" height="3" width="6" x="1" y="5" />
                 </svg>
                 <div>
-                  <p className="profile-notice__title">تقدمك مش محفوظ!</p>
-                  <p className="profile-notice__body">سجّل دخولك أو أنشئ حساب عشان تحفظ إحصائياتك وتكمّل من أي جهاز.</p>
+                  <p className="profile-notice__title">تقدمك غير محفوظ!</p>
+                  <p className="profile-notice__body">سجّل الدخول أو أنشئ حساباً لتحفظ إحصائياتك وتكمل من أي جهاز.</p>
                 </div>
               </div>
               <button className="pixel-button pixel-button--play profile-cta" onClick={() => setShowAuth(true)} type="button">
