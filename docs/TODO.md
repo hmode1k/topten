@@ -43,6 +43,7 @@ Tick the box when an item is merged to `main`.
 - [ ] 33. **Fix the challenge playing screen on PC.** The game screen is built for phones; check and fix the layout on wide screens (sizes, centering, keyboard use).
 - [ ] 34. **Show wrong answers on the challenge playing screen.** Display the wrong guesses the player already tried (and the strike count) so they can see what they used.
 - [ ] 35. **Hint button.** Reveals a hint during a challenge. Open decision: one free hint per game and the rest through an ad, or all through ads. Needs a server-side rule so hints cannot be abused (fairness logic stays on the server).
+- [ ] 37. **Let players change their username.** Needs a server-side rule (length, allowed characters, uniqueness, maybe a cooldown) and an edit field on the profile.
 
 ## Notes
 
