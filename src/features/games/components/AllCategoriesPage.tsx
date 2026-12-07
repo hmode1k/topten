@@ -22,7 +22,7 @@ function AllCategoriesPage({
     <main className="games-page" lang="ar" dir="rtl">
       <div className="games-page__content games-page__content--directory">
         <div className="directory-heading">
-          <GamesHeader title="جميع الفئات" subtitle="اختر اللعبة التي تريدها" />
+          <GamesHeader title="جميع الفئات" subtitle="اختر الفئة التي تريدها" />
           <button className="text-button text-button--back" type="button" onClick={onBack}>
             العودة للتحديات
           </button>

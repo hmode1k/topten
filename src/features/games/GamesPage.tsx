@@ -235,7 +235,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
       <div className="games-page__content games-page__content--main">
         <GamesHeader
           title="ابدأ اللعب"
-          subtitle="اختر لعبة وبعدين التحدي"
+          subtitle="اختر فئة وبعدين التحدي"
           mascotSrc="/assets/games-mascot.png"
         />
         {categoriesLoading ? (
