@@ -3,6 +3,7 @@ import BottomNavigation, { type AppPage } from '../../components/BottomNavigatio
 import type { GameCategory, GameChallenge, ChallengeResult } from './data'
 import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
 import ChallengeAttempts from './components/ChallengeAttempts'
+import ChallengeWrongGuesses from './components/ChallengeWrongGuesses'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
 import { useVolume } from '../settings/soundSettings'
@@ -30,6 +31,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [runId, setRunId] = useState(initialRunId)
   const [answers, setAnswers] = useState<Array<string | null>>(() => Array(answerSlotCount).fill(null))
   const [strikes, setStrikes] = useState(0)
+  const [wrongGuesses, setWrongGuesses] = useState<string[]>([])
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
@@ -150,6 +152,12 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       return 'correct'
     }
 
+    // Remember the wrong guess (once) so it can be shown in red under the box.
+    const wrongText = guess.trim()
+    setWrongGuesses((current) => (
+      current.some((item) => item.toLowerCase() === wrongText.toLowerCase()) ? current : [...current, wrongText]
+    ))
+
     if (feedback.lost) {
       setOutcome('lost')
       onResult(challenge.id, 'lost')
@@ -177,6 +185,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       setRunId(nextRunId)
       setAnswers(Array(answerSlotCount).fill(null))
       setStrikes(0)
+      setWrongGuesses([])
       setOutcome(null)
     } catch (error) {
       setRestartError(friendlyError(error, 'تعذّر بدء محاولة جديدة.'))
@@ -193,6 +202,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     setRunId(nextRunId)
     setAnswers(Array(answerSlotCount).fill(null))
     setStrikes(0)
+    setWrongGuesses([])
     setOutcome(null)
     setHeartPromptOpen(false)
     setWatchingHeartAd(false)
@@ -219,6 +229,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           disabled={outcome !== null || restarting}
           onGuess={submitGuess}
         />
+        <ChallengeWrongGuesses guesses={wrongGuesses} />
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
       </div>
       {/* Outside the content box: that box is moved with a transform, which would trap and hide fixed overlays. */}

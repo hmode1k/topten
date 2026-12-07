@@ -327,3 +327,9 @@
 
 - The 14-day roadmap now has the title "سجلّ آخر ١٤ يوم"; the stats tiles got the title "إحصائياتك". Every profile section title (win streak, daily streak, last 14 days, last games, stats, progress per category) has a small "i" button that opens a short explanation bubble above it (closes on tapping elsewhere or Escape; stays inside the screen). New `src/features/profile/InfoTip.tsx`. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Challenge playing screen polish (branch `feat/playing-screen-polish`)
+
+- PC (width over 600px): the bottom navigation is hidden while playing, and the answer slots are a little smaller.
+- Phone and PC: wrong guesses of the current run show as red chips under the guess box (new `ChallengeWrongGuesses.tsx`); they reset on a new attempt.
+- Not run (skipped at the user's request): lint, typecheck, tests, build. No SQL.
