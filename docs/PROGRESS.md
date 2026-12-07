@@ -338,3 +338,8 @@
 
 - New leaderboard page (weekly and all-time), enabled in the bottom navigation. Server function `get_leaderboard` in migration `202612070011_leaderboard.sql` (run by hand). See `docs/plans/leaderboard.md`.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Roadmap: daily challenges only (migration `202612070012_roadmap_daily_only.sql`)
+
+- The 14-day roadmap on the profile now counts only the daily challenge (✓ won it, ✕ lost it, dash did not play it). Streaks, fastest win and category progress are unchanged.
+- The profile text (title and explanation) is updated in the text rewrite that follows. Run the migration by hand in the Supabase SQL editor.
