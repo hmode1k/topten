@@ -312,3 +312,8 @@
 - 24 DiceBear pixel-art avatars (CC0): 16 free, 8 unlocked by best streak (3, 7, 14, 30 days) or challenges won (10, 25, 50, 100). Default `a01`. Tap the picture on the profile to choose; it shows on the profile and the home card. Server checks the unlock. Plan: `docs/plans/avatars.md`; migration `supabase/migrations/202612070009_avatars.sql` (run by hand).
 - New dependencies `@dicebear/core` and `@dicebear/collection` (^9) added to `package.json` only (no network here, so `package-lock.json` is not updated; Vercel installs them on build).
 - Not run (skipped at the user's request): lint, typecheck, tests and build.
+
+## Avatars: square pictures, picker error state (branch `fix/avatar-square-loading`)
+
+- Avatars on the home card and profile are squares again (no rounding). The picker shows "تعذّر تحميل الصور" with a retry button instead of loading forever when the library cannot be loaded (most likely cause: migration `202612070009_avatars.sql` not run yet).
+- Not run (skipped at the user's request): lint, typecheck, tests and build.

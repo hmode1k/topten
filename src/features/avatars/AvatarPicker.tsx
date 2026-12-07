@@ -17,7 +17,8 @@ function lockText(rule: AvatarRule): string {
 /** A window to choose the player's avatar. Locked ones show what unlocks them. */
 function AvatarPicker({ onClose }: AvatarPickerProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
-  const { avatarId, state, chooseAvatar } = useAvatars()
+  const { avatarId, state, failed, chooseAvatar, refreshAvatars } = useAvatars()
+  const [retrying, setRetrying] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [error, setError] = useState('')
 
@@ -36,6 +37,12 @@ function AvatarPicker({ onClose }: AvatarPickerProps) {
       setError(isNetworkError(caught) ? NETWORK_ERROR_MESSAGE : 'تعذّر حفظ الصورة. جرّب مرة ثانية.')
       setSavingId(null)
     }
+  }
+
+  async function retry() {
+    setRetrying(true)
+    await refreshAvatars()
+    setRetrying(false)
   }
 
   const unlockedCount = state?.avatars.filter((rule) => rule.unlocked).length ?? 0
@@ -82,6 +89,11 @@ function AvatarPicker({ onClose }: AvatarPickerProps) {
                 </li>
               ))}
             </ul>
+          </>
+        ) : failed && !retrying ? (
+          <>
+            <p className="avatar-picker__error">تعذّر تحميل الصور.</p>
+            <button className="auth-secondary" onClick={() => void retry()} type="button">إعادة المحاولة</button>
           </>
         ) : (
           <p className="avatar-picker__count">جارٍ التحميل…</p>

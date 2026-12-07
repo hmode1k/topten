@@ -8,6 +8,8 @@ type AvatarContextValue = {
   avatarId: string | null
   /** The library with unlock status (null until loaded). */
   state: AvatarState | null
+  /** True when the library could not be loaded (for example no connection). */
+  failed: boolean
   chooseAvatar: (avatarId: string) => Promise<void>
   refreshAvatars: () => Promise<void>
 }
@@ -46,6 +48,7 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     () => ({
       avatarId: mine === null ? null : (mine.state?.selected ?? DEFAULT_AVATAR_ID),
       state: mine?.state ?? null,
+      failed: mine?.failed ?? false,
       chooseAvatar,
       refreshAvatars,
     }),
