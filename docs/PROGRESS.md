@@ -380,3 +380,9 @@
 ## Public profile: fixed navigation (branch `fix/public-profile-nav`)
 
 - The bottom navigation on a public profile was inside the scrolling page and scrolled away. It now sits outside the scroll area (a fixed box around the page). Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## How to play: fixed navigation, bugs section (branch `fix/how-to-play-nav`)
+
+- The bottom navigation on how to play now sits outside the scrolling area (same fix as the public profile).
+- `docs/TODO.md` has a new "Bugs" section (B1 admin dashboard reloads when switching tabs, B2 Cloudflare check slow and misplaced).
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

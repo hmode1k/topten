@@ -51,6 +51,7 @@ const steps: Array<{
 
 function HowToPlayPage({ onNavigate }: HowToPlayPageProps) {
   return (
+    <div className="how-to-play-shell">
     <main className="games-page how-to-play-page" lang="ar" dir="rtl">
       <div className="games-page__content how-to-play-page__content">
         <GamesHeader
@@ -70,8 +71,9 @@ function HowToPlayPage({ onNavigate }: HowToPlayPageProps) {
           ابدأ اللعب
         </button>
       </div>
-      <BottomNavigation activePage="how-to-play" onNavigate={onNavigate} />
     </main>
+    <BottomNavigation activePage="how-to-play" onNavigate={onNavigate} />
+    </div>
   )
 }
 

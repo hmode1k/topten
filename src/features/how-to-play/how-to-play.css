@@ -275,3 +275,7 @@
   flex: 0 0 auto;
   overflow: visible;
 }
+
+/* The page scrolls inside this fixed box, so the bottom navigation stays put instead of scrolling away. */
+.how-to-play-shell { position: relative; height: 100svh; overflow: hidden; }
+.how-to-play-shell .games-page.how-to-play-page { height: 100%; }

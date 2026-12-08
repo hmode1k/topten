@@ -79,3 +79,8 @@ Tick the box when an item is merged to `main`.
 - **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
 - **Tutorial or first-time hint** explaining how the game works on the first visit.
 - **Daily reminder / notifications** (later, once there is a stable player base).
+
+## Bugs
+
+- [ ] B1. **The admin dashboard refreshes when you change browser tab and come back,** which loses what you were typing or editing.
+- [ ] B2. **The Cloudflare check (Turnstile) takes too long and appears in the wrong place.**
