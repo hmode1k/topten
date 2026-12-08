@@ -376,3 +376,7 @@
 - A public profile now shows everything the own profile shows (streaks, daily roadmap, last games, stats, category progress), without hearts or the account section. The own profile and the public one share `ProfileSections.tsx`, with wording for "you" and for a third person.
 - Needs migration `202612070016_public_profile_full.sql`, run by hand (replaces `get_public_profile` from `0015`).
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Public profile: fixed navigation (branch `fix/public-profile-nav`)
+
+- The bottom navigation on a public profile was inside the scrolling page and scrolled away. It now sits outside the scroll area (a fixed box around the page). Not run (skipped at the user's request): lint, typecheck, tests, build.

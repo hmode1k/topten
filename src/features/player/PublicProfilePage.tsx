@@ -53,6 +53,7 @@ function PublicProfilePage({ publicId, onBack, onNavigate }: PublicProfilePagePr
   }, [publicId, userId, reloadKey])
 
   return (
+    <div className="player-shell">
     <main className="profile-page player-page" lang="ar" dir="rtl">
       <div className="profile-page__content">
         <header className="profile-header">
@@ -90,8 +91,9 @@ function PublicProfilePage({ publicId, onBack, onNavigate }: PublicProfilePagePr
           />
         )}
       </div>
-      <BottomNavigation activePage="leaders" onNavigate={onNavigate} />
     </main>
+    <BottomNavigation activePage="leaders" onNavigate={onNavigate} />
+    </div>
   )
 }
 

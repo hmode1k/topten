@@ -14,3 +14,7 @@
 
 /* Room for the bottom navigation under the last section. */
 .player-page .profile-page__content { padding-block-end: clamp(96px, 15svh, 140px); }
+
+/* The page scrolls inside this fixed box, so the bottom navigation stays put instead of scrolling away. */
+.player-shell { position: relative; height: 100svh; overflow: hidden; }
+.player-shell .player-page { height: 100%; }
