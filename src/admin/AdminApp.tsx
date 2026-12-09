@@ -142,6 +142,12 @@ function SignIn() {
         <label>البريد الإلكتروني<input type="email" dir="ltr" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>كلمة السر<input type="password" dir="ltr" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {captcha.status !== 'off' && <div className="captcha-slot" ref={captcha.slotRef} />}
+        {captcha.stalled && (
+          <p className="admin-hint">
+            التحقق يستغرق وقتاً أطول من المعتاد. تأكد من الاتصال، ثم{' '}
+            <button className="admin-btn" onClick={captcha.retry} type="button">حاول مجدداً</button>
+          </p>
+        )}
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button type="submit" className="admin-btn admin-btn--green" disabled={busy || waiting}>{busy ? '...' : waiting ? 'جارٍ التحقق…' : 'دخول'}</button>
       </form>

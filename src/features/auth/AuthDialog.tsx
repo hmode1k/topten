@@ -39,7 +39,7 @@ function accountErrorMessage(error: AuthError): string {
 }
 
 type CaptchaSlotProps = {
-  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus }
+  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus; stalled: boolean; retry: () => void }
 }
 
 /** Where the "are you a robot" check shows (nothing when Turnstile is not set up). */
@@ -48,6 +48,12 @@ function CaptchaSlot({ captcha }: CaptchaSlotProps) {
   return (
     <div className="captcha-slot-wrap">
       <div aria-label="التحقق من أنك لست روبوت" className="captcha-slot" ref={captcha.slotRef} />
+      {captcha.stalled && (
+        <p className="captcha-stalled" role="status">
+          التحقق يستغرق وقتاً أطول من المعتاد. تأكد من اتصالك بالإنترنت، ثم{' '}
+          <button className="auth-link" onClick={captcha.retry} type="button">حاول مجدداً</button>
+        </p>
+      )}
     </div>
   )
 }

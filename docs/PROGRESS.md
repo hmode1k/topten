@@ -404,3 +404,8 @@
 
 - Removed our own "تعذّر التحقق / إعادة المحاولة" message. The buttons just wait while the check is not ready; Cloudflare's own widget shows its messages and retry. If the Cloudflare script itself cannot load, the app quietly tries again every 3 seconds.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Robot check: "taking long" notice (branch `feat/captcha-stalled-notice`)
+
+- Fallback for when the check never finishes (for example Cloudflare blocked or a very bad connection). It appears only if the check is still waiting after 20 seconds, or the Cloudflare script failed to load 3 times in a row; it goes away as soon as the check succeeds. It offers "حاول مجدداً", which restarts the check without reloading the page. Same in the admin sign-in.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

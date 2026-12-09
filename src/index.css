@@ -92,6 +92,18 @@ button {
 
 /* The visible Turnstile check above sign-in buttons (see lib/useCaptcha.ts). */
 .captcha-slot-wrap { width: 100%; }
+/* Shown only when the check is taking far too long (see lib/useCaptcha.ts). */
+.captcha-stalled {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border: 2px solid #ffe27a;
+  background: rgb(58 42 0 / 70%);
+  color: #ffe27a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
 .captcha-slot {
   display: flex;
   justify-content: center;
