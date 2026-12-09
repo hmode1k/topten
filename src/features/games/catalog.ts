@@ -130,6 +130,13 @@ export async function checkChallengeGuess(
   return data as ChallengeGuessFeedback
 }
 
+/** Reveals one random answer that was not found yet (the server picks it). */
+export async function revealChallengeHint(runId: string): Promise<ChallengeGuessFeedback> {
+  const { data, error } = await supabase.rpc('reveal_hint', { p_run_id: runId })
+  if (error) throw new Error(error.message)
+  return data as ChallengeGuessFeedback
+}
+
 export async function startChallengeRun(challengeId: string, requestId: string): Promise<string | null> {
   const { data, error } = await supabase.rpc('start_challenge_run', {
     p_challenge_id: challengeId,

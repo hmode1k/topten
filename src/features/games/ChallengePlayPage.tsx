@@ -7,7 +7,7 @@ import ChallengeWrongGuesses from './components/ChallengeWrongGuesses'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
 import { useVolume } from '../settings/soundSettings'
-import { checkChallengeGuess, startChallengeRun } from './catalog'
+import { checkChallengeGuess, revealChallengeHint, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
 import { claimAdReward } from '../hearts/api'
@@ -32,6 +32,8 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [answers, setAnswers] = useState<Array<string | null>>(() => Array(answerSlotCount).fill(null))
   const [strikes, setStrikes] = useState(0)
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([])
+  const [hintBusy, setHintBusy] = useState(false)
+  const [hintError, setHintError] = useState('')
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
@@ -166,6 +168,30 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     return 'wrong'
   }
 
+  // Reveals one random answer. For now it is unlimited and free; later it will need an ad and be capped per game.
+  async function useHint() {
+    if (hintBusy || outcome !== null || restarting) return
+    setHintBusy(true)
+    setHintError('')
+    try {
+      const feedback = await revealChallengeHint(runId)
+      const answerIndex = (feedback.slot ?? 0) - 1
+      if (answerIndex >= 0 && answerIndex < answerSlotCount && feedback.answer) {
+        const revealed = feedback.answer
+        setAnswers((current) => current.map((answer, index) => (index === answerIndex ? revealed : answer)))
+      }
+      if (feedback.won) {
+        setOutcome('won')
+        void refreshHearts() // a win gives the heart back
+        onResult(challenge.id, 'won')
+      }
+    } catch (error) {
+      setHintError(friendlyError(error, 'تعذّر كشف التلميح. جرّب مرة أخرى.'))
+    } finally {
+      setHintBusy(false)
+    }
+  }
+
   async function retryChallenge() {
     // Today's daily challenge can be played once; the server refuses a second try, so say so without asking it.
     if (challenge.playOnce) {
@@ -229,7 +255,25 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           disabled={outcome !== null || restarting}
           onGuess={submitGuess}
         />
-        <ChallengeWrongGuesses guesses={wrongGuesses} />
+        <div className="challenge-extras">
+          <button
+            className="challenge-hint"
+            disabled={outcome !== null || restarting || hintBusy}
+            onClick={() => void useHint()}
+            type="button"
+          >
+            <svg aria-hidden="true" height="16" shapeRendering="crispEdges" viewBox="0 0 8 8" width="16">
+              <rect fill="#ffe27a" height="1" width="4" x="2" y="0" />
+              <rect fill="#ffe27a" height="3" width="6" x="1" y="1" />
+              <rect fill="#ffe27a" height="1" width="4" x="2" y="4" />
+              <rect fill="#cbbbf0" height="1" width="2" x="3" y="5" />
+              <rect fill="#cbbbf0" height="1" width="2" x="3" y="6" />
+            </svg>
+            <span>{hintBusy ? 'لحظة…' : 'تلميح'}</span>
+          </button>
+          <ChallengeWrongGuesses guesses={wrongGuesses} />
+        </div>
+        {hintError && <p className="challenge-guess__error" role="alert">{hintError}</p>}
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
       </div>
       {/* Outside the content box: that box is moved with a transform, which would trap and hide fixed overlays. */}

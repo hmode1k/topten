@@ -409,3 +409,8 @@
 
 - Fallback for when the check never finishes (for example Cloudflare blocked or a very bad connection). It appears only if the check is still waiting after 20 seconds, or the Cloudflare script failed to load 3 times in a row; it goes away as soon as the check succeeds. It offers "حاول مجدداً", which restarts the check without reloading the page. Same in the admin sign-in.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Hint button, first version (branch `feat/hint-button`)
+
+- A "تلميح" button on the playing screen reveals one random answer that was not found yet. The server picks it (`reveal_hint`, migration `202612070017_hints.sql`, run by hand), so answers are never sent early. A revealed answer counts as found, so the last hints can win the run. Unlimited and free for now; `hints_used` is counted per run, ready for the ad requirement and the cap of about 3.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
