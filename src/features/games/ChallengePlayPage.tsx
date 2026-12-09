@@ -259,10 +259,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           disabled={outcome !== null || restarting}
           onGuess={submitGuess}
         />
-        <div className="challenge-extras">
-          <ChallengeHintButton busy={hintBusy} disabled={outcome !== null || restarting} onClick={() => void handleHint()} />
-          <ChallengeWrongGuesses guesses={wrongGuesses} />
-        </div>
+        <ChallengeWrongGuesses guesses={wrongGuesses} />
         {hintError && <p className="challenge-guess__error" role="alert">{hintError}</p>}
         {restartError && <p className="challenge-guess__error" role="alert">{restartError}</p>}
       </div>

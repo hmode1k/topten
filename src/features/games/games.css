@@ -1158,10 +1158,10 @@
   white-space: nowrap;
 }
 
-/* PC only: the navigation is back; the answer slots are shorter so the guess box and the wrong guesses fit
-   under them; the hint button lives in the attempts box. */
-.challenge-attempts__group { display: contents; }
-.challenge-attempts__hint { display: none; }
+/* The hint button lives in the attempts box (phone and PC). PC only: the navigation is back and the answer
+   slots are shorter so the guess box and the wrong guesses fit under them. */
+.challenge-attempts__group { display: flex; align-items: center; gap: 14px; }
+.challenge-attempts__hint { display: block; }
 
 @media (min-width: 601px) {
   .challenge-play-page__content {
@@ -1175,21 +1175,6 @@
   .challenge-attempts {
     min-height: clamp(44px, 6svh, 58px);
     padding-block: 6px;
-  }
-
-  .challenge-attempts__group {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .challenge-attempts__hint {
-    display: block;
-  }
-
-  /* The phone placement (beside the wrong guesses) is not used on PC. */
-  .challenge-extras .challenge-hint {
-    display: none;
   }
 
   .challenge-answer-grid {
@@ -1215,16 +1200,7 @@
   }
 }
 
-/* The hint button, with the wrong guesses beside it. */
-.challenge-extras {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.challenge-extras .challenge-wrong { min-width: 0; flex: 1 1 auto; }
-
+/* The hint button. */
 .challenge-hint {
   display: inline-flex;
   flex: none;

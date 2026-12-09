@@ -419,3 +419,8 @@
 
 - PC (width over 600px): the bottom navigation is back; the answer slots, header and attempts box are a bit shorter so the guess box and the wrong guesses show fully; the hint button now sits inside the attempts box, at the far end, with the "المحاولات" label right before the strike markers. On a phone the hint button stays beside the wrong guesses. New `ChallengeHintButton.tsx`.
 - Not run (skipped at the user's request): lint, typecheck, tests, build. No SQL.
+
+## Hint button in the attempts box on phones too (branch `fix/hint-in-attempts-everywhere`)
+
+- The hint button now sits in the attempts box on every screen size (before it was PC only); the wrong guesses are directly under the guess box again. Only the sizing changes stay PC only. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
