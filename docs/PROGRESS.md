@@ -424,3 +424,10 @@
 
 - The hint button now sits in the attempts box on every screen size (before it was PC only); the wrong guesses are directly under the guess box again. Only the sizing changes stay PC only. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Hint ads (branch `feat/hint-ads`)
+
+- Each run has 1 free hint; every further hint needs one finished rewarded ad, hard cap 3 per run. Both rules are on the server: new migration `202612070018_hint_ads.sql` adds `challenge_runs.hint_credits`, the function `claim_ad_hint(session, run)` (accepts an ad session once) and a new `reveal_hint` that refuses when no hint is left. It reuses the existing ad sessions, so the edge function does not need redeploying.
+- The hint button shows a `1/1` badge while a hint is ready, a green "إعلان" badge when an ad is needed (it opens the ad window, and the hint is revealed right after the ad), and is disabled with "انتهت التلميحات" at 3.
+- Check: run the migration, open a challenge, press hint (free), press again (ad window opens), finish the ad (a hint is revealed), repeat once, then the button is disabled.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

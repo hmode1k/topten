@@ -49,6 +49,8 @@ export type ChallengeGuessFeedback = {
   won: boolean
   lost: boolean
   duplicate?: boolean
+  hints_used?: number
+  hints_allowed?: number
 }
 
 type ChallengeProgressRow = {
@@ -130,11 +132,28 @@ export async function checkChallengeGuess(
   return data as ChallengeGuessFeedback
 }
 
+const HINT_ERROR_MESSAGES: Record<string, string> = {
+  'Watch an ad to get another hint.': 'شاهد إعلاناً للحصول على تلميح إضافي.',
+  'Hint limit reached.': 'استخدمت كل التلميحات المتاحة في هذا التحدي.',
+  'You still have a hint available.': 'لديك تلميح متاح بالفعل.',
+  'Reward session is invalid or already used.': 'تم احتساب هذا الإعلان من قبل. افتح إعلاناً جديداً.',
+  'Ad watch time is too short.': 'يجب مشاهدة الإعلان لمدة أطول قبل الحصول على التلميح.',
+  'Reward session expired.': 'انتهت جلسة الإعلان. افتح إعلاناً جديداً.',
+  'This challenge run has ended.': 'انتهت هذه المحاولة.',
+}
+
 /** Reveals one random answer that was not found yet (the server picks it). */
 export async function revealChallengeHint(runId: string): Promise<ChallengeGuessFeedback> {
   const { data, error } = await supabase.rpc('reveal_hint', { p_run_id: runId })
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(HINT_ERROR_MESSAGES[error.message] ?? error.message)
   return data as ChallengeGuessFeedback
+}
+
+/** Turns a finished ad into one extra hint for this run (the server checks the ad and the cap of 3). */
+export async function claimHintAd(sessionId: string, runId: string): Promise<{ hints_used: number; hints_allowed: number }> {
+  const { data, error } = await supabase.rpc('claim_ad_hint', { p_session_id: sessionId, p_run_id: runId })
+  if (error) throw new Error(HINT_ERROR_MESSAGES[error.message] ?? error.message)
+  return data as { hints_used: number; hints_allowed: number }
 }
 
 export async function startChallengeRun(challengeId: string, requestId: string): Promise<string | null> {

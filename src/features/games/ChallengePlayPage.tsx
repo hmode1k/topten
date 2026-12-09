@@ -8,7 +8,7 @@ import ChallengeWrongGuesses from './components/ChallengeWrongGuesses'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
 import { useVolume } from '../settings/soundSettings'
-import { checkChallengeGuess, revealChallengeHint, startChallengeRun } from './catalog'
+import { checkChallengeGuess, claimHintAd, revealChallengeHint, startChallengeRun } from './catalog'
 import RewardedAdModal from '../ads/RewardedAdModal'
 import NoHeartsPrompt from '../ads/NoHeartsPrompt'
 import { claimAdReward } from '../hearts/api'
@@ -18,6 +18,7 @@ import { hasModalGuard, isProgrammaticPop, markProgrammaticBack } from '../../li
 import LoseHeartBreak from './components/LoseHeartBreak'
 
 const answerSlotCount = 10
+const MAX_HINTS = 3
 
 type ChallengePlayPageProps = {
   challenge: GameChallenge
@@ -35,6 +36,9 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([])
   const [hintBusy, setHintBusy] = useState(false)
   const [hintError, setHintError] = useState('')
+  const [hintsUsed, setHintsUsed] = useState(0)
+  const [hintsAllowed, setHintsAllowed] = useState(1) // 1 free hint; each ad adds one, up to 3
+  const [watchingHintAd, setWatchingHintAd] = useState(false)
   const [outcome, setOutcome] = useState<ChallengeResult | null>(null)
   const [restarting, setRestarting] = useState(false)
   const [restartError, setRestartError] = useState('')
@@ -169,27 +173,50 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     return 'wrong'
   }
 
-  // Reveals one random answer. For now it is unlimited and free; later it will need an ad and be capped per game.
+  // Reveals one random answer and applies it. Throws when the server refuses.
+  async function revealHint() {
+    const feedback = await revealChallengeHint(runId)
+    const answerIndex = (feedback.slot ?? 0) - 1
+    if (answerIndex >= 0 && answerIndex < answerSlotCount && feedback.answer) {
+      const revealed = feedback.answer
+      setAnswers((current) => current.map((answer, index) => (index === answerIndex ? revealed : answer)))
+    }
+    if (typeof feedback.hints_used === 'number') setHintsUsed(feedback.hints_used)
+    if (typeof feedback.hints_allowed === 'number') setHintsAllowed(feedback.hints_allowed)
+    if (feedback.won) {
+      setOutcome('won')
+      void refreshHearts() // a win gives the heart back
+      onResult(challenge.id, 'won')
+    }
+  }
+
+  // A hint that is ready is revealed at once; otherwise the player is offered an ad (at most 3 hints per run).
   async function handleHint() {
     if (hintBusy || outcome !== null || restarting) return
-    setHintBusy(true)
     setHintError('')
+    if (hintsUsed >= hintsAllowed) {
+      if (hintsUsed < MAX_HINTS) setWatchingHintAd(true)
+      return
+    }
+    setHintBusy(true)
     try {
-      const feedback = await revealChallengeHint(runId)
-      const answerIndex = (feedback.slot ?? 0) - 1
-      if (answerIndex >= 0 && answerIndex < answerSlotCount && feedback.answer) {
-        const revealed = feedback.answer
-        setAnswers((current) => current.map((answer, index) => (index === answerIndex ? revealed : answer)))
-      }
-      if (feedback.won) {
-        setOutcome('won')
-        void refreshHearts() // a win gives the heart back
-        onResult(challenge.id, 'won')
-      }
+      await revealHint()
     } catch (error) {
       setHintError(friendlyError(error, 'تعذّر كشف التلميح. جرّب مرة أخرى.'))
     } finally {
       setHintBusy(false)
+    }
+  }
+
+  async function rewardHint(sessionId: string) {
+    const credit = await claimHintAd(sessionId, runId)
+    setHintsAllowed(credit.hints_allowed)
+    setWatchingHintAd(false)
+    try {
+      await revealHint()
+    } catch (error) {
+      // The extra hint is kept; the player can press the button again.
+      setHintError(friendlyError(error, 'تعذّر كشف التلميح. اضغط زر التلميح مرة أخرى.'))
     }
   }
 
@@ -213,6 +240,8 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       setAnswers(Array(answerSlotCount).fill(null))
       setStrikes(0)
       setWrongGuesses([])
+      setHintsUsed(0)
+      setHintsAllowed(1)
       setOutcome(null)
     } catch (error) {
       setRestartError(friendlyError(error, 'تعذّر بدء محاولة جديدة.'))
@@ -230,6 +259,8 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     setAnswers(Array(answerSlotCount).fill(null))
     setStrikes(0)
     setWrongGuesses([])
+    setHintsUsed(0)
+    setHintsAllowed(1)
     setOutcome(null)
     setHeartPromptOpen(false)
     setWatchingHeartAd(false)
@@ -250,7 +281,14 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           </button>
         </div>
         <ChallengeAttempts
-          hint={<ChallengeHintButton busy={hintBusy} disabled={outcome !== null || restarting} onClick={() => void handleHint()} />}
+          hint={<ChallengeHintButton
+            busy={hintBusy}
+            disabled={outcome !== null || restarting || hintsUsed >= MAX_HINTS}
+            hintsUsed={hintsUsed}
+            hintsAllowed={hintsAllowed}
+            maxHints={MAX_HINTS}
+            onClick={() => void handleHint()}
+          />}
           strikes={strikes}
         />
         <ChallengeAnswerSlots answers={answers} />
@@ -275,6 +313,9 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           onClose={() => { setWatchingHeartAd(false); setHeartPromptOpen(false) }}
           onReward={rewardHeartAndRetry}
         />
+      )}
+      {watchingHintAd && (
+        <RewardedAdModal onClose={() => setWatchingHintAd(false)} onReward={rewardHint} />
       )}
       <BottomNavigation activePage="games" onNavigate={(page) => requestLeave(() => onNavigate(page))} />
       {pendingLeave && (
