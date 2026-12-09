@@ -115,7 +115,7 @@ function SignIn() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const captcha = useCaptcha('admin-sign-in')
-  const waiting = captcha.status === 'loading' || captcha.status === 'error'
+  const waiting = captcha.status === 'loading'
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()

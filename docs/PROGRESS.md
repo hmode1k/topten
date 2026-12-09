@@ -399,3 +399,8 @@
 - The Cloudflare script is preloaded (`index.html`) and started at app start (`main.tsx`), so the check shows up sooner.
 - Welcome dialog: the check is now at the bottom, under both buttons. The check is shown at 80% size everywhere (sign-in, sign-up, forgot password, admin).
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Robot check: no custom error (branch `fix/captcha-no-custom-error`)
+
+- Removed our own "تعذّر التحقق / إعادة المحاولة" message. The buttons just wait while the check is not ready; Cloudflare's own widget shows its messages and retry. If the Cloudflare script itself cannot load, the app quietly tries again every 3 seconds.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CAPTCHA_ERROR_MESSAGE, CAPTCHA_SITE_KEY, loadTurnstile } from './captcha'
 
-export type CaptchaStatus = 'off' | 'loading' | 'ready' | 'error'
+export type CaptchaStatus = 'off' | 'loading' | 'ready'
 
 const WIDGET_WIDTH = 300
 const WIDGET_HEIGHT = 65
@@ -30,7 +30,11 @@ export function useCaptcha(key: string) {
     setToken(null)
     setStatus('loading')
 
-    loadTurnstile()
+    let retryTimer = 0
+    // If the script cannot load yet (slow or dropped connection) just try again quietly; Cloudflare's own widget
+    // shows its own messages ("taking too long", errors with a retry) once it is on screen.
+    const start = () => {
+      loadTurnstile()
       .then((api) => {
         const slot = slotRef.current
         if (cancelled || !slot) return
@@ -49,13 +53,17 @@ export function useCaptcha(key: string) {
           callback: (value: string) => { setToken(value); setStatus('ready') },
           'expired-callback': () => { setToken(null); setStatus('loading'); api.reset(widgetId.current) },
           'timeout-callback': () => { setToken(null); setStatus('loading'); api.reset(widgetId.current) },
-          'error-callback': () => { setToken(null); setStatus('error') },
+          // Cloudflare's widget shows the error and its own retry link; the buttons just keep waiting.
+          'error-callback': () => { setToken(null); setStatus('loading') },
         })
       })
-      .catch(() => { if (!cancelled) setStatus('error') })
+      .catch(() => { if (!cancelled) retryTimer = window.setTimeout(start, 3000) })
+    }
+    start()
 
     return () => {
       cancelled = true
+      window.clearTimeout(retryTimer)
       if (widgetId.current) window.turnstile?.remove(widgetId.current)
       widgetId.current = ''
       slotRef.current?.replaceChildren()

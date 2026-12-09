@@ -39,7 +39,7 @@ function accountErrorMessage(error: AuthError): string {
 }
 
 type CaptchaSlotProps = {
-  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus; retry: () => void }
+  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus }
 }
 
 /** Where the "are you a robot" check shows (nothing when Turnstile is not set up). */
@@ -48,11 +48,6 @@ function CaptchaSlot({ captcha }: CaptchaSlotProps) {
   return (
     <div className="captcha-slot-wrap">
       <div aria-label="التحقق من أنك لست روبوت" className="captcha-slot" ref={captcha.slotRef} />
-      {captcha.status === 'error' && (
-        <p className="auth-error" role="alert">
-          تعذّر التحقق. <button className="auth-link" onClick={captcha.retry} type="button">إعادة المحاولة</button>
-        </p>
-      )}
     </div>
   )
 }
@@ -74,7 +69,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const isGuestUser = user?.is_anonymous === true
   const captchaKey = view === 'form' && mode === 'sign-up' && isGuestUser ? '' : `${view}${resetSent ? '-sent' : ''}`
   const captcha = useCaptcha(view === 'forgot' && resetSent ? '' : captchaKey)
-  const captchaPending = captcha.status === 'loading' || captcha.status === 'error'
+  const captchaPending = captcha.status === 'loading'
 
   async function handleGuest() {
     setBusy(true)
