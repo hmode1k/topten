@@ -96,6 +96,6 @@ button {
   display: flex;
   justify-content: center;
   width: 100%;
-  min-height: 65px;
+  min-height: 52px;
   overflow: hidden;
 }

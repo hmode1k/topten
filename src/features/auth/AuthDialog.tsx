@@ -219,10 +219,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
             <button className="auth-primary" onClick={() => setView('form')} type="button">
               تسجيل الدخول أو إنشاء حساب
             </button>
-            <CaptchaSlot captcha={captcha} />
             <button className="auth-secondary" disabled={busy || captchaPending} onClick={handleGuest} type="button">
               {busy ? 'لحظة من فضلك…' : captchaPending ? 'جارٍ التحقق…' : 'المتابعة كضيف'}
             </button>
+            <CaptchaSlot captcha={captcha} />
           </div>
         ) : view === 'forgot' ? (
           <>

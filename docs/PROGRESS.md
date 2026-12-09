@@ -393,3 +393,9 @@
 - The game's `AuthContext` keeps the same user object when only the token was refreshed, so no screen reloads for nothing.
 - The suggestion form also saves its draft in this browser (cleared once the suggestion is sent), so even if the phone drops the tab from memory, the text is still there.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Robot check placement and speed (branch `fix/captcha-placement`)
+
+- The Cloudflare script is preloaded (`index.html`) and started at app start (`main.tsx`), so the check shows up sooner.
+- Welcome dialog: the check is now at the bottom, under both buttons. The check is shown at 80% size everywhere (sign-in, sign-up, forgot password, admin).
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

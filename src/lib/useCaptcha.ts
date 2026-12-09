@@ -5,6 +5,8 @@ export type CaptchaStatus = 'off' | 'loading' | 'ready' | 'error'
 
 const WIDGET_WIDTH = 300
 const WIDGET_HEIGHT = 65
+// Shown a little smaller than Cloudflare's normal size so it does not dominate the dialog.
+const MAX_SCALE = 0.8
 
 /**
  * A Turnstile check that stays visible in the page (put `slotRef` on an empty div where it should appear, for example
@@ -32,8 +34,8 @@ export function useCaptcha(key: string) {
       .then((api) => {
         const slot = slotRef.current
         if (cancelled || !slot) return
-        // The widget is 300 px wide; on a narrower dialog it is scaled down so it never overflows.
-        const scale = Math.min(1, slot.clientWidth / WIDGET_WIDTH || 1)
+        // The widget is 300 px wide; it is shown smaller, and smaller still on a narrow dialog so it never overflows.
+        const scale = Math.min(MAX_SCALE, slot.clientWidth / WIDGET_WIDTH || MAX_SCALE)
         slot.style.height = `${Math.round(WIDGET_HEIGHT * scale)}px`
         const inner = document.createElement('div')
         inner.style.transformOrigin = 'top center'
