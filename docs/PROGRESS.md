@@ -431,3 +431,8 @@
 - The hint button shows a `1/1` badge while a hint is ready, a green "إعلان" badge when an ad is needed (it opens the ad window, and the hint is revealed right after the ad), and is disabled with "انتهت التلميحات" at 3.
 - Check: run the migration, open a challenge, press hint (free), press again (ad window opens), finish the ad (a hint is revealed), repeat once, then the button is disabled.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Ad window wording works for any reward (branch `fix/ad-modal-generic`)
+
+- The ad window no longer mentions hearts: leaving says "you will not get the reward" and the button is "اخرج دون مكافأة", so it fits hearts and hints alike. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

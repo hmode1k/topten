@@ -179,7 +179,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
             } catch (error) {
               rewardClaimed = false
               setClaiming(false)
-              setRewardError(friendlyError(error, 'تعذّر إضافة القلب.'))
+              setRewardError(friendlyError(error, 'تعذّر احتساب المكافأة.'))
               finish('unavailable')
             }
           }
@@ -252,7 +252,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
             role="dialog"
           >
             <h2 id="ad-leave-title">هل تريد الخروج؟</h2>
-            <p id="ad-leave-body">إذا خرجت الآن من الإعلان فلن تحصل على القلب.</p>
+            <p id="ad-leave-body">إذا خرجت الآن من الإعلان فلن تحصل على المكافأة.</p>
             <button
               autoFocus
               className="pixel-button pixel-button--play leave-confirm__button"
@@ -266,7 +266,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
               onClick={onClose}
               type="button"
             >
-              اخرج دون قلب
+              اخرج دون مكافأة
             </button>
           </section>
         </div>
