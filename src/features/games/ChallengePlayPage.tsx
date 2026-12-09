@@ -3,6 +3,7 @@ import BottomNavigation, { type AppPage } from '../../components/BottomNavigatio
 import type { GameCategory, GameChallenge, ChallengeResult } from './data'
 import ChallengeAnswerSlots from './components/ChallengeAnswerSlots'
 import ChallengeAttempts from './components/ChallengeAttempts'
+import ChallengeHintButton from './components/ChallengeHintButton'
 import ChallengeWrongGuesses from './components/ChallengeWrongGuesses'
 import ChallengeGuessInput, { type GuessResult } from './components/ChallengeGuessInput'
 import GamesHeader from './components/GamesHeader'
@@ -169,7 +170,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   }
 
   // Reveals one random answer. For now it is unlimited and free; later it will need an ad and be capped per game.
-  async function useHint() {
+  async function handleHint() {
     if (hintBusy || outcome !== null || restarting) return
     setHintBusy(true)
     setHintError('')
@@ -248,7 +249,10 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
             <span aria-hidden="true">›</span>
           </button>
         </div>
-        <ChallengeAttempts strikes={strikes} />
+        <ChallengeAttempts
+          hint={<ChallengeHintButton busy={hintBusy} disabled={outcome !== null || restarting} onClick={() => void handleHint()} />}
+          strikes={strikes}
+        />
         <ChallengeAnswerSlots answers={answers} />
         <ChallengeGuessInput
           prompt={challenge.description}
@@ -256,21 +260,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
           onGuess={submitGuess}
         />
         <div className="challenge-extras">
-          <button
-            className="challenge-hint"
-            disabled={outcome !== null || restarting || hintBusy}
-            onClick={() => void useHint()}
-            type="button"
-          >
-            <svg aria-hidden="true" height="16" shapeRendering="crispEdges" viewBox="0 0 8 8" width="16">
-              <rect fill="#ffe27a" height="1" width="4" x="2" y="0" />
-              <rect fill="#ffe27a" height="3" width="6" x="1" y="1" />
-              <rect fill="#ffe27a" height="1" width="4" x="2" y="4" />
-              <rect fill="#cbbbf0" height="1" width="2" x="3" y="5" />
-              <rect fill="#cbbbf0" height="1" width="2" x="3" y="6" />
-            </svg>
-            <span>{hintBusy ? 'لحظة…' : 'تلميح'}</span>
-          </button>
+          <ChallengeHintButton busy={hintBusy} disabled={outcome !== null || restarting} onClick={() => void handleHint()} />
           <ChallengeWrongGuesses guesses={wrongGuesses} />
         </div>
         {hintError && <p className="challenge-guess__error" role="alert">{hintError}</p>}

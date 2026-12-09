@@ -414,3 +414,8 @@
 
 - A "تلميح" button on the playing screen reveals one random answer that was not found yet. The server picks it (`reveal_hint`, migration `202612070017_hints.sql`, run by hand), so answers are never sent early. A revealed answer counts as found, so the last hints can win the run. Unlimited and free for now; `hints_used` is counted per run, ready for the ad requirement and the cap of about 3.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## PC playing screen layout (branch `feat/pc-play-layout`)
+
+- PC (width over 600px): the bottom navigation is back; the answer slots, header and attempts box are a bit shorter so the guess box and the wrong guesses show fully; the hint button now sits inside the attempts box, at the far end, with the "المحاولات" label right before the strike markers. On a phone the hint button stays beside the wrong guesses. New `ChallengeHintButton.tsx`.
+- Not run (skipped at the user's request): lint, typecheck, tests, build. No SQL.
