@@ -13,6 +13,12 @@ type AuthContextValue = {
   continueAsGuest: () => Promise<void>
 }
 
+function sameUser(a: User | null, b: User | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return a.id === b.id && a.updated_at === b.updated_at && a.is_anonymous === b.is_anonymous && a.email === b.email
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,7 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session: Session | null) => {
       if (event === 'PASSWORD_RECOVERY') setRecoveryStarted(true)
       if (event === 'SIGNED_OUT') setRecoveryStarted(false)
-      setUser(session?.user ?? null)
+      // Refreshing the token (for example when the tab is opened again) hands over a new object for the same
+      // person; keep the old one so screens do not reload for nothing.
+      setUser((previous) => sameUser(previous, session?.user ?? null) ? previous : session?.user ?? null)
       setLoading(false)
     })
 

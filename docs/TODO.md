@@ -82,5 +82,5 @@ Tick the box when an item is merged to `main`.
 
 ## Bugs
 
-- [ ] B1. **The admin dashboard refreshes when you change browser tab and come back,** which loses what you were typing or editing.
+- [x] B1. **The admin dashboard refreshes when you change browser tab and come back,** which loses what you were typing or editing.
 - [ ] B2. **The Cloudflare check (Turnstile) takes too long and appears in the wrong place.**

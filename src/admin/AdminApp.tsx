@@ -46,14 +46,18 @@ function AdminContent() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Coming back to the tab makes Supabase hand over a refreshed session object for the same person; only a
+  // different person (or signing out) should reset the page, otherwise whatever was being typed is lost.
+  const signedInUserId = session && !session.user.is_anonymous ? session.user.id : null
+
   useEffect(() => {
-    if (!session || session.user.is_anonymous) {
+    if (!signedInUserId) {
       setAccess('signed-out')
       return
     }
     setAccess('loading')
     checkIsAdmin().then((ok) => setAccess(ok ? 'admin' : 'denied')).catch(() => setAccess('denied'))
-  }, [session])
+  }, [signedInUserId])
 
   const reloadCategories = useCallback(async () => {
     try {

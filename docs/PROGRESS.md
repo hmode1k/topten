@@ -386,3 +386,10 @@
 - The bottom navigation on how to play now sits outside the scrolling area (same fix as the public profile).
 - `docs/TODO.md` has a new "Bugs" section (B1 admin dashboard reloads when switching tabs, B2 Cloudflare check slow and misplaced).
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Tab switch no longer loses what you typed (branch `fix/tab-refresh`)
+
+- Cause: coming back to the browser tab makes Supabase hand over a refreshed session object. The admin page treated that as a new sign-in, showed "loading" and threw away the open editor. It now only resets when the person actually changes or signs out.
+- The game's `AuthContext` keeps the same user object when only the token was refreshed, so no screen reloads for nothing.
+- The suggestion form also saves its draft in this browser (cleared once the suggestion is sent), so even if the phone drops the tab from memory, the text is still there.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

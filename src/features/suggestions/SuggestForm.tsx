@@ -8,6 +8,43 @@ const NEW_CATEGORY = 'new'
 // A category other players already suggested (not approved yet); the choice looks like 'suggested:<name>'.
 const SUGGESTED_PREFIX = 'suggested:'
 const ANSWER_COUNT = 10
+const DRAFT_KEY = 'topten-suggest-draft'
+
+type Draft = {
+  kind: SuggestionKind
+  title: string
+  description: string
+  categoryChoice: string | null
+  newCategoryName: string
+  showAnswers: boolean
+  answers: string[]
+  aliases: string[]
+  difficulty: ChallengeDifficulty
+}
+
+// The unsent suggestion is kept in this browser, so leaving the page (to check something elsewhere) does not lose it.
+function loadDraft(): Partial<Draft> {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY)
+    return raw ? (JSON.parse(raw) as Partial<Draft>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function saveDraft(draft: Draft | null) {
+  try {
+    if (draft) window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+    else window.localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    /* storage can be blocked; the form still works without it */
+  }
+}
+
+function listOf(value: unknown): string[] {
+  const list = Array.isArray(value) ? value.map((item) => (typeof item === 'string' ? item : '')) : []
+  return Array.from({ length: ANSWER_COUNT }, (_, index) => list[index] ?? '')
+}
 
 type SuggestFormProps = {
   categories: GameCategory[]
@@ -19,21 +56,34 @@ type SuggestFormProps = {
 /** The "suggest a challenge or a category" dialog (accounts only; guests see a different dialog). */
 function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
-  const [kind, setKind] = useState<SuggestionKind>('challenge')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [categoryChoice, setCategoryChoice] = useState<string | null>(null)
+  const [draft] = useState(loadDraft)
+  const [kind, setKind] = useState<SuggestionKind>(draft.kind === 'category' ? 'category' : 'challenge')
+  const [title, setTitle] = useState(typeof draft.title === 'string' ? draft.title : '')
+  const [description, setDescription] = useState(typeof draft.description === 'string' ? draft.description : '')
+  const [categoryChoice, setCategoryChoice] = useState<string | null>(typeof draft.categoryChoice === 'string' ? draft.categoryChoice : null)
   const [categoryQuery, setCategoryQuery] = useState('')
-  const [newCategoryName, setNewCategoryName] = useState('')
-  const [showAnswers, setShowAnswers] = useState(false)
-  const [answers, setAnswers] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
+  const [newCategoryName, setNewCategoryName] = useState(typeof draft.newCategoryName === 'string' ? draft.newCategoryName : '')
+  const [showAnswers, setShowAnswers] = useState(draft.showAnswers === true)
+  const [answers, setAnswers] = useState<string[]>(() => listOf(draft.answers))
   // Other accepted spellings for each answer, typed as one comma separated text per answer.
-  const [aliases, setAliases] = useState<string[]>(() => Array(ANSWER_COUNT).fill(''))
+  const [aliases, setAliases] = useState<string[]>(() => listOf(draft.aliases))
   const [suggestedCategories, setSuggestedCategories] = useState<string[]>([])
-  const [difficulty, setDifficulty] = useState<ChallengeDifficulty>('medium')
+  const [difficulty, setDifficulty] = useState<ChallengeDifficulty>(
+    draft.difficulty && draft.difficulty in difficultyLabels ? draft.difficulty : 'medium',
+  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+
+  // Save the draft as it is typed (and drop it once the suggestion was sent).
+  useEffect(() => {
+    if (sent) {
+      saveDraft(null)
+      return
+    }
+    const empty = !title && !description && !newCategoryName && answers.every((a) => !a) && aliases.every((a) => !a)
+    saveDraft(empty ? null : { kind, title, description, categoryChoice, newCategoryName, showAnswers, answers, aliases, difficulty })
+  }, [sent, kind, title, description, categoryChoice, newCategoryName, showAnswers, answers, aliases, difficulty])
 
   // Categories other players suggested also appear in the list, so the same one is not suggested again.
   useEffect(() => {
