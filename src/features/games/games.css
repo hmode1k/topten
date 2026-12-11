@@ -1258,3 +1258,14 @@
 .challenge-card.challenge-card--daily {
   min-height: calc(2 * clamp(12px, 1.6svh, 20px) + clamp(42px, 6svh, 64px) + 8px + 22px);
 }
+
+/* PC only: bigger headlines on the challenge cards and the category cards (phones are set in mobile.css). */
+@media (min-width: 601px) {
+  .challenge-card__copy h3 {
+    font-size: clamp(19px, 2.8svh, 30px);
+  }
+
+  .category-card__name {
+    font-size: clamp(18px, 2.9svh, 30px);
+  }
+}

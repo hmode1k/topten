@@ -511,3 +511,8 @@
 
 - "عرض جميع الفئات" on the games page now opens the same searchable window as the suggestions page (`CategoryFilterDialog`, shared; it has a `showAllOption` switch, off here because the list already has its own "الكل" category). The old full page `AllCategoriesPage.tsx` was removed (its `.category-directory` CSS is now unused). Bigger two-column window on PC only. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Headline sizes in the games menu (branch `fix/headline-sizes`)
+
+- Challenge card titles and category card names: a bit bigger on PC (over 600px wide, `games.css`) and a bit smaller on phones (`mobile.css`: 15px and 14px). No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
