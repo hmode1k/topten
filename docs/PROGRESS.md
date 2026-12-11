@@ -484,3 +484,7 @@
 
 - The filter row now shows "الكل", the first 3 categories (a chosen category outside them takes the first place) and the "كل الفئات" button. The list window has a search box and, on PC only (width over 600px), is wider with two columns; phones keep the normal dialog. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## "All" before daily in the games menu (branch `fix/all-before-daily`)
+
+- The order is now "الكل", then the daily category, then the others (one line in `arrangeCategories`, `GamesPage.tsx`). No SQL.

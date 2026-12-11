@@ -24,13 +24,13 @@ const DAILY_FALLBACK_CATEGORY: GameCategory = { id: DAILY_CATEGORY_ID, name: 'ا
 const ALL_CATEGORY: GameCategory = { id: ALL_CATEGORY_ID, name: 'الكل' }
 
 /**
- * The menu order: the daily category is pinned first, then "all" (every challenge, newest first), then the rest.
+ * The menu order: "all" (every challenge, newest first) first, then the daily category (pinned), then the rest.
  * The rest keep the database order for now; later they can be ordered by trending or new.
  */
 function arrangeCategories(rows: GameCategory[]): GameCategory[] {
   const daily = rows.filter((category) => category.id === DAILY_CATEGORY_ID)
   const others = rows.filter((category) => category.id !== DAILY_CATEGORY_ID)
-  return [...daily, ALL_CATEGORY, ...others]
+  return [ALL_CATEGORY, ...daily, ...others]
 }
 
 type GamesPageProps = {
