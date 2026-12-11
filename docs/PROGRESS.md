@@ -445,3 +445,9 @@
 
 - One global rule in `src/index.css`: thin scroll bars with a purple thumb (`#4c2d94`) on a transparent track, on every page, dialog, list and the admin. Uses the standard `scrollbar-width` / `scrollbar-color` (Firefox, Chrome 121+, Edge, Safari 18.2+) and falls back to `::-webkit-scrollbar` rules (8px, rounded, lighter on hover) for older Chrome/Safari. The green override in `games.css` was removed so all pages match. On phones, scroll bars are overlay and mostly hidden by the system; the style applies where the browser shows them. No SQL.
 - Item 38 ticked. Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Category suggested through a challenge is its own suggestion (branch `fix/category-suggestions`)
+
+- When a player suggests a challenge with a NEW category, that category now also appears in the "categories" tab as its own suggestion, so players vote on it independently of the challenge. Done on the server with a trigger (migration `202612070019_category_from_challenge.sql`); it also adds the missing category suggestions for challenges already waiting, and closes a waiting category suggestion as approved when a category with that name is created (by approving it, or by approving a challenge that brought it). The extra row has no `author_id`, so it does not count toward the author's 5-per-day limit; the author's name still shows. No app code changed.
+- Known small side effect: because the row has no author id, the author can also vote on it.
+- Item 40 done. Items 39 (category selection in the form) still needs details. Not run (skipped at the user's request): lint, typecheck, tests, build.
