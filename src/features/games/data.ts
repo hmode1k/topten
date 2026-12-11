@@ -14,6 +14,8 @@ export type GameChallenge = {
   difficulty: ChallengeDifficulty
   difficultyLabel: string
   result?: ChallengeResult
+  /** True for a recently added challenge (never for a daily one): shown with a green "new" tag. */
+  isNew?: boolean
   /** The day (YYYY-MM-DD, Damascus time) a daily challenge belongs to. */
   dailyDate?: string
   /** True for today's daily challenge: it can be played only once, so there is no retry. */

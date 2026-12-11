@@ -20,6 +20,7 @@ function ChallengeCard({ challenge, onSelect, disabled = false }: ChallengeCardP
       onClick={() => onSelect(challenge)}
     >
       <ChallengeNumberBadge result={challenge.result} />
+      {challenge.isNew && <span className="challenge-card__new">جديد</span>}
       <div className="challenge-card__copy">
         <h3>{challenge.title}</h3>
         <p>{challenge.description}</p>

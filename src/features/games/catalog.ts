@@ -9,6 +9,9 @@ import {
   type GameChallenge,
 } from './data'
 
+/** How many days a challenge keeps the green "new" tag after it was added. */
+const NEW_CHALLENGE_DAYS = 3
+
 type ChallengeCatalogRow = {
   id: string
   category_id: string
@@ -16,6 +19,7 @@ type ChallengeCatalogRow = {
   description: string
   difficulty: ChallengeDifficulty
   daily_date: string | null
+  created_at: string
 }
 
 type TodayChallengeResponse = {
@@ -77,7 +81,7 @@ export async function fetchPublishedCategories(): Promise<GameCategory[]> {
 export async function fetchPublishedChallenges(categoryId: string): Promise<GameChallenge[]> {
   let query = supabase
     .from('challenges')
-    .select('id, category_id, title, description, difficulty, daily_date')
+    .select('id, category_id, title, description, difficulty, daily_date, created_at')
     .eq('is_published', true)
 
   if (categoryId === ALL_CATEGORY_ID) {
@@ -98,6 +102,7 @@ export async function fetchPublishedChallenges(categoryId: string): Promise<Game
     difficulty: row.difficulty,
     difficultyLabel: difficultyLabels[row.difficulty],
     dailyDate: row.daily_date ?? undefined,
+    isNew: !row.daily_date && Date.now() - new Date(row.created_at).getTime() < NEW_CHALLENGE_DAYS * 24 * 60 * 60 * 1000,
   }))
 }
 

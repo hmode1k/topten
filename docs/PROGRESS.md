@@ -488,3 +488,8 @@
 ## "All" before daily in the games menu (branch `fix/all-before-daily`)
 
 - The order is now "الكل", then the daily category, then the others (one line in `arrangeCategories`, `GamesPage.tsx`). No SQL.
+
+## Green "new" tag on recent challenges (branch `feat/new-tag`)
+
+- A green "جديد" tag shows under the number badge on challenges added in the last 3 days (`NEW_CHALLENGE_DAYS` in `catalog.ts`, counted from `created_at`, which for approved suggestions is the approval time). Daily challenges never get it. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
