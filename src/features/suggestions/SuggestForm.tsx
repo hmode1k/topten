@@ -62,6 +62,8 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
   const [description, setDescription] = useState(typeof draft.description === 'string' ? draft.description : '')
   const [categoryChoice, setCategoryChoice] = useState<string | null>(typeof draft.categoryChoice === 'string' ? draft.categoryChoice : null)
   const [categoryQuery, setCategoryQuery] = useState('')
+  // The category list is a drop-down: it opens when the field is tapped and closes after a choice.
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState(typeof draft.newCategoryName === 'string' ? draft.newCategoryName : '')
   const [showAnswers, setShowAnswers] = useState(draft.showAnswers === true)
   const [answers, setAnswers] = useState<string[]>(() => listOf(draft.answers))
@@ -98,6 +100,20 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
     const query = categoryQuery.trim().toLowerCase()
     return query ? suggestedCategories.filter((name) => name.toLowerCase().includes(query)) : suggestedCategories
   }, [suggestedCategories, categoryQuery])
+
+  const selectedCategoryLabel = useMemo(() => {
+    if (categoryChoice === null) return ''
+    if (categoryChoice === NEW_CATEGORY) return '+ فئة جديدة'
+    if (categoryChoice.startsWith(SUGGESTED_PREFIX)) return categoryChoice.slice(SUGGESTED_PREFIX.length)
+    return categories.find((category) => category.id === categoryChoice)?.name ?? ''
+  }, [categoryChoice, categories])
+
+  function chooseCategory(choice: string) {
+    setCategoryChoice(choice)
+    setCategoryQuery('')
+    setPickerOpen(false)
+    setError('')
+  }
 
   const filteredCategories = useMemo(() => {
     const query = categoryQuery.trim().toLowerCase()
@@ -219,20 +235,35 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                 <>
                   <label htmlFor="suggest-category-search">الفئة</label>
                   <input
+                    aria-controls="suggest-category-list"
+                    aria-expanded={pickerOpen}
                     autoComplete="off"
                     id="suggest-category-search"
-                    onChange={(event) => setCategoryQuery(event.target.value)}
-                    placeholder="ابحث عن فئة…"
-                    type="search"
-                    value={categoryQuery}
+                    onBlur={() => { setPickerOpen(false); setCategoryQuery('') }}
+                    onChange={(event) => { setCategoryQuery(event.target.value); setPickerOpen(true) }}
+                    onClick={() => setPickerOpen(true)}
+                    onFocus={() => setPickerOpen(true)}
+                    onKeyDown={(event) => { if (event.key === 'Escape' && pickerOpen) { event.stopPropagation(); setPickerOpen(false) } }}
+                    placeholder={selectedCategoryLabel || 'اختر فئة أو ابحث عن فئة…'}
+                    role="combobox"
+                    type="text"
+                    value={pickerOpen ? categoryQuery : selectedCategoryLabel}
                   />
-                  <div aria-label="الفئات" className="suggest-categories" role="listbox">
+                  {pickerOpen && (
+                  // Pressing an option must not blur the field first, or the list would close before the click lands.
+                  <div
+                    aria-label="الفئات"
+                    className="suggest-categories"
+                    id="suggest-category-list"
+                    onMouseDown={(event) => event.preventDefault()}
+                    role="listbox"
+                  >
                     {filteredCategories.map((category) => (
                       <button
                         aria-selected={categoryChoice === category.id}
                         className={`suggest-categories__option${categoryChoice === category.id ? ' is-selected' : ''}`}
                         key={category.id}
-                        onClick={() => { setCategoryChoice(category.id); setError('') }}
+                        onClick={() => chooseCategory(category.id)}
                         role="option"
                         type="button"
                       >
@@ -244,7 +275,7 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                         aria-selected={categoryChoice === SUGGESTED_PREFIX + name}
                         className={`suggest-categories__option suggest-categories__option--suggested${categoryChoice === SUGGESTED_PREFIX + name ? ' is-selected' : ''}`}
                         key={SUGGESTED_PREFIX + name}
-                        onClick={() => { setCategoryChoice(SUGGESTED_PREFIX + name); setError('') }}
+                        onClick={() => chooseCategory(SUGGESTED_PREFIX + name)}
                         role="option"
                         type="button"
                       >
@@ -257,13 +288,14 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                     <button
                       aria-selected={categoryChoice === NEW_CATEGORY}
                       className={`suggest-categories__option suggest-categories__option--new${categoryChoice === NEW_CATEGORY ? ' is-selected' : ''}`}
-                      onClick={() => { setCategoryChoice(NEW_CATEGORY); setError('') }}
+                      onClick={() => chooseCategory(NEW_CATEGORY)}
                       role="option"
                       type="button"
                     >
                       + لم تجد فئتك؟ اقترحها
                     </button>
                   </div>
+                  )}
                   {categoryChoice === NEW_CATEGORY && (
                     <>
                       <label htmlFor="suggest-new-category">اسم الفئة الجديدة</label>

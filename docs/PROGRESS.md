@@ -451,3 +451,8 @@
 - When a player suggests a challenge with a NEW category, that category now also appears in the "categories" tab as its own suggestion, so players vote on it independently of the challenge. Done on the server with a trigger (migration `202612070019_category_from_challenge.sql`); it also adds the missing category suggestions for challenges already waiting, and closes a waiting category suggestion as approved when a category with that name is created (by approving it, or by approving a challenge that brought it). The extra row has no `author_id`, so it does not count toward the author's 5-per-day limit; the author's name still shows. No app code changed.
 - Known small side effect: because the row has no author id, the author can also vote on it.
 - Item 40 done. Items 39 (category selection in the form) still needs details. Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Category picker is a drop-down (branch `fix/category-picker-dropdown`)
+
+- In the suggest-a-challenge form the category list is no longer always shown. It is one field: tap it and the list opens (search by typing); choosing a category closes it and the field shows the choice ("+ فئة جديدة" for a new one, then the name field appears below). Closes on choosing, on leaving the field, or Escape. Only `SuggestForm.tsx` changed; no SQL.
+- Item 39 done. Not run (skipped at the user's request): lint, typecheck, tests, build.
