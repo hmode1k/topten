@@ -462,3 +462,9 @@
 - The whole app (and the admin headings) now uses Cairo, a clean and very readable Arabic and Latin font with bold weights, instead of the pixel font Handjet. It is loaded from Google Fonts in `index.html`; the CSS variable `--font-pixel` kept its name and now points to Cairo, so no other rule changed. The pixel art (icons, borders, mascot) is untouched. The legal pages (`/privacy.html`, `/terms.html`) have their own style and were not changed. No SQL.
 - Cairo letters are a bit bigger and taller than Handjet, so check tight spots on a phone (answer slots, buttons, the hint button, the nav bar, the leaderboard rows) and tell me what to adjust. To try another font, change the family in `index.html` and the variable in `src/index.css`.
 - Item 41 done. Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Green "check your email" notice, no custom Turnstile notice (branch `fix/auth-notice-color`)
+
+- "Account created, check your email" and "we sent a confirmation link" now show in green (`.auth-error--success`) instead of red; real errors stay red.
+- The "verification is taking longer than usual, try again" notice was removed everywhere (sign-in dialog, admin login, `useCaptcha`, CSS). Only Cloudflare's own messages remain; the script still quietly retries loading in the background. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

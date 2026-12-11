@@ -632,6 +632,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Good news in the same box (account created, check your email): green instead of red. */
+.auth-error--success {
+  background: #cdf5dc;
+  color: #0e4326;
+}
+
 /* A text-style button, for example "forgot password?" under the login button. */
 .auth-link {
   display: block;

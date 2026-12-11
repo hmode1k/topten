@@ -19,6 +19,14 @@ const MAX_DISPLAY_NAME_LENGTH = 20
 const ACCEPT_TERMS_ERROR = 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب.'
 
 // Supabase limits how often the same address can be sent an email.
+// These two are good news, not errors: they are shown in green.
+const ACCOUNT_CREATED_MESSAGE = 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل.'
+const CONFIRM_LINK_SENT_MESSAGE = 'أرسلنا رابط تأكيد إلى بريدك الإلكتروني. افتحه لإكمال تسجيل حسابك.'
+
+function noticeClass(message: string): string {
+  return message === ACCOUNT_CREATED_MESSAGE || message === CONFIRM_LINK_SENT_MESSAGE ? 'auth-error auth-error--success' : 'auth-error'
+}
+
 function resetErrorMessage(error: AuthError): string {
   if (isNetworkError(error)) return NETWORK_ERROR_MESSAGE
   if (/captcha/i.test(error.message)) return CAPTCHA_ERROR_MESSAGE
@@ -39,7 +47,7 @@ function accountErrorMessage(error: AuthError): string {
 }
 
 type CaptchaSlotProps = {
-  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus; stalled: boolean; retry: () => void }
+  captcha: { slotRef: RefObject<HTMLDivElement | null>; status: CaptchaStatus }
 }
 
 /** Where the "are you a robot" check shows (nothing when Turnstile is not set up). */
@@ -48,12 +56,6 @@ function CaptchaSlot({ captcha }: CaptchaSlotProps) {
   return (
     <div className="captcha-slot-wrap">
       <div aria-label="التحقق من أنك لست روبوت" className="captcha-slot" ref={captcha.slotRef} />
-      {captcha.stalled && (
-        <p className="captcha-stalled" role="status">
-          التحقق يستغرق وقتاً أطول من المعتاد. تأكد من اتصالك بالإنترنت، ثم{' '}
-          <button className="auth-link" onClick={captcha.retry} type="button">حاول مجدداً</button>
-        </p>
-      )}
     </div>
   )
 }
@@ -132,10 +134,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
     if (response.error) {
       setError(accountErrorMessage(response.error))
     } else if (mode === 'sign-up' && !isGuest && !('session' in response.data && response.data.session)) {
-      setError('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لإكمال التسجيل.')
+      setError(ACCOUNT_CREATED_MESSAGE)
     } else if (mode === 'sign-up' && isGuest && response.data.user?.new_email) {
       // Upgrading a guest: the email only becomes active after the player opens the confirmation link.
-      setError('أرسلنا رابط تأكيد إلى بريدك الإلكتروني. افتحه لإكمال تسجيل حسابك.')
+      setError(CONFIRM_LINK_SENT_MESSAGE)
     }
     setBusy(false)
   }
@@ -248,7 +250,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
                   value={email}
                 />
                 <CaptchaSlot captcha={captcha} />
-                {error && <p aria-live="polite" className="auth-error">{error}</p>}
+                {error && <p aria-live="polite" className={noticeClass(error)}>{error}</p>}
                 <button className="auth-primary" disabled={busy || captchaPending} type="submit">
                   {busy ? 'لحظة من فضلك…' : captchaPending ? 'جارٍ التحقق…' : 'أرسل الرابط'}
                 </button>
@@ -346,7 +348,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
                 </label>
               )}
               {captchaKey && <CaptchaSlot captcha={captcha} />}
-              {error && <p aria-live="polite" className="auth-error">{error}</p>}
+              {error && <p aria-live="polite" className={noticeClass(error)}>{error}</p>}
               <button className="auth-primary" disabled={busy || (captchaKey !== '' && captchaPending)} type="submit">
                 {busy ? 'لحظة من فضلك…' : captchaKey !== '' && captchaPending ? 'جارٍ التحقق…' : mode === 'sign-in' ? 'دخول' : 'إنشاء حساب'}
               </button>
@@ -368,7 +370,7 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
             )}
           </>
         )}
-        {error && view === 'welcome' && <p aria-live="polite" className="auth-error">{error}</p>}
+        {error && view === 'welcome' && <p aria-live="polite" className={noticeClass(error)}>{error}</p>}
       </section>
     </div>
   )
