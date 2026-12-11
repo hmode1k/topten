@@ -456,3 +456,9 @@
 
 - In the suggest-a-challenge form the category list is no longer always shown. It is one field: tap it and the list opens (search by typing); choosing a category closes it and the field shows the choice ("+ فئة جديدة" for a new one, then the name field appears below). Closes on choosing, on leaving the field, or Escape. Only `SuggestForm.tsx` changed; no SQL.
 - Item 39 done. Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## New font: Cairo (branch `feat/new-font`)
+
+- The whole app (and the admin headings) now uses Cairo, a clean and very readable Arabic and Latin font with bold weights, instead of the pixel font Handjet. It is loaded from Google Fonts in `index.html`; the CSS variable `--font-pixel` kept its name and now points to Cairo, so no other rule changed. The pixel art (icons, borders, mascot) is untouched. The legal pages (`/privacy.html`, `/terms.html`) have their own style and were not changed. No SQL.
+- Cairo letters are a bit bigger and taller than Handjet, so check tight spots on a phone (answer slots, buttons, the hint button, the nav bar, the leaderboard rows) and tell me what to adjust. To try another font, change the family in `index.html` and the variable in `src/index.css`.
+- Item 41 done. Not run (skipped at the user's request): lint, typecheck, tests, build.

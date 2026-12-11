@@ -47,7 +47,7 @@ Tick the box when an item is merged to `main`.
 - [x] 38. **Fix the scroll bars everywhere.** (Done: slim dark global style in `src/index.css`.) Check every page and dialog on phone and PC (home, games, play screen, profile, public profile, leaderboard, how to play, suggestions, settings and other dialogs, admin) for ugly, doubled, missing or wrongly placed scroll bars, and make them consistent.
 - [x] 39. **Fix the category selection in the suggestion box.** (Done: the list is now a drop-down that opens when the field is tapped.)
 - [x] 40. **Fix the suggested category not showing up through a challenge.** (Done: migration `202612070019`.) A category suggested together with a challenge does not appear. (Details to confirm: where it should appear, the admin review list or the suggestions form.)
-- [ ] 41. **Change the font.** (Details to confirm: which font, and where: the whole app, Arabic text only, or the pixel headings.)
+- [x] 41. **Change the font.** (Done: Cairo everywhere; one place to change, see `docs/PROGRESS.md`.)
 
 ## Notes
 

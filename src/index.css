@@ -1,6 +1,6 @@
 :root {
-  /* One pixel font for Arabic and English (Handjet, loaded in index.html); the rest is the fallback. */
-  --font-pixel: "Handjet", Tahoma, Arial, sans-serif;
+  /* One readable font for Arabic and English (Cairo, loaded in index.html); the rest is the fallback. The variable keeps its old name so no other rule changes. */
+  --font-pixel: "Cairo", Tahoma, Arial, sans-serif;
   font-family: var(--font-pixel);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
