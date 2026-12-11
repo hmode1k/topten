@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase'
 import {
+  ALL_CATEGORY_ID,
   DAILY_CATEGORY_ID,
   difficultyLabels,
   type ChallengeDifficulty,
@@ -74,13 +75,18 @@ export async function fetchPublishedCategories(): Promise<GameCategory[]> {
 }
 
 export async function fetchPublishedChallenges(categoryId: string): Promise<GameChallenge[]> {
-  const { data, error } = await supabase
+  let query = supabase
     .from('challenges')
     .select('id, category_id, title, description, difficulty, daily_date')
-    .eq('category_id', categoryId)
     .eq('is_published', true)
-    .order('sort_order', { ascending: true })
-    .order('title', { ascending: true })
+
+  if (categoryId === ALL_CATEGORY_ID) {
+    // Every challenge, newest first. The past daily challenges stay in their own category.
+    query = query.is('daily_date', null).order('created_at', { ascending: false }).order('title', { ascending: true })
+  } else {
+    query = query.eq('category_id', categoryId).order('sort_order', { ascending: true }).order('title', { ascending: true })
+  }
+  const { data, error } = await query
 
   if (error) throw new Error(error.message)
   const rows = (data ?? []) as ChallengeCatalogRow[]

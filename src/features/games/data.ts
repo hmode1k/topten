@@ -21,6 +21,8 @@ export type GameChallenge = {
 }
 
 export const DAILY_CATEGORY_ID = 'daily'
+/** A list-only category (not in the database) that shows every challenge, newest first. */
+export const ALL_CATEGORY_ID = 'all'
 
 /** Formats a daily challenge's date (YYYY-MM-DD) for display. The date has no time zone, so it is read as UTC. */
 export function formatDailyDate(date: string): string {

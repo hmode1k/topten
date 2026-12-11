@@ -16,11 +16,22 @@ import {
 import { abandonChallengeRun, claimAdReward } from '../hearts/api'
 import { useHearts } from '../hearts/HeartsContext'
 import { friendlyError } from '../../lib/errors'
-import { DAILY_CATEGORY_ID, type ChallengeResult, type GameCategory, type GameChallenge } from './data'
+import { ALL_CATEGORY_ID, DAILY_CATEGORY_ID, type ChallengeResult, type GameCategory, type GameChallenge } from './data'
 import './games.css'
 
 // Used for the play screen's header when the daily challenge opens before the categories have loaded.
 const DAILY_FALLBACK_CATEGORY: GameCategory = { id: DAILY_CATEGORY_ID, name: 'التحديات اليومية' }
+const ALL_CATEGORY: GameCategory = { id: ALL_CATEGORY_ID, name: 'الكل' }
+
+/**
+ * The menu order: the daily category is pinned first, then "all" (every challenge, newest first), then the rest.
+ * The rest keep the database order for now; later they can be ordered by trending or new.
+ */
+function arrangeCategories(rows: GameCategory[]): GameCategory[] {
+  const daily = rows.filter((category) => category.id === DAILY_CATEGORY_ID)
+  const others = rows.filter((category) => category.id !== DAILY_CATEGORY_ID)
+  return [...daily, ALL_CATEGORY, ...others]
+}
 
 type GamesPageProps = {
   onNavigate: (page: AppPage) => void
@@ -72,11 +83,12 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     fetchPublishedCategories()
       .then((rows) => {
         if (!current) return
-        setCategories(rows)
+        const arranged = arrangeCategories(rows)
+        setCategories(arranged)
         setSelectedCategoryId((selectedId) =>
-          selectedId && rows.some((category) => category.id === selectedId)
+          selectedId && arranged.some((category) => category.id === selectedId)
             ? selectedId
-            : rows[0]?.id ?? null,
+            : ALL_CATEGORY_ID,
         )
       })
       .catch((error: unknown) => {
