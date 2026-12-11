@@ -10,13 +10,13 @@ type CategorySelectorProps = {
   onSelectCategory: (categoryId: string) => void
 }
 
-/** The categories to show: the first few, except that a selected category outside them is shown first. */
+/** The categories to show: the first few, except that a selected category outside them takes the last place. */
 function visibleCategories(categories: GameCategory[], selectedCategoryId: string): GameCategory[] {
   const firstFew = categories.slice(0, MAX_VISIBLE_CATEGORIES)
   const selected = categories.find((category) => category.id === selectedCategoryId)
   if (!selected || firstFew.includes(selected)) return firstFew
   const others = categories.filter((category) => category.id !== selected.id)
-  return [selected, ...others.slice(0, MAX_VISIBLE_CATEGORIES - 1)]
+  return [...others.slice(0, MAX_VISIBLE_CATEGORIES - 1), selected]
 }
 
 function CategorySelector({ categories, selectedCategoryId, onSelectCategory }: CategorySelectorProps) {

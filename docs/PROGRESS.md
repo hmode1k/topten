@@ -498,3 +498,7 @@
 
 - Daily challenge cards get the class `challenge-card--daily` and a minimum height that fits top padding + badge + gap + the date line, so the date sits below the badge instead of running into it (separate value on phones in `mobile.css`). No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Chosen category takes the last slot (branch `fix/selected-category-last`)
+
+- In the games menu, a category picked from the full list (not one of the first four) now appears in the last slot of the row instead of the first, so the pinned all / daily cards stay in place. One line in `CategorySelector.tsx`. No SQL.
