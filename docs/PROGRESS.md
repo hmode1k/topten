@@ -468,3 +468,8 @@
 - "Account created, check your email" and "we sent a confirmation link" now show in green (`.auth-error--success`) instead of red; real errors stay red.
 - The "verification is taking longer than usual, try again" notice was removed everywhere (sign-in dialog, admin login, `useCaptcha`, CSS). Only Cloudflare's own messages remain; the script still quietly retries loading in the background. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Suggestions: category filter without sideways scroll (branch `feat/suggestion-category-filter`)
+
+- The category filter row no longer scrolls sideways. It shows "الكل", the chosen category (if any) and a new "كل الفئات" button that opens a window listing every category (new `CategoryFilterDialog.tsx`); picking one filters the list and closes the window. Chips wrap instead of scrolling. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

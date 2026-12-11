@@ -15,6 +15,7 @@ import {
   type SuggestionSort,
   type VoteValue,
 } from './api'
+import CategoryFilterDialog from './CategoryFilterDialog'
 import GuestNeedsAccountDialog from './GuestNeedsAccountDialog'
 import SuggestForm from './SuggestForm'
 import SuggestionCard from './SuggestionCard'
@@ -44,6 +45,7 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
   const [showForm, setShowForm] = useState(false)
   const [showGuestDialog, setShowGuestDialog] = useState(false)
   const [showAuth, setShowAuth] = useState(false)
+  const [showCategoryList, setShowCategoryList] = useState(false)
 
   // The "daily" category only holds scheduled daily challenges, so nobody suggests into it.
   useEffect(() => {
@@ -116,6 +118,8 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
     else setShowForm(true)
   }
 
+  const selectedCategory = categories.find((category) => category.id === categoryId) ?? null
+
   return (
     <main className="games-page suggestions-page" lang="ar" dir="rtl">
       <div className="games-page__content suggestions-page__content">
@@ -170,17 +174,14 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
             >
               الكل
             </button>
-            {categories.map((category) => (
-              <button
-                aria-pressed={categoryId === category.id}
-                className={`suggest-chip${categoryId === category.id ? ' is-selected' : ''}`}
-                key={category.id}
-                onClick={() => setCategoryId(category.id)}
-                type="button"
-              >
-                {category.name}
+            {selectedCategory && (
+              <button aria-pressed className="suggest-chip is-selected" onClick={() => setShowCategoryList(true)} type="button">
+                {selectedCategory.name}
               </button>
-            ))}
+            )}
+            <button className="suggest-chip suggest-chip--all" onClick={() => setShowCategoryList(true)} type="button">
+              كل الفئات
+            </button>
           </nav>
         )}
 
@@ -229,6 +230,14 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
           categories={categories}
           onClose={() => setShowForm(false)}
           onSubmitted={() => { setSort('new'); setKind('challenge'); setCategoryId(null); setReloadKey((key) => key + 1) }}
+        />
+      )}
+      {showCategoryList && (
+        <CategoryFilterDialog
+          categories={categories}
+          onClose={() => setShowCategoryList(false)}
+          onSelect={(id) => { setCategoryId(id); setShowCategoryList(false) }}
+          selectedId={categoryId}
         />
       )}
       {showGuestDialog && !showAuth && (

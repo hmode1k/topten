@@ -55,14 +55,20 @@
   outline-offset: 2px;
 }
 
-/* One line of category chips that scrolls sideways. */
+/* The category filter: "all", the chosen category and a button for the full list. It never scrolls sideways. */
 .suggest-chips {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 6px;
   padding-block-end: 6px;
-  overflow-x: auto;
 }
+
+.suggest-chips .suggest-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.suggest-chip--all { color: #ffe27a; }
+
+/* The list in the "all categories" window. */
+.suggest-categories--tall { max-height: min(55svh, 420px); }
 
 .suggestion-list {
   display: flex;
