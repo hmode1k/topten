@@ -436,3 +436,7 @@
 
 - The ad window no longer mentions hearts: leaving says "you will not get the reward" and the button is "اخرج دون مكافأة", so it fits hearts and hints alike. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## To-do list update (branch `docs/todo-more-items`)
+
+- Added items 38 to 41 (scroll bars everywhere, suggestion box category selection, suggested category not showing up through a challenge, change the font) and turned all the suggestions into items 42 to 48. Docs only, no code, no SQL.

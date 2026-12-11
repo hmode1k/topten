@@ -44,6 +44,10 @@ Tick the box when an item is merged to `main`.
 - [x] 34. **Show wrong answers on the challenge playing screen.** Display the wrong guesses the player already tried (and the strike count) so they can see what they used.
 - [x] 35. **Hint button.** Done: 1 free hint per game, then up to 2 more by watching a rewarded ad (hard cap 3), enforced in `reveal_hint` and `claim_ad_hint` (migration `202612070018`). The button shows `1/1` when a hint is ready and a green "إعلان" badge when an ad is needed.
 - [x] 37. **Let players change their username.** Needs a server-side rule (length, allowed characters, uniqueness, maybe a cooldown) and an edit field on the profile.
+- [ ] 38. **Fix the scroll bars everywhere.** Check every page and dialog on phone and PC (home, games, play screen, profile, public profile, leaderboard, how to play, suggestions, settings and other dialogs, admin) for ugly, doubled, missing or wrongly placed scroll bars, and make them consistent.
+- [ ] 39. **Fix the category selection in the suggestion box.** (Details to confirm: what exactly is wrong with it.)
+- [ ] 40. **Fix the suggested category not showing up through a challenge.** A category suggested together with a challenge does not appear. (Details to confirm: where it should appear, the admin review list or the suggestions form.)
+- [ ] 41. **Change the font.** (Details to confirm: which font, and where: the whole app, Arabic text only, or the pixel headings.)
 
 ## Notes
 
@@ -70,15 +74,15 @@ Tick the box when an item is merged to `main`.
 - [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
 - [ ] 36. **Share button for profiles.** Profiles already have links (`/user/<number>`); what is left is a share / copy-link button on a profile (and maybe a share card).
 
-## Suggestions (not approved yet, for the owner to pick)
+## Added from the suggestions (approved by the owner)
 
-- **Report a problem / contact button** inside the game, so players can tell you about wrong answers or bugs.
-- **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
-- **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
-- **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.
-- **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
-- **Tutorial or first-time hint** explaining how the game works on the first visit.
-- **Daily reminder / notifications** (later, once there is a stable player base).
+- [ ] 42. **Report a problem / contact button** inside the game, so players can tell you about wrong answers or bugs.
+- [ ] 43. **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
+- [ ] 44. **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
+- [ ] 45. **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.
+- [ ] 46. **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
+- [ ] 47. **Tutorial or first-time hint** explaining how the game works on the first visit.
+- [ ] 48. **Daily reminder / notifications** (later, once there is a stable player base).
 
 ## Bugs
 
