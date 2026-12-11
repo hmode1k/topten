@@ -1241,17 +1241,17 @@
    edge, the same width as the badge so it stays inside the card. */
 .challenge-card__new {
   position: absolute;
-  inset-block-start: calc(clamp(12px, 1.6svh, 20px) + clamp(42px, 6svh, 64px) + 6px);
-  inset-inline-start: clamp(12px, 1.8vw, 22px);
-  width: clamp(42px, 6svh, 64px);
+  inset-block-start: calc(clamp(12px, 1.6svh, 20px) + clamp(42px, 6svh, 64px) + 2px);
+  inset-inline-start: calc(clamp(12px, 1.8vw, 22px) + (clamp(42px, 6svh, 64px) - clamp(36px, 5svh, 54px)) / 2);
+  width: clamp(36px, 5svh, 54px);
   overflow: hidden;
   padding: 0 2px;
-  border: 2px dashed var(--games-green);
+  border: 1px dashed var(--games-green);
   background: rgb(66 220 127 / 16%);
   color: var(--games-green);
-  font-size: clamp(11px, 1.5svh, 13px);
+  font-size: clamp(9px, 1.3svh, 11px);
   font-weight: 900;
-  line-height: 1.35;
+  line-height: 1.25;
   text-align: center;
   white-space: nowrap;
 }

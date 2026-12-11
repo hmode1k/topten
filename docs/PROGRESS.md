@@ -520,3 +520,7 @@
 ## New tag restyled (branch `fix/new-tag-style`)
 
 - The "جديد" tag is now see-through green (16% fill) with a dashed green edge, exactly as wide as the number badge so it no longer sticks out of the card; on phones it follows the smaller 32px badge (`mobile.css`). No SQL.
+
+## New tag smaller and higher (branch `fix/new-tag-smaller`)
+
+- The "جديد" tag is smaller (narrower than the badge, 9 to 11px text, 1px dashed edge) and sits closer under the number badge (2px gap on PC, about 2px on phones), centered under it. No SQL.
