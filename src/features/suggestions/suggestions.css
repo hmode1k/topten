@@ -314,3 +314,27 @@
 .suggest-answer__aliases {
   font-size: 0.85em;
 }
+
+/* The "all categories" window: a search box, and a bigger window on PC (phones keep the normal dialog size). */
+.category-filter-dialog__search {
+  width: 100%;
+  min-height: 42px;
+  margin-block: 10px 8px;
+  padding: 6px 10px;
+  border: 3px solid #090515;
+  background: #1f1140;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+@media (min-width: 601px) {
+  .category-filter-dialog { width: min(100%, 620px); }
+  .category-filter-dialog .suggest-categories--tall {
+    max-height: min(60svh, 520px);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .category-filter-dialog .suggest-categories__empty { grid-column: 1 / -1; }
+}

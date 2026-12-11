@@ -479,3 +479,8 @@
 - Games menu order is now: the daily category (pinned first), "الكل" (new), then the other categories in the database order. "الكل" shows every published challenge ordered by release date (the `created_at` column), newest first, and is the category selected when the page opens. The past daily challenges are not mixed into "الكل" (they stay in the daily category). "الكل" is a list-only category made in the app, nothing in the database. The `arrangeCategories` function in `GamesPage.tsx` is the one place to change the order later (trending / new stats); `fetchPublishedChallenges` in `catalog.ts` is where per-challenge ordering would go. No SQL.
 - Note: challenges added at the same moment share the same release time, so their order among themselves is by title.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Suggestions filter: 3 categories and a search in the list window (branch `feat/suggest-filter-search`)
+
+- The filter row now shows "الكل", the first 3 categories (a chosen category outside them takes the first place) and the "كل الفئات" button. The list window has a search box and, on PC only (width over 600px), is wider with two columns; phones keep the normal dialog. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

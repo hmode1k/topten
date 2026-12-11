@@ -22,6 +22,8 @@ import SuggestionCard from './SuggestionCard'
 import '../games/games.css'
 import './suggestions.css'
 
+const VISIBLE_CATEGORIES = 3
+
 type SuggestionsPageProps = {
   onNavigate: (page: AppPage) => void
 }
@@ -118,7 +120,11 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
     else setShowForm(true)
   }
 
+  // A few categories are shown in the row; a chosen one outside them takes the first place. The rest are in the list window.
   const selectedCategory = categories.find((category) => category.id === categoryId) ?? null
+  const visibleCategories = selectedCategory && !categories.slice(0, VISIBLE_CATEGORIES).includes(selectedCategory)
+    ? [selectedCategory, ...categories.slice(0, VISIBLE_CATEGORIES - 1)]
+    : categories.slice(0, VISIBLE_CATEGORIES)
 
   return (
     <main className="games-page suggestions-page" lang="ar" dir="rtl">
@@ -174,11 +180,17 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
             >
               الكل
             </button>
-            {selectedCategory && (
-              <button aria-pressed className="suggest-chip is-selected" onClick={() => setShowCategoryList(true)} type="button">
-                {selectedCategory.name}
+            {visibleCategories.map((category) => (
+              <button
+                aria-pressed={categoryId === category.id}
+                className={`suggest-chip${categoryId === category.id ? ' is-selected' : ''}`}
+                key={category.id}
+                onClick={() => setCategoryId(category.id)}
+                type="button"
+              >
+                {category.name}
               </button>
-            )}
+            ))}
             <button className="suggest-chip suggest-chip--all" onClick={() => setShowCategoryList(true)} type="button">
               كل الفئات
             </button>
