@@ -493,3 +493,8 @@
 
 - A green "جديد" tag shows under the number badge on challenges added in the last 3 days (`NEW_CHALLENGE_DAYS` in `catalog.ts`, counted from `created_at`, which for approved suggestions is the approval time). Daily challenges never get it. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Daily card date no longer touches the number badge (branch `fix/daily-date-position`)
+
+- Daily challenge cards get the class `challenge-card--daily` and a minimum height that fits top padding + badge + gap + the date line, so the date sits below the badge instead of running into it (separate value on phones in `mobile.css`). No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

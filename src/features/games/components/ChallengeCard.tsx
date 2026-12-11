@@ -10,7 +10,7 @@ type ChallengeCardProps = {
 }
 
 function ChallengeCard({ challenge, onSelect, disabled = false }: ChallengeCardProps) {
-  const resultClass = challenge.result ? ` challenge-card--${challenge.result}` : ''
+  const resultClass = (challenge.result ? ` challenge-card--${challenge.result}` : '') + (challenge.dailyDate ? ' challenge-card--daily' : '')
 
   return (
     <button

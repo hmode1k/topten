@@ -97,6 +97,11 @@
     padding: 10px 12px;
   }
 
+  /* Daily cards: room for the date under the number box (10 + 32 + gap + date line + 10). */
+  .challenge-card.challenge-card--daily {
+    min-height: 86px;
+  }
+
   .challenge-card__badge {
     width: 32px;
     inset-block-start: 10px;
