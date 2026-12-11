@@ -113,6 +113,14 @@
     padding-inline-start: 48px;
   }
 
+  /* The "new" tag follows the smaller number box (32px wide, 10px from the corner). */
+  .challenge-card__new {
+    inset-block-start: 48px;
+    inset-inline-start: 10px;
+    width: 32px;
+    font-size: 10px;
+  }
+
   /* Headlines a bit smaller on phones (challenge cards and category cards). */
   .challenge-card__copy h3 {
     font-size: 15px;

@@ -516,3 +516,7 @@
 
 - Challenge card titles and category card names: a bit bigger on PC (over 600px wide, `games.css`) and a bit smaller on phones (`mobile.css`: 15px and 14px). No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## New tag restyled (branch `fix/new-tag-style`)
+
+- The "جديد" tag is now see-through green (16% fill) with a dashed green edge, exactly as wide as the number badge so it no longer sticks out of the card; on phones it follows the smaller 32px badge (`mobile.css`). No SQL.
