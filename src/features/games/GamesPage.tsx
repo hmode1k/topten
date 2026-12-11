@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
-import AllCategoriesPage from './components/AllCategoriesPage'
+import CategoryFilterDialog from '../suggestions/CategoryFilterDialog'
 import CategorySelector from './components/CategorySelector'
 import ChallengeList from './components/ChallengeList'
 import ChallengePlayPage from './ChallengePlayPage'
@@ -213,21 +213,6 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     )
   }
 
-  if (showAllCategories) {
-    return (
-      <AllCategoriesPage
-        categories={categories}
-        selectedCategoryId={selectedCategoryId ?? ''}
-        onBack={() => setShowAllCategories(false)}
-        onSelectCategory={(categoryId) => {
-          setSelectedCategoryId(categoryId)
-          setShowAllCategories(false)
-        }}
-        onNavigate={onNavigate}
-      />
-    )
-  }
-
   if (activeChallenge && activeCategory) {
     return (
       <ChallengePlayPage
@@ -301,6 +286,18 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
         </section>
       </div>
       <BottomNavigation activePage="games" onNavigate={onNavigate} />
+      {showAllCategories && (
+        <CategoryFilterDialog
+          categories={categories}
+          onClose={() => setShowAllCategories(false)}
+          onSelect={(categoryId) => {
+            if (categoryId) setSelectedCategoryId(categoryId)
+            setShowAllCategories(false)
+          }}
+          selectedId={selectedCategoryId}
+          showAllOption={false}
+        />
+      )}
       {challengeAwaitingHeart && !watchingHeartAd && (
         <NoHeartsPrompt
           onClose={() => setChallengeAwaitingHeart(null)}

@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import type { GameCategory } from '../games/data'
+import './suggestions.css'
 
 type CategoryFilterDialogProps = {
   categories: GameCategory[]
   selectedId: string | null
   onSelect: (categoryId: string | null) => void
   onClose: () => void
+  /** Adds an "all" choice that selects null. Off when the list already has its own "all" category. */
+  showAllOption?: boolean
 }
 
-/** All the categories in one list, to filter the suggestions by one of them (or show all). */
-function CategoryFilterDialog({ categories, selectedId, onSelect, onClose }: CategoryFilterDialogProps) {
+/** All the categories in one searchable list window. Used by the suggestions filter and the games menu. */
+function CategoryFilterDialog({ categories, selectedId, onSelect, onClose, showAllOption = true }: CategoryFilterDialogProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
   const [query, setQuery] = useState('')
   const shown = useMemo(() => {
@@ -46,7 +49,7 @@ function CategoryFilterDialog({ categories, selectedId, onSelect, onClose }: Cat
             value={query}
           />
           <div className="suggest-categories suggest-categories--tall">
-            {!query.trim() && (
+            {showAllOption && !query.trim() && (
               <button
                 aria-pressed={selectedId === null}
                 className={`suggest-categories__option${selectedId === null ? ' is-selected' : ''}`}

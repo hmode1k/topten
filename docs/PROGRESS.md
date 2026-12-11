@@ -506,3 +506,8 @@
 ## Cairo fitted to the old layouts (branch `fix/font-fit`)
 
 - Cairo is bigger and has a much taller line box than the old pixel font (the sizes in the CSS did not change). Two global knobs in `:root` of `src/index.css` bring it back: `font-size-adjust: 0.4` (smaller number = smaller letters) and `line-height: 1.3`. Not seen on a screen (nothing can be run here), so the numbers are a first guess to tune. No SQL.
+
+## Games menu uses the same all-categories window (branch `feat/shared-category-modal`)
+
+- "عرض جميع الفئات" on the games page now opens the same searchable window as the suggestions page (`CategoryFilterDialog`, shared; it has a `showAllOption` switch, off here because the list already has its own "الكل" category). The old full page `AllCategoriesPage.tsx` was removed (its `.category-directory` CSS is now unused). Bigger two-column window on PC only. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
