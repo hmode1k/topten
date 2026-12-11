@@ -2,6 +2,11 @@
   /* One readable font for Arabic and English (Cairo, loaded in index.html); the rest is the fallback. The variable keeps its old name so no other rule changes. */
   --font-pixel: "Cairo", Tahoma, Arial, sans-serif;
   font-family: var(--font-pixel);
+  /* Cairo draws bigger letters and a much taller line than the old pixel font, which broke the tight layouts.
+     font-size-adjust shrinks the letters to a smaller x-height (lower number = smaller text) and line-height
+     brings the line box back down. These two numbers are the knobs to tune the text size everywhere. */
+  font-size-adjust: 0.4;
+  line-height: 1.3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

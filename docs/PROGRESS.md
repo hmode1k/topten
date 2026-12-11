@@ -502,3 +502,7 @@
 ## Chosen category takes the last slot (branch `fix/selected-category-last`)
 
 - In the games menu, a category picked from the full list (not one of the first four) now appears in the last slot of the row instead of the first, so the pinned all / daily cards stay in place. One line in `CategorySelector.tsx`. No SQL.
+
+## Cairo fitted to the old layouts (branch `fix/font-fit`)
+
+- Cairo is bigger and has a much taller line box than the old pixel font (the sizes in the CSS did not change). Two global knobs in `:root` of `src/index.css` bring it back: `font-size-adjust: 0.4` (smaller number = smaller letters) and `line-height: 1.3`. Not seen on a screen (nothing can be run here), so the numbers are a first guess to tune. No SQL.
