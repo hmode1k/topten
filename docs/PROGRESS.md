@@ -440,3 +440,8 @@
 ## To-do list update (branch `docs/todo-more-items`)
 
 - Added items 38 to 41 (scroll bars everywhere, suggestion box category selection, suggested category not showing up through a challenge, change the font) and turned all the suggestions into items 42 to 48. Docs only, no code, no SQL.
+
+## Slim dark scroll bars (branch `fix/slim-dark-scrollbars`)
+
+- One global rule in `src/index.css`: thin scroll bars with a purple thumb (`#4c2d94`) on a transparent track, on every page, dialog, list and the admin. Uses the standard `scrollbar-width` / `scrollbar-color` (Firefox, Chrome 121+, Edge, Safari 18.2+) and falls back to `::-webkit-scrollbar` rules (8px, rounded, lighter on hover) for older Chrome/Safari. The green override in `games.css` was removed so all pages match. On phones, scroll bars are overlay and mostly hidden by the system; the style applies where the browser shows them. No SQL.
+- Item 38 ticked. Not run (skipped at the user's request): lint, typecheck, tests, build.

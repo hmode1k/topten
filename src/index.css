@@ -15,6 +15,34 @@
   box-sizing: border-box;
 }
 
+/* Slim dark scroll bars everywhere (pages, dialogs, lists, admin).
+   Firefox and current Chrome, Edge and Safari read the standard properties; older WebKit browsers use the prefixed rules below. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4c2d94 transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: #4c2d94;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6b46c1;
+  }
+}
+
 html {
   min-width: 320px;
   height: 100%;
