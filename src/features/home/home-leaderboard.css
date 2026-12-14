@@ -1,17 +1,18 @@
 /* The leaderboard box on the home screen: a title row and the top three of the week side by side. */
+/* Kept small: a thin title row, then the top three in one short row (avatar, name, score). */
 .leaderboard.home-lb {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   place-items: initial;
-  padding: 4px 6px 6px;
+  padding: 3px 5px 5px;
 }
 
 .home-lb__title {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -20,9 +21,10 @@
   cursor: pointer;
 }
 
+.home-lb__title h2 { font-size: clamp(14px, 2.2svh, 18px); }
 .home-lb__title:focus-visible,
 .home-lb__player:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
-.home-lb__title span { color: #ffe27a; font-size: 20px; line-height: 1; }
+.home-lb__title span { color: #ffe27a; font-size: 16px; line-height: 1; }
 
 .home-lb__list {
   display: grid;
@@ -34,12 +36,12 @@
 }
 
 .home-lb__player {
-  position: relative;
-  display: grid;
+  display: flex;
   width: 100%;
-  justify-items: center;
-  gap: 1px;
-  padding: 3px 2px;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
   border: 2px solid #090515;
   background: #2c1a57;
   color: #f4edff;
@@ -48,8 +50,7 @@
 }
 
 .home-lb__player:disabled { cursor: default; }
-.home-lb__rank { position: absolute; inset-block-start: 1px; inset-inline-start: 4px; color: #ffe27a; font-size: 13px; font-weight: 900; }
-.home-lb__avatar { width: 28px; height: 28px; overflow: hidden; border: 2px solid #090515; background: #4c1d95; }
-.home-lb__name { max-width: 100%; overflow: hidden; font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.home-lb__score { color: #ffe27a; font-size: 14px; font-weight: 900; line-height: 1; }
-.home-lb__note { margin: 0; padding: 4px; color: #d9ccf5; font-size: 13px; font-weight: 700; text-align: center; }
+.home-lb__avatar { width: 22px; height: 22px; flex: none; overflow: hidden; border: 1px solid #090515; background: #4c1d95; }
+.home-lb__name { min-width: 0; flex: 1; overflow: hidden; font-size: 12px; font-weight: 800; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.home-lb__score { flex: none; color: #ffe27a; font-size: 13px; font-weight: 900; line-height: 1; }
+.home-lb__note { margin: 0; color: #d9ccf5; font-size: 12px; font-weight: 700; text-align: center; }

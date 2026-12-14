@@ -535,3 +535,7 @@
 
 - On phones the suggestions page reserves 28px more under its content (`mobile.css`), because the navigation bar got taller with the new font and Android's moving address bar changes the visible height. The "suggest" button now sits above the bar. No SQL.
 - Not seen on a device. If it is still low, tell me the phone and I will raise the number (the `+ 28px`).
+
+## Home leaderboard slimmed (branch `fix/home-lb-slim`)
+
+- The home leaderboard box lost its extra text: the title is just "المتصدرون", the rank numbers are gone, the notes are one or two words, and the top three sit in one short row (small avatar, name, score). No SQL.
