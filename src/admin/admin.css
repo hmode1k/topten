@@ -51,6 +51,10 @@
 .admin-answers li { display: flex; align-items: center; gap: 8px; }
 .admin-slot { width: 28px; flex: 0 0 28px; text-align: center; font-family: var(--font-pixel); font-size: 20px; color: var(--a-green); }
 .admin-answer-fields { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.admin-alias-row { display: flex; gap: 6px; align-items: stretch; }
+.admin-alias-row input { flex: 1; min-width: 0; }
+.admin-alias-row .admin-btn { flex: 0 0 auto; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.admin-ai-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block: 6px; }
 .admin-move { display: flex; flex-direction: column; gap: 2px; }
 .admin-move button { border: 1px solid var(--a-line); background: #2a1a4a; color: var(--a-text); border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
 .admin-move button:disabled { opacity: 0.3; }

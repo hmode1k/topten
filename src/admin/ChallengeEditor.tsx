@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AdminCategory, AnswerItem, Difficulty } from './api'
+import { suggestAliases, type AdminCategory, type AnswerItem, type Difficulty } from './api'
 
 export type EditorValue = {
   title: string
@@ -23,6 +23,7 @@ type Props = {
 }
 
 const SLOTS = 10
+const MAX_ALIASES = 20 // the database limit for one answer
 
 function padAnswers(answers: AnswerItem[]): AnswerItem[] {
   const rows = answers.slice(0, SLOTS)
@@ -45,6 +46,58 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
     setAliasText((old) => old.map((t, i) => (i === index ? text : t)))
     const aliases = text.split(/[,،\n]/).map((s) => s.trim()).filter(Boolean)
     setValue((old) => ({ ...old, answers: old.answers.map((a, i) => (i === index ? { ...a, aliases } : a)) }))
+  }
+
+  // AI suggestions are merged into what is already there (never replacing it), without duplicates.
+  const [aiBusy, setAiBusy] = useState<number | 'all' | null>(null)
+  const [aiMessage, setAiMessage] = useState('')
+
+  const mergeAliases = (index: number, extra: string[]) => {
+    const seen = new Set<string>()
+    const merged: string[] = []
+    const current = value.answers[index]?.aliases ?? []
+    for (const alias of [...current, ...extra]) {
+      const key = alias.trim().toLowerCase()
+      if (!key || seen.has(key) || merged.length >= MAX_ALIASES) continue
+      seen.add(key)
+      merged.push(alias.trim())
+    }
+    setAliases(index, merged.join('، '))
+    return merged.length - current.length
+  }
+
+  const askAi = async (index: number) => {
+    const label = value.answers[index].label.trim()
+    if (!label) return
+    setAiBusy(index)
+    setAiMessage('')
+    try {
+      const added = mergeAliases(index, await suggestAliases(label))
+      setAiMessage(added > 0 ? `أُضيف ${added} بديل للإجابة ${index + 1}.` : `لا بدائل جديدة للإجابة ${index + 1}.`)
+    } catch (error) {
+      setAiMessage(error instanceof Error ? error.message : 'تعذر الاتصال بالذكاء الاصطناعي.')
+    } finally {
+      setAiBusy(null)
+    }
+  }
+
+  // One request per answer, one after another, to stay under the AI's per-minute limit.
+  const askAiForAll = async () => {
+    setAiBusy('all')
+    setAiMessage('')
+    let total = 0
+    try {
+      for (let i = 0; i < SLOTS; i++) {
+        const label = value.answers[i].label.trim()
+        if (!label) continue
+        total += mergeAliases(i, await suggestAliases(label))
+      }
+      setAiMessage(`تمت الإضافة: ${total} بديل.`)
+    } catch (error) {
+      setAiMessage(error instanceof Error ? error.message : 'تعذر الاتصال بالذكاء الاصطناعي.')
+    } finally {
+      setAiBusy(null)
+    }
   }
 
   const move = (index: number, delta: number) => {
@@ -124,13 +177,29 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
 
       <h4>الإجابات ({filled}/10) — الترتيب من ١ إلى ١٠</h4>
       <p className="admin-hint">اكتب البدائل المقبولة لكل إجابة مفصولة بفاصلة، مثل: ميسي، ليونيل ميسي، Messi</p>
+      <div className="admin-ai-bar">
+        <button type="button" className="admin-btn" onClick={askAiForAll} disabled={aiBusy !== null || filled === 0}>
+          {aiBusy === 'all' ? '...' : 'اقترح بدائل للكل'}
+        </button>
+        {aiMessage && <span className="admin-hint" aria-live="polite">{aiMessage}</span>}
+      </div>
       <ol className="admin-answers">
         {value.answers.map((answer, index) => (
           <li key={index}>
             <span className="admin-slot">{index + 1}</span>
             <div className="admin-answer-fields">
               <input placeholder="الإجابة" value={answer.label} maxLength={60} onChange={(e) => setLabel(index, e.target.value)} />
-              <input placeholder="بدائل مقبولة (اختياري)" value={aliasText[index]} onChange={(e) => setAliases(index, e.target.value)} />
+              <div className="admin-alias-row">
+                <input placeholder="بدائل مقبولة (اختياري)" value={aliasText[index]} onChange={(e) => setAliases(index, e.target.value)} />
+                <button
+                  type="button"
+                  className="admin-btn"
+                  onClick={() => askAi(index)}
+                  disabled={aiBusy !== null || !answer.label.trim()}
+                >
+                  {aiBusy === index ? '...' : 'اقترح بدائل'}
+                </button>
+              </div>
             </div>
             <div className="admin-move">
               <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="للأعلى">▲</button>

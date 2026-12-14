@@ -577,3 +577,8 @@
 
 - The suggest-a-challenge form no longer asks players for accepted alternatives; answers are just one field each. Suggestions are sent with empty aliases (the server already accepts that), and the admin adds aliases when approving (soon with the AI "suggest aliases" button). Old saved drafts with aliases are ignored. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## AI alias suggestions (branch `feat/ai-aliases`)
+
+- New edge function `suggest-aliases` (admin-only, key in the `GROQ_API_KEY` secret, optional `GROQ_MODEL`). The challenge editor in the admin has "اقترح بدائل" per answer and "اقترح بدائل للكل"; results merge into the aliases field and stay editable. Plan: `docs/plans/ai-aliases.md`. No SQL.
+- Needs deploying and the secret set by hand (steps in the chat). Not run (skipped at the user's request): lint, typecheck, tests, build.

@@ -73,6 +73,9 @@ Tick the box when an item is merged to `main`.
 
 - [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
 - [ ] 49. **Calendar cap at launch:** in the full calendar window, let players go back to the first daily challenge (not just their first game), so older titles can be browsed. Do it when the real launch data exists (needs the date of the earliest daily from the server).
+- [x] 50. **AI alias suggestions** in the admin editor (code done; needs the Groq key, the secret and the function deployed).
+- [ ] 51. **Smarter answer matching** on the server: a swapped-letters typo counts as one edit, a length-scaled typo allowance, and ة/ه, ؤ/ئ and a leading "ال" folded.
+- [ ] 52. **Near-miss log**: show wrong guesses per challenge in the admin with a one-click "add as alias".
 - [ ] 36. **Share button for profiles.** Profiles already have links (`/user/<number>`); what is left is a share / copy-link button on a profile (and maybe a share card).
 
 ## Added from the suggestions (approved by the owner)
