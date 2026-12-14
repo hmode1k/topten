@@ -530,3 +530,8 @@
 - Bottom navigation: "المتصدرون" and "اقتراحات" swapped places (leaderboard now sits next to home).
 - The leaderboard box on the home screen now works: it shows this week's top 3 (rank, avatar, name, score) side by side. Tapping a player opens their public profile (`/user/<number>`); tapping the title opens the full leaderboard page. It loads only for signed-in players (guests included) and shows a short note while loading, on errors, or when nobody has solved a challenge yet. New `HomeLeaderboard.tsx` and `home-leaderboard.css`; `HomePage` got an `onOpenPlayer` prop from `App.tsx`. Uses the existing `get_leaderboard`, so no SQL.
 - The box is taller than the old empty one, so check the home screen fits on small phones and short PC windows. Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Suggest button no longer behind the nav bar on phones (branch `fix/suggest-button-nav`)
+
+- On phones the suggestions page reserves 28px more under its content (`mobile.css`), because the navigation bar got taller with the new font and Android's moving address bar changes the visible height. The "suggest" button now sits above the bar. No SQL.
+- Not seen on a device. If it is still low, tell me the phone and I will raise the number (the `+ 28px`).

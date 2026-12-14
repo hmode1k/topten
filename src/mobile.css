@@ -113,6 +113,12 @@
     padding-inline-start: 48px;
   }
 
+  /* Suggestions: more room under the page so the add button is never behind the navigation bar
+     (the bar is taller with the new font, and Android browsers have a moving address bar). */
+  .suggestions-page__content {
+    padding-block-end: calc(clamp(96px, 15svh, 140px) + 28px);
+  }
+
   /* The "new" tag follows the smaller number box (32px wide, 10px from the corner). */
   .challenge-card__new {
     inset-block-start: 44px;
