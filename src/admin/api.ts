@@ -142,3 +142,30 @@ export const setUserName = (id: string, name: string) => call<void>('admin_set_u
 export const setUserBanned = (id: string, banned: boolean) => call<void>('admin_set_user_banned', { p_user_id: id, p_banned: banned })
 export const resetUserHearts = (id: string) => call<void>('admin_reset_user_hearts', { p_user_id: id })
 export const deleteUser = (id: string) => call<void>('admin_delete_user', { p_user_id: id })
+
+export type AdminReport = {
+  id: string
+  kind: 'wrong_answer' | 'bug' | 'account' | 'other'
+  title: string
+  message: string
+  contact_email: string | null
+  screenshot_path: string | null
+  page: string | null
+  user_agent: string | null
+  author_name: string | null
+  is_guest: boolean
+  user_id: string | null
+  status: 'new' | 'done'
+  created_at: string
+}
+
+export const listReports = (status: string) => call<AdminReport[]>('admin_list_reports', { p_status: status })
+export const setReportStatus = (id: string, status: 'new' | 'done') =>
+  call<void>('admin_set_report_status', { p_id: id, p_status: status })
+
+/** A temporary link (10 minutes) to a report's screenshot. Only admins are allowed to create it. */
+export async function reportScreenshotUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('report-screenshots').createSignedUrl(path, 600)
+  if (error || !data) throw new Error(error?.message ?? 'تعذّر فتح الصورة.')
+  return data.signedUrl
+}

@@ -77,7 +77,7 @@ Tick the box when an item is merged to `main`.
 
 ## Added from the suggestions (approved by the owner)
 
-- [ ] 42. **Report a problem and contact support** in the settings menu. Plan (to confirm): an in-app report form (type, message, optional reply email, the app adds the page / challenge / player automatically) saved in a database table and read in the admin dashboard, plus a support email shown under it for account and legal matters.
+- [x] 42. **Report a problem and contact support** in the settings menu. Done: in-app report form (type, headline, explanation, optional screenshot, email for guests; accounts use their own email) saved in `reports` and read in the admin "البلاغات" tab (migration `202612070022`). The support email link shows when `VITE_SUPPORT_EMAIL` is set (Vercel environment variable).
 - [ ] 43. **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
 - [ ] 44. **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
 - [ ] 45. **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.

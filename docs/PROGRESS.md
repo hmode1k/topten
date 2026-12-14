@@ -556,3 +556,10 @@
 ## To-do update (branch `docs/todo-calendar-support`)
 
 - Added item 49 (calendar goes back to the first daily at launch) and wrote the plan for item 42 (report a problem and contact support in settings). Docs only.
+
+## Report a problem + support (branch `feat/reports`)
+
+- Settings now has "الإبلاغ عن مشكلة" (opens `ReportDialog`: type, headline, explanation, optional screenshot up to 3 MB, and an optional email for guests; a signed-in account's own email is used automatically on the server) and "تواصل مع الدعم" (a mailto link, shown only when the environment variable `VITE_SUPPORT_EMAIL` is set; add it in Vercel and redeploy).
+- Migration `202612070022_reports.sql`: table `reports` (RLS, no direct access), `create_report` (5 per day per player, guests allowed, screenshot must be in the player's own folder), admin functions `admin_list_reports` and `admin_set_report_status`, and a private storage bucket `report-screenshots` (images up to 3 MB; players upload into their own folder; only admins can read).
+- Admin dashboard: new "البلاغات" tab (new / done) showing type, sender, time, message, email, page, browser and a button to open the screenshot (a 10-minute link), plus "mark done".
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

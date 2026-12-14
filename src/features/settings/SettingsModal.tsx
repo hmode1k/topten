@@ -2,7 +2,9 @@ import { useState, type CSSProperties } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import { supabase } from '../../lib/supabase'
+import { SUPPORT_EMAIL } from '../../lib/support'
 import AuthDialog from '../auth/AuthDialog'
+import ReportDialog from '../reports/ReportDialog'
 import { setVolume, useVolume } from './soundSettings'
 import './settings.css'
 
@@ -15,6 +17,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
   const volume = useVolume()
   const [showAuth, setShowAuth] = useState(false)
+  const [showReport, setShowReport] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const isGuest = !user || user.is_anonymous === true
 
@@ -72,6 +75,13 @@ function SettingsModal({ onClose }: SettingsModalProps) {
           </div>
 
           <div className="settings-links">
+            <button className="settings-link" onClick={() => setShowReport(true)} type="button">الإبلاغ عن مشكلة</button>
+            {SUPPORT_EMAIL ? (
+              <a className="settings-link" href={`mailto:${SUPPORT_EMAIL}`}>تواصل مع الدعم</a>
+            ) : null}
+          </div>
+
+          <div className="settings-links">
             <a className="settings-link" href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a>
             <a className="settings-link" href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
           </div>
@@ -92,6 +102,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
           )}
         </section>
       </div>
+      {showReport && <ReportDialog onClose={() => setShowReport(false)} />}
       {showAuth && isGuest && user && (
         <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />
       )}
