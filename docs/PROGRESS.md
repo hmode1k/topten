@@ -572,3 +572,8 @@
 ## Back to Cairo (branch `revert/font-cairo`)
 
 - The Lalezar experiment was undone: the app font is Cairo again (`index.html` link and `--font-pixel` in `src/index.css`). No SQL.
+
+## Suggestion form: no aliases field (branch `feat/suggest-no-aliases`)
+
+- The suggest-a-challenge form no longer asks players for accepted alternatives; answers are just one field each. Suggestions are sent with empty aliases (the server already accepts that), and the admin adds aliases when approving (soon with the AI "suggest aliases" button). Old saved drafts with aliases are ignored. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

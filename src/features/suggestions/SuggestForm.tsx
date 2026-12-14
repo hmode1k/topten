@@ -18,7 +18,6 @@ type Draft = {
   newCategoryName: string
   showAnswers: boolean
   answers: string[]
-  aliases: string[]
   difficulty: ChallengeDifficulty
 }
 
@@ -67,8 +66,6 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
   const [newCategoryName, setNewCategoryName] = useState(typeof draft.newCategoryName === 'string' ? draft.newCategoryName : '')
   const [showAnswers, setShowAnswers] = useState(draft.showAnswers === true)
   const [answers, setAnswers] = useState<string[]>(() => listOf(draft.answers))
-  // Other accepted spellings for each answer, typed as one comma separated text per answer.
-  const [aliases, setAliases] = useState<string[]>(() => listOf(draft.aliases))
   const [suggestedCategories, setSuggestedCategories] = useState<string[]>([])
   const [difficulty, setDifficulty] = useState<ChallengeDifficulty>(
     draft.difficulty && draft.difficulty in difficultyLabels ? draft.difficulty : 'medium',
@@ -83,9 +80,9 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
       saveDraft(null)
       return
     }
-    const empty = !title && !description && !newCategoryName && answers.every((a) => !a) && aliases.every((a) => !a)
-    saveDraft(empty ? null : { kind, title, description, categoryChoice, newCategoryName, showAnswers, answers, aliases, difficulty })
-  }, [sent, kind, title, description, categoryChoice, newCategoryName, showAnswers, answers, aliases, difficulty])
+    const empty = !title && !description && !newCategoryName && answers.every((a) => !a)
+    saveDraft(empty ? null : { kind, title, description, categoryChoice, newCategoryName, showAnswers, answers, difficulty })
+  }, [sent, kind, title, description, categoryChoice, newCategoryName, showAnswers, answers, difficulty])
 
   // Categories other players suggested also appear in the list, so the same one is not suggested again.
   useEffect(() => {
@@ -153,10 +150,8 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
         difficulty,
         answers: kind === 'challenge'
           ? answers
-              .map((answer, index) => ({
-                label: answer.trim(),
-                aliases: aliases[index].split(/[,،\n]/).map((alias) => alias.trim()).filter(Boolean),
-              }))
+              // Alternative spellings are added by the admin when the challenge is approved.
+              .map((answer) => ({ label: answer.trim(), aliases: [] as string[] }))
               .filter((answer) => answer.label)
           : [],
       })
@@ -352,9 +347,6 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                   </button>
                   {showAnswers && (
                     <div className="suggest-answers">
-                      <p className="suggest-answers__hint">
-                        اكتب البدائل المقبولة لكل إجابة مفصولة بفاصلة، مثل: ميسي، ليونيل ميسي، Messi
-                      </p>
                       {answers.map((answer, index) => (
                         <div className="suggest-answer" key={index}>
                           <input
@@ -367,17 +359,6 @@ function SuggestForm({ categories, onClose, onSubmitted }: SuggestFormProps) {
                             }}
                             placeholder={`${index + 1}`}
                             value={answer}
-                          />
-                          <input
-                            aria-label={`بدائل مقبولة للإجابة ${index + 1}`}
-                            className="suggest-answer__aliases"
-                            onChange={(event) => {
-                              const next = [...aliases]
-                              next[index] = event.target.value
-                              setAliases(next)
-                            }}
-                            placeholder="بدائل مقبولة (اختياري)"
-                            value={aliases[index]}
                           />
                         </div>
                       ))}
