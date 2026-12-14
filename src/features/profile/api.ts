@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase'
-import { buildOverview, type RecentGame, type OverviewRow, type ProfileOverview } from './overview'
+import { buildDays, buildOverview, type RoadmapDay, type RecentGame, type OverviewRow, type ProfileOverview } from './overview'
 import { calculateStats, type ProfileStats, type ProgressRow } from './stats'
 
 export async function fetchProfileStats(): Promise<ProfileStats> {
@@ -44,4 +44,15 @@ export async function changeDisplayName(name: string): Promise<void> {
   // Reload the signed-in player so the new name shows everywhere at once.
   const { error: refreshError } = await supabase.auth.refreshSession()
   if (refreshError) console.error('Could not refresh the session after the name change:', refreshError.message)
+}
+
+export type DailyCalendar = { today: string; days: RoadmapDay[]; firstPlayDate: string | null }
+
+/** The days from `from` to `to` (YYYY-MM-DD, at most 62) with the daily results; `publicId` null means the signed-in player. */
+export async function fetchDailyCalendar(from: string, to: string, publicId: number | null): Promise<DailyCalendar | null> {
+  const { data, error } = await supabase.rpc('get_daily_calendar', { p_from: from, p_to: to, p_public_id: publicId })
+  if (error) throw new Error(error.message)
+  if (!data) return null
+  const row = data as { today: string; first_play_date: string | null; days: { date: string; wins: number; losses: number; title?: string | null }[] }
+  return { today: row.today, firstPlayDate: row.first_play_date, days: buildDays(row.days, row.today, row.first_play_date) }
 }

@@ -84,6 +84,7 @@ function PublicProfilePage({ publicId, onBack, onNavigate }: PublicProfilePagePr
         {profile && (
           <ProfileSections
             isSelf={false}
+            publicId={profile.publicId}
             overview={profile.overview}
             recentGames={profile.recentGames}
             stats={profile.stats}

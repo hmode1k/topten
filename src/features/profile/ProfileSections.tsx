@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { WinStreaks } from './api'
 import { HeadingWithInfo } from './InfoTip'
-import { formatDuration, formatGameDate, type DayStatus, type ProfileOverview, type RecentGame } from './overview'
-import { CrossIcon, FlameIcon, MissedIcon, TickIcon, TrophyIcon } from './ProfileIcons'
+import { formatDuration, formatGameDate, type ProfileOverview, type RecentGame } from './overview'
+import DailyCalendarDialog from './DailyCalendarDialog'
+import DayCell, { dayDescription } from './DayCell'
+import { FlameIcon, TickIcon, TrophyIcon } from './ProfileIcons'
 import type { ProfileStats } from './stats'
 
 const TOP_CATEGORIES = 5
@@ -14,6 +16,8 @@ type ProfileSectionsProps = {
   winStreaks: WinStreaks | null
   /** True on the player's own profile (wording addresses "you"); false on someone else's public profile. */
   isSelf: boolean
+  /** The public number of the player being viewed (for the calendar window); omitted on the own profile. */
+  publicId?: number
 }
 
 // The wording that differs between the player's own profile and a public one.
@@ -21,7 +25,7 @@ const WORDS = {
   self: {
     winStreakInfo: 'عدد التحديات التي فزت بها متتالية. تعود السلسلة إلى الصفر إذا خسرت أو خرجت من تحدٍّ قبل إنهائه. «أفضل سلسلة» هي أعلى رقم وصلت إليه.',
     dayStreakInfo: 'عدد الأيام المتتالية التي فزت فيها بتحدٍّ واحد على الأقل (أي تحدٍّ). إذا مرّ يوم دون فوز تعود إلى الصفر. ينتهي اليوم عند منتصف الليل بتوقيت دمشق.',
-    roadmapInfo: 'نتيجتك في التحدي اليومي خلال آخر ١٤ يوماً. الإطار الأصفر هو اليوم.',
+    roadmapInfo: 'نتيجتك في التحدي اليومي: آخر ٧ أيام، واليوم، و٦ أيام قادمة. الإطار الأصفر هو اليوم. مرّر المؤشر فوق يوم أو اضغط عليه لرؤية عنوان تحدّيه. زر «عرض التقويم الكامل» يفتح الأشهر السابقة.',
     recentTitle: 'آخر ألعابك',
     recentInfo: 'آخر ٣ ألعاب لعبتها.',
     statsTitle: 'إحصائياتك',
@@ -37,7 +41,7 @@ const WORDS = {
   other: {
     winStreakInfo: 'عدد التحديات التي فاز بها اللاعب متتالية. تعود السلسلة إلى الصفر عند الخسارة أو الخروج من تحدٍّ قبل إنهائه. «أفضل سلسلة» هي أعلى رقم وصل إليه.',
     dayStreakInfo: 'عدد الأيام المتتالية التي فاز فيها اللاعب بتحدٍّ واحد على الأقل (أي تحدٍّ). إذا مرّ يوم دون فوز تعود إلى الصفر. ينتهي اليوم عند منتصف الليل بتوقيت دمشق.',
-    roadmapInfo: 'نتيجة اللاعب في التحدي اليومي خلال آخر ١٤ يوماً. الإطار الأصفر هو اليوم.',
+    roadmapInfo: 'نتيجة اللاعب في التحدي اليومي: آخر ٧ أيام، واليوم، و٦ أيام قادمة. الإطار الأصفر هو اليوم. مرّر المؤشر فوق يوم أو اضغط عليه لرؤية عنوان تحدّيه. زر «عرض التقويم الكامل» يفتح الأشهر السابقة.',
     recentTitle: 'آخر الألعاب',
     recentInfo: 'آخر ٣ ألعاب لعبها اللاعب.',
     statsTitle: 'الإحصائيات',
@@ -52,23 +56,14 @@ const WORDS = {
   },
 } as const
 
-function dayIcon(status: DayStatus) {
-  if (status === 'won') return <TickIcon size={22} />
-  if (status === 'lost') return <CrossIcon size={22} />
-  if (status === 'missed') return <MissedIcon size={22} />
-  return null
-}
-
 /** Streaks, the daily roadmap, last games, stats and category progress: shared by the own and the public profile. */
-function ProfileSections({ stats, overview, recentGames, winStreaks, isSelf }: ProfileSectionsProps) {
+function ProfileSections({ stats, overview, recentGames, winStreaks, isSelf, publicId }: ProfileSectionsProps) {
   const words = isSelf ? WORDS.self : WORDS.other
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [categoryQuery, setCategoryQuery] = useState('')
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const winRate = stats?.winRate ?? 0
-
-  function dayLabel(status: DayStatus): string {
-    return { won: words.dayWon, lost: words.dayLost, missed: words.dayMissed, today: 'اليوم', before: 'قبل أول لعبة' }[status]
-  }
 
   // The top categories by number of solved challenges (not by percentage); the full list is searchable.
   const rankedCategories = useMemo(
@@ -128,17 +123,27 @@ function ProfileSections({ stats, overview, recentGames, winStreaks, isSelf }: P
       )}
 
       {overview && (
-        <section aria-label="التحدي اليومي · آخر ١٤ يوماً" className="profile-panel">
-          <HeadingWithInfo text={words.roadmapInfo} title="التحدي اليومي · آخر ١٤ يوماً" />
+        <section aria-label="التحدي اليومي · ١٤ يوماً" className="profile-panel">
+          <HeadingWithInfo text={words.roadmapInfo} title="التحدي اليومي · ١٤ يوماً" />
           <ol className="profile-roadmap">
             {overview.roadmap.map((day) => (
-              <li className={`profile-roadmap__day profile-roadmap__day--${day.status}`} key={day.date}>
-                <span className="profile-roadmap__mark">{dayIcon(day.status)}</span>
-                <span className="profile-roadmap__date">{day.dayOfMonth}</span>
-                <span className="sr-only">{dayLabel(day.status)}</span>
-              </li>
+              <DayCell
+                day={day}
+                key={day.date}
+                labels={{ won: words.dayWon, lost: words.dayLost, missed: words.dayMissed }}
+                onSelect={setSelectedDate}
+                selected={selectedDate === day.date}
+              />
             ))}
           </ol>
+          <p className="profile-roadmap__caption" role="status">
+            {overview.roadmap.find((day) => day.date === selectedDate)
+              ? dayDescription(overview.roadmap.find((day) => day.date === selectedDate)!)
+              : 'اضغط على يوم لرؤية عنوان تحدّيه.'}
+          </p>
+          <button className="profile-roadmap__expand" onClick={() => setCalendarOpen(true)} type="button">
+            عرض التقويم الكامل
+          </button>
         </section>
       )}
 
@@ -251,6 +256,9 @@ function ProfileSections({ stats, overview, recentGames, winStreaks, isSelf }: P
             </button>
           )}
         </section>
+      )}
+      {calendarOpen && overview && (
+        <DailyCalendarDialog onClose={() => setCalendarOpen(false)} publicId={isSelf ? null : publicId ?? null} today={overview.today} />
       )}
     </>
   )

@@ -338,7 +338,7 @@
 }
 
 
-/* Roadmap: the last 14 days, oldest first (right to left), two rows of seven. */
+/* Roadmap: 7 days back, today and 6 days ahead, oldest first (right to left), two rows of seven. */
 .profile-roadmap {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -349,6 +349,10 @@
 }
 
 .profile-roadmap__day {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -652,3 +656,73 @@
 .name-dialog__locked { margin: 0; padding: 8px 10px; border: 2px solid #ffe27a; background: #3a2a00; color: #ffe27a; font-size: 14px; font-weight: 800; }
 .name-dialog__error { margin: 0; color: #ffd6dc; font-size: 14px; font-weight: 800; }
 .name-dialog__save { min-height: 46px; }
+
+.profile-roadmap__day--future { border-style: dotted; opacity: 0.55; }
+.profile-roadmap__day.is-selected { outline: 3px solid #fff; outline-offset: 1px; }
+.profile-roadmap__day:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.profile-roadmap__caption {
+  min-height: 1.4em;
+  margin: 0 0 8px;
+  color: #cfc3f5;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.profile-roadmap__expand {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  border: 3px solid #090515;
+  background: #40296f;
+  color: #ffe27a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.profile-roadmap__expand:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* The calendar window. */
+.daily-calendar__title { margin: 0 0 8px; color: #fff; font-size: 22px; font-weight: 900; text-align: center; }
+
+.daily-calendar__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.daily-calendar__nav button {
+  width: 40px;
+  height: 36px;
+  border: 3px solid #090515;
+  background: #40296f;
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.daily-calendar__nav button:disabled { opacity: 0.35; cursor: default; }
+.daily-calendar__nav button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.daily-calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  color: #d9ccf5;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.daily-calendar__grid { margin-block: 6px; }
+.daily-calendar__note { min-height: 120px; margin: 0; color: #d9ccf5; font-weight: 700; text-align: center; }
+.daily-calendar__caption { min-height: 1.5em; margin: 4px 0 10px; color: #fff; font-size: 14px; font-weight: 700; text-align: center; }

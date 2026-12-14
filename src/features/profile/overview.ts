@@ -10,14 +10,41 @@ export type OverviewRow = {
   fastest_win_seconds: number | null
   total_solved: number
   total_challenges: number
-  days: { date: string; wins: number; losses: number }[]
+  days: { date: string; wins: number; losses: number; title?: string | null }[]
   categories: { id: string; name: string; solved: number; total: number }[]
 }
 
-/** won: at least one win that day. lost: played but no win. missed: nothing played. today: today, nothing yet. before: before the first game. */
-export type DayStatus = 'won' | 'lost' | 'missed' | 'today' | 'before'
+/**
+ * won: at least one win that day. lost: played but no win. missed: nothing played. today: today, nothing yet.
+ * before: before the first game. future: a day that has not come yet.
+ */
+export type DayStatus = 'won' | 'lost' | 'missed' | 'today' | 'before' | 'future'
 
-export type RoadmapDay = { date: string; dayOfMonth: number; status: DayStatus }
+export type RoadmapDay = {
+  date: string
+  dayOfMonth: number
+  status: DayStatus
+  /** The title of that day's daily challenge (only for today and past days). */
+  title: string | null
+}
+
+/** Turns the day rows from the database into cells (shared by the roadmap and the calendar window). */
+export function buildDays(
+  days: { date: string; wins: number; losses: number; title?: string | null }[],
+  today: string,
+  firstPlayDate: string | null,
+): RoadmapDay[] {
+  return days.map((day): RoadmapDay => {
+    let status: DayStatus
+    if (day.wins > 0) status = 'won'
+    else if (day.losses > 0) status = 'lost'
+    else if (day.date === today) status = 'today'
+    else if (day.date > today) status = 'future'
+    else if (!firstPlayDate || day.date < firstPlayDate) status = 'before'
+    else status = 'missed'
+    return { date: day.date, dayOfMonth: Number(day.date.slice(8, 10)), status, title: day.title ?? null }
+  })
+}
 
 export type ProfileOverview = {
   /** Today's Damascus date. */
@@ -35,15 +62,7 @@ export type ProfileOverview = {
 }
 
 export function buildOverview(row: OverviewRow): ProfileOverview {
-  const roadmap = row.days.map((day): RoadmapDay => {
-    let status: DayStatus
-    if (day.wins > 0) status = 'won'
-    else if (day.losses > 0) status = 'lost'
-    else if (day.date === row.today) status = 'today'
-    else if (!row.first_play_date || day.date < row.first_play_date) status = 'before'
-    else status = 'missed'
-    return { date: day.date, dayOfMonth: Number(day.date.slice(8, 10)), status }
-  })
+  const roadmap = buildDays(row.days, row.today, row.first_play_date)
   const todayStatus = roadmap.find((day) => day.date === row.today)?.status
   return {
     today: row.today,

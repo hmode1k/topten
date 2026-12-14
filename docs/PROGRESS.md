@@ -544,3 +544,11 @@
 
 - Bug: playing an older daily marked the day you played it (so today's cell filled in). Now a cell counts only the daily challenge OF that day, played on that day (Damascus time, by the run's start time). Older dailies played later change nothing in the roadmap. Migration `202612070020_daily_roadmap_own_day.sql` replaces `get_profile_overview` (own profile) and `private.profile_overview_for` (public profiles). The "daily streak" numbers (days in a row with a win, any challenge) are unchanged. No app code changed.
 - Past cells that were filled by playing an older daily later will turn empty after the migration (they were not on their own day).
+
+## Daily calendar: 7 days back, today, 6 ahead, a full calendar window, titles on hover (branch `feat/daily-calendar`)
+
+- The profile roadmap (own and public) now shows 14 cells: the last 7 days, today (yellow dashed frame) and the next 6 days (dotted, dim). Each cell is a button: hovering shows `date · title of that day's daily challenge` (a native tooltip), tapping selects it and shows the same line under the grid (for phones). Future days never reveal a title.
+- "عرض التقويم الكامل" opens a month calendar window (`DailyCalendarDialog.tsx`, week starts on Saturday) with previous/next month buttons, back to the month of the player's first game, same cells and tap/hover titles. Works for the own profile and for public profiles.
+- New shared piece `DayCell.tsx`; `overview.ts` got `buildDays` and a `future` status; `api.ts` got `fetchDailyCalendar`.
+- SQL: migration `202612070021_daily_calendar.sql` adds `private.daily_days_for`, a new `get_daily_calendar(p_from, p_to, p_public_id)` (range up to 62 days; a public id is checked like public profiles: no guests, banned or admins), and replaces `get_profile_overview` and `private.profile_overview_for` (7 back / 6 ahead, titles included, and the "played on its own day" rule from `0020`, which it supersedes).
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
