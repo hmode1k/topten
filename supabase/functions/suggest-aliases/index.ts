@@ -39,7 +39,7 @@ function jsonResponse(body: unknown, status = 200) {
 function normalize(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/[^\p{L}\p{N}]/gu, '')
