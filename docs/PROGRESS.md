@@ -539,3 +539,8 @@
 ## Home leaderboard slimmed (branch `fix/home-lb-slim`)
 
 - The home leaderboard box lost its extra text: the title is just "المتصدرون", the rank numbers are gone, the notes are one or two words, and the top three sit in one short row (small avatar, name, score). No SQL.
+
+## Last 14 days roadmap counts a daily only on its own day (branch `fix/daily-streak-old-dailies`)
+
+- Bug: playing an older daily marked the day you played it (so today's cell filled in). Now a cell counts only the daily challenge OF that day, played on that day (Damascus time, by the run's start time). Older dailies played later change nothing in the roadmap. Migration `202612070020_daily_roadmap_own_day.sql` replaces `get_profile_overview` (own profile) and `private.profile_overview_for` (public profiles). The "daily streak" numbers (days in a row with a win, any challenge) are unchanged. No app code changed.
+- Past cells that were filled by playing an older daily later will turn empty after the migration (they were not on their own day).
