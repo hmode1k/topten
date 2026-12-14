@@ -563,3 +563,8 @@
 - Migration `202612070022_reports.sql`: table `reports` (RLS, no direct access), `create_report` (5 per day per player, guests allowed, screenshot must be in the player's own folder), admin functions `admin_list_reports` and `admin_set_report_status`, and a private storage bucket `report-screenshots` (images up to 3 MB; players upload into their own folder; only admins can read).
 - Admin dashboard: new "البلاغات" tab (new / done) showing type, sender, time, message, email, page, browser and a button to open the screenshot (a 10-minute link), plus "mark done".
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Font: Lalezar (branch `feat/font-lalezar`)
+
+- The app font is now Lalezar (Google Fonts) instead of Cairo: the link in `index.html` and the `--font-pixel` variable in `src/index.css`. Nothing else changed, so the two size knobs (`font-size-adjust`, `line-height`) still apply and may need re-tuning for this font. Lalezar has one heavy weight only, so every weight in the CSS looks the same (no fake bold, `font-synthesis: none`). No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
