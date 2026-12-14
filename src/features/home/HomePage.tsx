@@ -4,6 +4,7 @@ import BottomNavigation, { type AppPage } from '../../components/BottomNavigatio
 import PlayerStatusBar from '../../components/PlayerStatusBar'
 import { fetchTodayChallenge, type TodayChallenge } from '../games/catalog'
 import { formatTimeUntil, type GameChallenge } from '../games/data'
+import HomeLeaderboard from './HomeLeaderboard'
 import SettingsButton from '../settings/SettingsButton'
 import SettingsModal from '../settings/SettingsModal'
 
@@ -11,12 +12,13 @@ type HomePageProps = {
   onStartPlaying: () => void
   onStartDaily: (challenge: GameChallenge) => void
   onNavigate: (page: AppPage) => void
+  onOpenPlayer: (publicId: number) => void
 }
 
 // How long the small message under the daily challenge button stays on screen.
 const NOTICE_MS = 4000
 
-function HomePage({ onStartPlaying, onStartDaily, onNavigate }: HomePageProps) {
+function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: HomePageProps) {
   const { user } = useAuth()
   const userId = user?.id ?? null
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -102,9 +104,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate }: HomePageProps) {
             </button>
             {dailyNotice && <p className="daily-notice" role="status">{dailyNotice}</p>}
           </div>
-          <section className="leaderboard" aria-labelledby="leaderboard-title">
-            <h2 id="leaderboard-title">المتصدرون</h2>
-          </section>
+          <HomeLeaderboard onOpenAll={() => onNavigate('leaders')} onOpenPlayer={onOpenPlayer} />
         </div>
       </section>
       <BottomNavigation activePage="home" onNavigate={onNavigate} />

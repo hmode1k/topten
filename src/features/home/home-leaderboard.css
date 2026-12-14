@@ -1,0 +1,55 @@
+/* The leaderboard box on the home screen: a title row and the top three of the week side by side. */
+.leaderboard.home-lb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  place-items: initial;
+  padding: 4px 6px 6px;
+}
+
+.home-lb__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-lb__title:focus-visible,
+.home-lb__player:focus-visible { outline: 3px solid #ffe27a; outline-offset: 2px; }
+.home-lb__title span { color: #ffe27a; font-size: 20px; line-height: 1; }
+
+.home-lb__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-lb__player {
+  position: relative;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 1px;
+  padding: 3px 2px;
+  border: 2px solid #090515;
+  background: #2c1a57;
+  color: #f4edff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-lb__player:disabled { cursor: default; }
+.home-lb__rank { position: absolute; inset-block-start: 1px; inset-inline-start: 4px; color: #ffe27a; font-size: 13px; font-weight: 900; }
+.home-lb__avatar { width: 28px; height: 28px; overflow: hidden; border: 2px solid #090515; background: #4c1d95; }
+.home-lb__name { max-width: 100%; overflow: hidden; font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.home-lb__score { color: #ffe27a; font-size: 14px; font-weight: 900; line-height: 1; }
+.home-lb__note { margin: 0; padding: 4px; color: #d9ccf5; font-size: 13px; font-weight: 700; text-align: center; }

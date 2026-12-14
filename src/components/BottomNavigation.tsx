@@ -11,8 +11,8 @@ const navigationItems = [
   { id: 'how-to-play', label: 'كيف ألعب', icon: '/navicons/howto.svg', activeIcon: '/navicons/howto-green.svg' },
   { id: 'games', label: 'الألعاب', icon: '/navicons/games.svg', activeIcon: '/navicons/games-green.svg' },
   { id: 'home', label: 'الرئيسية', icon: '/navicons/home.svg', activeIcon: '/navicons/home-green.svg' },
-  { id: 'suggestions', label: 'اقتراحات', icon: '/navicons/today.svg', activeIcon: '/navicons/today-green.svg' },
   { id: 'leaders', label: 'المتصدرون', icon: '/navicons/leaderboard.svg', activeIcon: '/navicons/leaderboard-green.svg' },
+  { id: 'suggestions', label: 'اقتراحات', icon: '/navicons/today.svg', activeIcon: '/navicons/today-green.svg' },
 ] as const
 
 function BottomNavigation({

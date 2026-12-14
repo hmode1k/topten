@@ -524,3 +524,9 @@
 ## New tag smaller and higher (branch `fix/new-tag-smaller`)
 
 - The "جديد" tag is smaller (narrower than the badge, 9 to 11px text, 1px dashed edge) and sits closer under the number badge (2px gap on PC, about 2px on phones), centered under it. No SQL.
+
+## Nav order and a working home leaderboard (branch `feat/nav-order-home-leaderboard`)
+
+- Bottom navigation: "المتصدرون" and "اقتراحات" swapped places (leaderboard now sits next to home).
+- The leaderboard box on the home screen now works: it shows this week's top 3 (rank, avatar, name, score) side by side. Tapping a player opens their public profile (`/user/<number>`); tapping the title opens the full leaderboard page. It loads only for signed-in players (guests included) and shows a short note while loading, on errors, or when nobody has solved a challenge yet. New `HomeLeaderboard.tsx` and `home-leaderboard.css`; `HomePage` got an `onOpenPlayer` prop from `App.tsx`. Uses the existing `get_leaderboard`, so no SQL.
+- The box is taller than the old empty one, so check the home screen fits on small phones and short PC windows. Not run (skipped at the user's request): lint, typecheck, tests, build.

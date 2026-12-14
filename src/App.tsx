@@ -125,6 +125,7 @@ function AppScreens() {
         onStartPlaying={() => setPage('games')}
         onStartDaily={(challenge) => { setDailyToStart(challenge); setPage('games') }}
         onNavigate={setPage}
+        onOpenPlayer={openPlayer}
       />
       {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
