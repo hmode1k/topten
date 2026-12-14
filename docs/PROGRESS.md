@@ -568,3 +568,7 @@
 
 - The app font is now Lalezar (Google Fonts) instead of Cairo: the link in `index.html` and the `--font-pixel` variable in `src/index.css`. Nothing else changed, so the two size knobs (`font-size-adjust`, `line-height`) still apply and may need re-tuning for this font. Lalezar has one heavy weight only, so every weight in the CSS looks the same (no fake bold, `font-synthesis: none`). No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Back to Cairo (branch `revert/font-cairo`)
+
+- The Lalezar experiment was undone: the app font is Cairo again (`index.html` link and `--font-pixel` in `src/index.css`). No SQL.

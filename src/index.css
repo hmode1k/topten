@@ -1,8 +1,8 @@
 :root {
-  /* One readable font for Arabic and English (Lalezar, loaded in index.html); the rest is the fallback. The variable keeps its old name so no other rule changes. */
-  --font-pixel: "Lalezar", Tahoma, Arial, sans-serif;
+  /* One readable font for Arabic and English (Cairo, loaded in index.html); the rest is the fallback. The variable keeps its old name so no other rule changes. */
+  --font-pixel: "Cairo", Tahoma, Arial, sans-serif;
   font-family: var(--font-pixel);
-  /* The previous font (Cairo) drew bigger letters and a much taller line than the old pixel font, which broke the tight layouts.
+  /* Cairo draws bigger letters and a much taller line than the old pixel font, which broke the tight layouts.
      font-size-adjust shrinks the letters to a smaller x-height (lower number = smaller text) and line-height
      brings the line box back down. These two numbers are the knobs to tune the text size everywhere. */
   font-size-adjust: 0.4;
