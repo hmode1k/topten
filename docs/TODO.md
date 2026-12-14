@@ -72,11 +72,12 @@ Tick the box when an item is merged to `main`.
 ## Later
 
 - [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
+- [ ] 49. **Calendar cap at launch:** in the full calendar window, let players go back to the first daily challenge (not just their first game), so older titles can be browsed. Do it when the real launch data exists (needs the date of the earliest daily from the server).
 - [ ] 36. **Share button for profiles.** Profiles already have links (`/user/<number>`); what is left is a share / copy-link button on a profile (and maybe a share card).
 
 ## Added from the suggestions (approved by the owner)
 
-- [ ] 42. **Report a problem / contact button** inside the game, so players can tell you about wrong answers or bugs.
+- [ ] 42. **Report a problem and contact support** in the settings menu. Plan (to confirm): an in-app report form (type, message, optional reply email, the app adds the page / challenge / player automatically) saved in a database table and read in the admin dashboard, plus a support email shown under it for account and legal matters.
 - [ ] 43. **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
 - [ ] 44. **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
 - [ ] 45. **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.

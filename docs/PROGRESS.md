@@ -552,3 +552,7 @@
 - New shared piece `DayCell.tsx`; `overview.ts` got `buildDays` and a `future` status; `api.ts` got `fetchDailyCalendar`.
 - SQL: migration `202612070021_daily_calendar.sql` adds `private.daily_days_for`, a new `get_daily_calendar(p_from, p_to, p_public_id)` (range up to 62 days; a public id is checked like public profiles: no guests, banned or admins), and replaces `get_profile_overview` and `private.profile_overview_for` (7 back / 6 ahead, titles included, and the "played on its own day" rule from `0020`, which it supersedes).
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## To-do update (branch `docs/todo-calendar-support`)
+
+- Added item 49 (calendar goes back to the first daily at launch) and wrote the plan for item 42 (report a problem and contact support in settings). Docs only.
