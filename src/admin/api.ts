@@ -170,14 +170,26 @@ export async function reportScreenshotUrl(path: string): Promise<string> {
   return data.signedUrl
 }
 
+/** An AI failure with the full technical detail the function sent back (admin only). */
+export class AiError extends Error {
+  detail: string
+  constructor(message: string, detail: string) {
+    super(message)
+    this.detail = detail
+  }
+}
+
 /** Asks the admin-only edge function for alternative spellings of one answer (the AI key stays on the server). */
 export async function suggestAliases(answer: string): Promise<string[]> {
   const { data, error } = await supabase.functions.invoke('suggest-aliases', { body: { answer } })
   if (error) {
-    // A non-2xx reply carries the function's own message in the response body.
+    // A non-2xx reply carries the function's own message and detail in the response body.
     const response = (error as { context?: Response }).context
-    const body = response ? await response.json().catch(() => null) as { error?: string } | null : null
-    throw new Error(body?.error || 'تعذر الاتصال بالذكاء الاصطناعي.')
+    const body = response ? await response.json().catch(() => null) as { error?: string; detail?: string } | null : null
+    throw new AiError(
+      body?.error || 'تعذر الاتصال بالذكاء الاصطناعي.',
+      body?.detail || String((error as Error).message || error),
+    )
   }
   const aliases = (data as { aliases?: unknown } | null)?.aliases
   return Array.isArray(aliases) ? aliases.filter((a): a is string => typeof a === 'string') : []

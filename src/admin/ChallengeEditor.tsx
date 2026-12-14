@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { suggestAliases, type AdminCategory, type AnswerItem, type Difficulty } from './api'
+import { AiError, suggestAliases, type AdminCategory, type AnswerItem, type Difficulty } from './api'
 
 export type EditorValue = {
   title: string
@@ -51,6 +51,14 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
   // AI suggestions are merged into what is already there (never replacing it), without duplicates.
   const [aiBusy, setAiBusy] = useState<number | 'all' | null>(null)
   const [aiMessage, setAiMessage] = useState('')
+  // On a failure the short message stays in the form; the full technical text opens in a window.
+  const [aiDetail, setAiDetail] = useState('')
+  const [aiDetailOpen, setAiDetailOpen] = useState(false)
+
+  const showAiError = (error: unknown) => {
+    setAiMessage(error instanceof Error ? error.message : 'تعذر الاتصال بالذكاء الاصطناعي.')
+    setAiDetail(error instanceof AiError ? error.detail : error instanceof Error ? error.message : String(error))
+  }
 
   const mergeAliases = (index: number, extra: string[]) => {
     const seen = new Set<string>()
@@ -71,11 +79,12 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
     if (!label) return
     setAiBusy(index)
     setAiMessage('')
+    setAiDetail('')
     try {
       const added = mergeAliases(index, await suggestAliases(label))
       setAiMessage(added > 0 ? `أُضيف ${added} بديل للإجابة ${index + 1}.` : `لا بدائل جديدة للإجابة ${index + 1}.`)
     } catch (error) {
-      setAiMessage(error instanceof Error ? error.message : 'تعذر الاتصال بالذكاء الاصطناعي.')
+      showAiError(error)
     } finally {
       setAiBusy(null)
     }
@@ -85,6 +94,7 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
   const askAiForAll = async () => {
     setAiBusy('all')
     setAiMessage('')
+    setAiDetail('')
     let total = 0
     try {
       for (let i = 0; i < SLOTS; i++) {
@@ -94,7 +104,7 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
       }
       setAiMessage(`تمت الإضافة: ${total} بديل.`)
     } catch (error) {
-      setAiMessage(error instanceof Error ? error.message : 'تعذر الاتصال بالذكاء الاصطناعي.')
+      showAiError(error)
     } finally {
       setAiBusy(null)
     }
@@ -181,8 +191,25 @@ export default function ChallengeEditor({ mode, initial, categories, busy, submi
         <button type="button" className="admin-btn" onClick={askAiForAll} disabled={aiBusy !== null || filled === 0}>
           {aiBusy === 'all' ? '...' : 'اقترح بدائل للكل'}
         </button>
-        {aiMessage && <span className="admin-hint" aria-live="polite">{aiMessage}</span>}
+        {aiMessage && !aiDetail && <span className="admin-hint" aria-live="polite">{aiMessage}</span>}
+        {aiMessage && aiDetail && (
+          <button type="button" className="admin-ai-error" onClick={() => setAiDetailOpen(true)}>
+            {aiMessage} — اضغط لعرض التفاصيل
+          </button>
+        )}
       </div>
+      {aiDetailOpen && (
+        <div className="admin-modal" role="presentation" onClick={() => setAiDetailOpen(false)}>
+          <div className="admin-modal__box" role="dialog" aria-modal="true" aria-label="تفاصيل الخطأ" onClick={(e) => e.stopPropagation()}>
+            <h4>تفاصيل الخطأ</h4>
+            <pre className="admin-modal__text" dir="ltr">{aiDetail}</pre>
+            <div className="admin-actions">
+              <button type="button" className="admin-btn" onClick={() => void navigator.clipboard?.writeText(aiDetail).catch(() => undefined)}>نسخ</button>
+              <button type="button" className="admin-btn" onClick={() => setAiDetailOpen(false)}>إغلاق</button>
+            </div>
+          </div>
+        </div>
+      )}
       <ol className="admin-answers">
         {value.answers.map((answer, index) => (
           <li key={index}>

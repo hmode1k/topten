@@ -582,3 +582,8 @@
 
 - New edge function `suggest-aliases` (admin-only, key in the `GROQ_API_KEY` secret, optional `GROQ_MODEL`). The challenge editor in the admin has "اقترح بدائل" per answer and "اقترح بدائل للكل"; results merge into the aliases field and stay editable. Plan: `docs/plans/ai-aliases.md`. No SQL.
 - Needs deploying and the secret set by hand (steps in the chat). Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## AI alias errors in a window (branch `feat/ai-error-detail`)
+
+- When the AI request fails, the admin editor shows a short red line ("... — اضغط لعرض التفاصيل"); tapping it opens a window with the full technical text (HTTP status, model, the AI's own error body) and a copy button. The edge function `suggest-aliases` now returns a `detail` field on every failure, so it must be redeployed. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

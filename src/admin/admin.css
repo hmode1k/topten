@@ -54,6 +54,11 @@
 .admin-alias-row { display: flex; gap: 6px; align-items: stretch; }
 .admin-alias-row input { flex: 1; min-width: 0; }
 .admin-alias-row .admin-btn { flex: 0 0 auto; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.admin-ai-error { border: 1px solid var(--a-red); border-radius: 8px; background: transparent; color: #ff8a9a; font: inherit; font-size: 13px; padding: 3px 10px; cursor: pointer; text-align: start; }
+.admin-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
+.admin-modal__box { width: min(640px, 100%); max-height: 85vh; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 2px solid var(--a-line); border-radius: 12px; background: var(--a-card); }
+.admin-modal__box h4 { margin: 0; }
+.admin-modal__text { margin: 0; overflow: auto; flex: 1; padding: 10px; border-radius: 8px; background: #100820; color: var(--a-text); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .admin-ai-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block: 6px; }
 .admin-move { display: flex; flex-direction: column; gap: 2px; }
 .admin-move button { border: 1px solid var(--a-line); background: #2a1a4a; color: var(--a-text); border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; }

@@ -35,6 +35,11 @@ function jsonResponse(body: unknown, status = 200) {
   return Response.json(body, { status, headers: corsHeaders })
 }
 
+// Admin-only tool, so failures include the full technical detail (shown in a window in the dashboard).
+function fail(message: string, status: number, detail: string) {
+  return jsonResponse({ error: message, detail }, status)
+}
+
 // Roughly the game's own matching: lowercase, fold Arabic letter forms, drop diacritics and non-letters.
 function normalize(text: string): string {
   return text
@@ -108,18 +113,27 @@ Deno.serve(async (request: Request) => {
         ],
       }),
     })
-    if (response.status === 429) return jsonResponse({ error: 'The AI limit was reached. Try again in a minute.' }, 429)
+    const model = Deno.env.get('GROQ_MODEL') || DEFAULT_MODEL
+    if (response.status === 429) {
+      return fail('The AI limit was reached. Try again in a minute.', 429, `HTTP 429 (model: ${model})\n${await response.text()}`)
+    }
     if (!response.ok) {
-      console.error('AI request failed', response.status, await response.text())
-      return jsonResponse({ error: 'The AI request failed.' }, 502)
+      const text = await response.text()
+      console.error('AI request failed', response.status, text)
+      return fail('The AI request failed.', 502, `HTTP ${response.status} (model: ${model})\n${text}`)
     }
     const data = await response.json() as { choices?: { message?: { content?: string } }[] }
     const content = data.choices?.[0]?.message?.content ?? ''
-    const parsed = JSON.parse(content) as { aliases?: unknown }
+    let parsed: { aliases?: unknown }
+    try {
+      parsed = JSON.parse(content) as { aliases?: unknown }
+    } catch {
+      return fail('The AI gave an unusable reply. Try again.', 502, `The reply was not valid JSON (model: ${model}). Reply:\n${content}`)
+    }
     return jsonResponse({ aliases: cleanAliases(parsed.aliases, answer) })
   } catch (error) {
     console.error('suggest-aliases error', error)
-    return jsonResponse({ error: 'The AI gave an unusable reply. Try again.' }, 502)
+    return fail('The AI request could not be completed.', 502, String(error instanceof Error ? `${error.name}: ${error.message}` : error))
   } finally {
     clearTimeout(timer)
   }
