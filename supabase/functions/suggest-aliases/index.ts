@@ -12,7 +12,39 @@ const corsHeaders = {
 
 const MAX_RETURNED = 15 // the most aliases we hand back for one answer
 const MAX_ALIAS_LENGTH = 60 // same limit the database enforces
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile'
+// Best first. The function asks Groq which models this key can use and takes the first one from this list that exists.
+const PREFERRED_MODELS = [
+  'openai/gpt-oss-120b',
+  'llama-3.3-70b-versatile',
+  'qwen/qwen3-32b',
+  'openai/gpt-oss-20b',
+  'llama-3.1-8b-instant',
+]
+// Models that are not for chat (speech, safety filters, etc.) are never picked automatically.
+const NOT_CHAT = /whisper|guard|tts|orpheus|playai|embed|compound/i
+
+let cachedModel: { id: string; at: number } | null = null
+
+async function chooseModel(apiKey: string): Promise<string> {
+  const override = Deno.env.get('GROQ_MODEL')
+  if (override) return override
+  if (cachedModel && Date.now() - cachedModel.at < 3600_000) return cachedModel.id
+  const response = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${apiKey}` } })
+  if (!response.ok) throw new Error(`Could not list the AI models: HTTP ${response.status} ${await response.text()}`)
+  const data = await response.json() as { data?: { id?: string }[] }
+  const ids = (data.data ?? []).map((m) => m.id).filter((id): id is string => typeof id === 'string' && !NOT_CHAT.test(id))
+  const id = PREFERRED_MODELS.find((name) => ids.includes(name)) ?? ids.find((name) => /llama|gpt-oss|qwen|mistral/i.test(name)) ?? ids[0]
+  if (!id) throw new Error('No chat model is available for this AI key.')
+  cachedModel = { id, at: Date.now() }
+  return id
+}
+
+// Some models add thinking text around the JSON; take the first {...} block.
+function extractJson(text: string): string {
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  return start !== -1 && end > start ? text.slice(start, end + 1) : text
+}
 
 const SYSTEM_PROMPT = `You help an Arabic guessing game accept more spellings of an answer. The player types answers in Arabic (some type Latin letters). You receive ONE answer word and must return alternative spellings that should also be accepted.
 
@@ -98,14 +130,15 @@ Deno.serve(async (request: Request) => {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 20000)
   try {
+    const model = await chooseModel(apiKey)
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       signal: controller.signal,
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: Deno.env.get('GROQ_MODEL') || DEFAULT_MODEL,
+        model,
         temperature: 0.3,
-        max_tokens: 500,
+        max_tokens: 2000, // thinking models spend tokens before the answer
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -113,7 +146,6 @@ Deno.serve(async (request: Request) => {
         ],
       }),
     })
-    const model = Deno.env.get('GROQ_MODEL') || DEFAULT_MODEL
     if (response.status === 429) {
       return fail('The AI limit was reached. Try again in a minute.', 429, `HTTP 429 (model: ${model})\n${await response.text()}`)
     }
@@ -126,7 +158,7 @@ Deno.serve(async (request: Request) => {
     const content = data.choices?.[0]?.message?.content ?? ''
     let parsed: { aliases?: unknown }
     try {
-      parsed = JSON.parse(content) as { aliases?: unknown }
+      parsed = JSON.parse(extractJson(content)) as { aliases?: unknown }
     } catch {
       return fail('The AI gave an unusable reply. Try again.', 502, `The reply was not valid JSON (model: ${model}). Reply:\n${content}`)
     }

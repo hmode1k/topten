@@ -587,3 +587,8 @@
 
 - When the AI request fails, the admin editor shows a short red line ("... — اضغط لعرض التفاصيل"); tapping it opens a window with the full technical text (HTTP status, model, the AI's own error body) and a copy button. The edge function `suggest-aliases` now returns a `detail` field on every failure, so it must be redeployed. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## AI model picked automatically (branch `feat/ai-auto-model`)
+
+- `suggest-aliases` no longer relies on one fixed model name (the old default did not exist for the user's key). It asks Groq for the models the key can use and takes the first one from a preference list (gpt-oss-120b, llama-3.3-70b, qwen3-32b, gpt-oss-20b, llama-3.1-8b), skipping speech/safety models; cached for an hour. The `GROQ_MODEL` secret still overrides it. Also: reply JSON is extracted even if the model adds text, and max tokens raised to 2000 for thinking models. Function must be redeployed. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
