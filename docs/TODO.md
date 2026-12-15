@@ -53,6 +53,7 @@ Tick the box when an item is merged to `main`.
 
 - When the student-pack domain is linked, add it to Supabase Site URL and Redirect URLs (Authentication, URL Configuration) and keep only real domains there.
 - Ads can only be judged on the real domain; the network verified the Vercel domain. Re-verify when the student-pack domain is connected.
+- Decided by the owner: no guess rate limit or anti-cheat delay (item 45 removed). Guesses stay as fast as the server allows so the game can be speedrun; wrong guesses are limited by strikes and runs cost hearts (or ads, which is the intended way to earn).
 - Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`. Run them before relying on any change.
 
 ## Done
@@ -82,8 +83,6 @@ Tick the box when an item is merged to `main`.
 
 - [x] 42. **Report a problem and contact support** in the settings menu. Done: in-app report form (type, headline, explanation, optional screenshot, email for guests; accounts use their own email) saved in `reports` and read in the admin "البلاغات" tab (migration `202612070022`). The support email link shows when `VITE_SUPPORT_EMAIL` is set (Vercel environment variable).
 - [ ] 43. **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
-- [ ] 44. **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
-- [ ] 45. **Anti-cheat and rate limits** on guess submissions (server side), so bots cannot brute-force answers.
 - [ ] 46. **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
 - [ ] 47. **Tutorial or first-time hint** explaining how the game works on the first visit.
 - [ ] 48. **Daily reminder / notifications** (later, once there is a stable player base).
@@ -92,3 +91,8 @@ Tick the box when an item is merged to `main`.
 
 - [x] B1. **The admin dashboard refreshes when you change browser tab and come back,** which loses what you were typing or editing.
 - [x] B2. **The Cloudflare check (Turnstile) takes too long and appears in the wrong place.**
+
+## Right before launch / after launch (far down the list)
+
+- [ ] 44. **Backups**: confirm Supabase backups are on (or export the database regularly) before launch.
+  (Notes from our talk: check Supabase Dashboard > Database > Backups for what the plan gives; ideas are an admin export/import of challenges as JSON, a Supabase Pro plan, or an encrypted scheduled `pg_dump` once the repo is private.)

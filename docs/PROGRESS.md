@@ -592,3 +592,7 @@
 
 - `suggest-aliases` no longer relies on one fixed model name (the old default did not exist for the user's key). It asks Groq for the models the key can use and takes the first one from a preference list (gpt-oss-120b, llama-3.3-70b, qwen3-32b, gpt-oss-20b, llama-3.1-8b), skipping speech/safety models; cached for an hour. The `GROQ_MODEL` secret still overrides it. Also: reply JSON is extracted even if the model adds text, and max tokens raised to 2000 for thinking models. Function must be redeployed. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## TODO cleanup (branch `docs/todo-drop-anticheat`)
+
+- Removed item 45 (anti-cheat and guess rate limits) by the owner's decision, recorded in the Notes so it is not proposed again. Moved item 44 (backups) to a new section at the bottom for right before or after launch. Docs only.
