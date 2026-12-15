@@ -83,7 +83,7 @@ Tick the box when an item is merged to `main`.
 
 - [x] 42. **Report a problem and contact support** in the settings menu. Done: in-app report form (type, headline, explanation, optional screenshot, email for guests; accounts use their own email) saved in `reports` and read in the admin "البلاغات" tab (migration `202612070022`). The support email link shows when `VITE_SUPPORT_EMAIL` is set (Vercel environment variable).
 - [ ] 43. **Sound effects** for correct, wrong and win (the sound switch already exists in settings) and an optional vibration toggle.
-- [ ] 46. **Account deletion by the player** (self-service button), expected by many stores and privacy rules.
+- [x] 46. **Account deletion by the player.** Done: settings has "حذف الحساب" (accounts only, not guests or admins); the player types their password (checked on the server; accounts without a password type «حذف»); the account is deleted after 7 days and can be cancelled from settings meanwhile; a daily job removes the accounts and all their data (migration `202612160001`; see `docs/plans/account-deletion.md`).
 - [ ] 47. **Tutorial or first-time hint** explaining how the game works on the first visit.
 - [ ] 48. **Daily reminder / notifications** (later, once there is a stable player base).
 

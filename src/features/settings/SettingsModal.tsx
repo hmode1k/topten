@@ -1,8 +1,10 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import { supabase } from '../../lib/supabase'
 import { SUPPORT_EMAIL } from '../../lib/support'
+import { cancelAccountDeletion, fetchAccountDeletion, formatDeletionDate, type AccountDeletion } from '../account/api'
+import DeleteAccountDialog from '../account/DeleteAccountDialog'
 import AuthDialog from '../auth/AuthDialog'
 import ReportDialog from '../reports/ReportDialog'
 import { setVolume, useVolume } from './soundSettings'
@@ -20,6 +22,34 @@ function SettingsModal({ onClose }: SettingsModalProps) {
   const [showReport, setShowReport] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const isGuest = !user || user.is_anonymous === true
+  // Account deletion: null until loaded (and for guests, who cannot delete).
+  const [deletion, setDeletion] = useState<AccountDeletion | null>(null)
+  const [showDelete, setShowDelete] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  const [deletionError, setDeletionError] = useState('')
+  const userId = user?.id
+
+  useEffect(() => {
+    if (isGuest) return
+    let current = true
+    fetchAccountDeletion()
+      .then((value) => { if (current) setDeletion(value) })
+      .catch((error: unknown) => console.error('Could not load the account deletion status:', error))
+    return () => { current = false }
+  }, [isGuest, userId])
+
+  async function handleCancelDeletion() {
+    setCancelling(true)
+    setDeletionError('')
+    try {
+      await cancelAccountDeletion()
+      setDeletion((old) => (old ? { ...old, deleteAt: null } : old))
+    } catch (error) {
+      setDeletionError(error instanceof Error ? error.message : 'تعذّر إلغاء الحذف. جرّب مرة أخرى.')
+    } finally {
+      setCancelling(false)
+    }
+  }
 
   async function handleSignOut() {
     setSigningOut(true)
@@ -100,8 +130,29 @@ function SettingsModal({ onClose }: SettingsModalProps) {
               تسجيل الخروج
             </button>
           )}
+
+          {!isGuest && deletion && (
+            deletion.deleteAt ? (
+              <div className="settings-deletion">
+                <p>سيُحذف حسابك نهائياً في {formatDeletionDate(deletion.deleteAt)}.</p>
+                {deletionError && <p aria-live="polite">{deletionError}</p>}
+                <button className="pixel-button settings-account" disabled={cancelling} onClick={handleCancelDeletion} type="button">
+                  {cancelling ? 'لحظة من فضلك…' : 'إلغاء الحذف'}
+                </button>
+              </div>
+            ) : (
+              <button className="settings-delete-link" onClick={() => setShowDelete(true)} type="button">حذف الحساب</button>
+            )
+          )}
         </section>
       </div>
+      {showDelete && deletion && (
+        <DeleteAccountDialog
+          needsPassword={deletion.needsPassword}
+          onClose={() => setShowDelete(false)}
+          onRequested={(deleteAt) => setDeletion((old) => (old ? { ...old, deleteAt } : old))}
+        />
+      )}
       {showReport && <ReportDialog onClose={() => setShowReport(false)} />}
       {showAuth && isGuest && user && (
         <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />

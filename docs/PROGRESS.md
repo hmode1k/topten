@@ -601,3 +601,8 @@
 
 - The profile page no longer has a log-out button (it stays in settings); the account section there now shows only for guests (the sign-in prompt). Item 51 (smarter answer matching) removed from the TODO by the owner's decision. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Account deletion (branch `feat/account-deletion`)
+
+- Settings has "حذف الحساب" for signed-in accounts: password check on the server, then a 7 day grace period with a cancel button in settings, then a daily job deletes the account and all its data. Plan and known limits: `docs/plans/account-deletion.md`. Needs migration `202612160001_account_deletion.sql` run by hand.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
