@@ -244,13 +244,6 @@
   color: #090515;
 }
 
-.profile-cta--logout {
-  border-color: #ff6b8e;
-  background: transparent;
-  color: #ff8fb0;
-  box-shadow: 0 4px 0 #150b2f;
-}
-
 .profile-cta:disabled {
   opacity: 0.6;
   cursor: default;

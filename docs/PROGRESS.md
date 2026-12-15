@@ -596,3 +596,8 @@
 ## TODO cleanup (branch `docs/todo-drop-anticheat`)
 
 - Removed item 45 (anti-cheat and guess rate limits) by the owner's decision, recorded in the Notes so it is not proposed again. Moved item 44 (backups) to a new section at the bottom for right before or after launch. Docs only.
+
+## Logout button removed from the profile (branch `feat/profile-no-logout`)
+
+- The profile page no longer has a log-out button (it stays in settings); the account section there now shows only for guests (the sign-in prompt). Item 51 (smarter answer matching) removed from the TODO by the owner's decision. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

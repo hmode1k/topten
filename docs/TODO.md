@@ -54,6 +54,7 @@ Tick the box when an item is merged to `main`.
 - When the student-pack domain is linked, add it to Supabase Site URL and Redirect URLs (Authentication, URL Configuration) and keep only real domains there.
 - Ads can only be judged on the real domain; the network verified the Vercel domain. Re-verify when the student-pack domain is connected.
 - Decided by the owner: no guess rate limit or anti-cheat delay (item 45 removed). Guesses stay as fast as the server allows so the game can be speedrun; wrong guesses are limited by strikes and runs cost hearts (or ads, which is the intended way to earn).
+- Decided by the owner: no smarter typo matching on the server (item 51 removed); the AI-generated aliases cover it.
 - Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`. Run them before relying on any change.
 
 ## Done
@@ -75,7 +76,6 @@ Tick the box when an item is merged to `main`.
 - [ ] 30. **Infinite hearts from the admin dashboard**: a switch per player in the players tab that gives unlimited hearts (needs a server flag that the heart functions respect, and a mark in the UI).
 - [ ] 49. **Calendar cap at launch:** in the full calendar window, let players go back to the first daily challenge (not just their first game), so older titles can be browsed. Do it when the real launch data exists (needs the date of the earliest daily from the server).
 - [x] 50. **AI alias suggestions** in the admin editor (done and working; Groq, model chosen automatically).
-- [ ] 51. **Smarter answer matching** on the server: a swapped-letters typo counts as one edit, a length-scaled typo allowance, and ة/ه, ؤ/ئ and a leading "ال" folded.
 - [ ] 52. **Near-miss log**: show wrong guesses per challenge in the admin with a one-click "add as alias".
 - [ ] 36. **Share button for profiles.** Profiles already have links (`/user/<number>`); what is left is a share / copy-link button on a profile (and maybe a share card).
 

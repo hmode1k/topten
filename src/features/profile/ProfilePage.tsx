@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
-import { supabase } from '../../lib/supabase'
 import AuthDialog from '../auth/AuthDialog'
 import { useHearts } from '../hearts/HeartsContext'
 import { formatCountdown, useRefillCountdown } from '../hearts/useRefillCountdown'
@@ -33,7 +32,6 @@ function ProfilePage({ onBack }: ProfilePageProps) {
   const [recentGames, setRecentGames] = useState<RecentGame[]>([])
   const [winStreaks, setWinStreaks] = useState<WinStreaks | null>(null)
   const [showAuth, setShowAuth] = useState(false)
-  const [signingOut, setSigningOut] = useState(false)
   const [statsFailed, setStatsFailed] = useState(false)
   const [statsReload, setStatsReload] = useState(0)
   const userId = user?.id
@@ -78,15 +76,6 @@ function ProfilePage({ onBack }: ProfilePageProps) {
     : typeof metadataName === 'string' && metadataName.trim()
       ? metadataName.trim().slice(0, 30)
       : user?.email?.split('@')[0] || 'لاعب'
-
-  async function handleSignOut() {
-    setSigningOut(true)
-    const { error } = await supabase.auth.signOut()
-    if (error) {
-      console.error('Could not sign out:', error.message)
-      setSigningOut(false)
-    }
-  }
 
   return (
     <main className="profile-page" lang="ar" dir="rtl">
@@ -152,8 +141,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
 
         <ProfileSections isSelf overview={overview} recentGames={recentGames} stats={stats} winStreaks={winStreaks} />
 
+        {isGuest && (
         <section aria-label="الحساب" className="profile-account">
-          {isGuest ? (
             <>
               <div className="profile-notice">
                 <svg aria-hidden="true" height="26" shapeRendering="crispEdges" viewBox="0 0 8 8" width="26">
@@ -171,17 +160,8 @@ function ProfilePage({ onBack }: ProfilePageProps) {
                 تسجيل الدخول / حساب جديد
               </button>
             </>
-          ) : (
-            <button
-              className="pixel-button profile-cta profile-cta--logout"
-              disabled={signingOut}
-              onClick={handleSignOut}
-              type="button"
-            >
-              تسجيل الخروج
-            </button>
-          )}
         </section>
+        )}
       </div>
       {showAuth && isGuest && user && <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />}
       {pickingAvatar && <AvatarPicker onClose={() => setPickingAvatar(false)} />}
