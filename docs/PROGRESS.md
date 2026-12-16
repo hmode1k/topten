@@ -606,3 +606,7 @@
 
 - Settings has "حذف الحساب" for signed-in accounts: password check on the server, then a 7 day grace period with a cancel button in settings, then a daily job deletes the account and all its data. Plan and known limits: `docs/plans/account-deletion.md`. Needs migration `202612160001_account_deletion.sql` run by hand.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Ad provider site verification (branch `feat/ad-site-verification`)
+
+- Added a second `6a97888e-site-verification` meta tag (new content value) to `index.html`, next to the existing one, for the new ad provider. Remove whichever tag is no longer needed once verification is done.
