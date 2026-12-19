@@ -110,6 +110,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
               <a className="settings-link" href={`mailto:${SUPPORT_EMAIL}`}>تواصل مع الدعم</a>
             ) : null}
           </div>
+          {SUPPORT_EMAIL ? <p className="settings-support-address" dir="ltr">{SUPPORT_EMAIL}</p> : null}
 
           <div className="settings-links">
             <a className="settings-link" href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a>

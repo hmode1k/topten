@@ -638,3 +638,9 @@
 
 - The home leaderboard now shows only the title "المتصدرون" when there are no players yet, while loading, or when loading fails; the "كن الأول!" / loading / error lines were removed. Players still show when there are any. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Legal pages update and support address (branch `docs/legal-pages-update`)
+
+- Privacy policy and terms (dated December 19, 2026): contact is now support@playtopten.me (the personal Gmail address is gone from the public pages); added the public profile and leaderboard, suggestions and votes, problem reports with screenshots, the Turnstile CAPTCHA, Resend email delivery, Google Fonts, and self-service account deletion with the 7 day wait.
+- Settings also shows the support address as plain text under the support links, so it can be copied when no mail app opens from the mailto link.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

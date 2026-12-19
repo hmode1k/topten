@@ -167,3 +167,12 @@
   font-weight: 900;
   text-align: center;
 }
+
+/* The support address as plain text, so it can be copied when no mail app opens from the link. */
+.settings-support-address {
+  margin: -4px 0 0;
+  color: #d9ccf5;
+  font-size: 13px;
+  text-align: center;
+  user-select: text;
+}
