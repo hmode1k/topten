@@ -629,3 +629,7 @@
 ## TODO update after the domain and email setup (branch `docs/todo-domain-smtp`)
 
 - Ticked item 3 (Resend SMTP on playtopten.me works), clarified item 28 (the ad filter), updated the Notes, and added a "Launch setup on playtopten.me" section (L1 to L8). Docs only.
+
+## TODO ticks (branch `docs/todo-tick-launch-setup`)
+
+- Ticked L1, L2 and L3 (domain in use, Supabase URL configuration done, Turnstile working) and added H1 about Vercel Hobby being non-commercial, to decide before real ads. Docs only.
