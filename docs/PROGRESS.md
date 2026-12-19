@@ -620,3 +620,8 @@
 
 - The "no internet" bar trusted `navigator.onLine`, which can stay false after a VPN is switched off even though the connection works (the bar then survived page refreshes). Now, when the browser says offline, the bar makes a tiny real request to the site (`/favicon.svg`, HEAD) and only shows if it fails; it re-checks every 5 s while really offline, every 15 s while the browser flag is stuck, and on focus / online / offline events. Frontend only, no SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Fix: false "offline" (branch `fix/offline-false-positive`)
+
+- After switching a VPN the browser's online flag (navigator.onLine) can stay on "offline". The app trusted it in two places: `isNetworkError` (every error became "no connection") and the top bar. Now `isNetworkError` looks only at the error text, and `OfflineBanner` shows the bar only after two real failed requests to the site (10 s timeout each, GET not HEAD); the browser's events only trigger a check. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
