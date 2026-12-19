@@ -610,3 +610,8 @@
 ## Ad provider site verification (branch `feat/ad-site-verification`)
 
 - Added a second `6a97888e-site-verification` meta tag (new content value) to `index.html`, next to the existing one, for the new ad provider. Remove whichever tag is no longer needed once verification is done.
+
+## Domain playtopten.me (branch `feat/domain-robots-sitemap`)
+
+- Added `public/robots.txt` (blocks /admin from search engines, points to the sitemap) and `public/sitemap.xml` for https://playtopten.me. Sign-in redirects already use `window.location.origin`, so no code change was needed there; share previews use `VITE_SITE_URL` (set it to https://playtopten.me in Vercel). Dashboard steps (Vercel, Supabase URL configuration, Turnstile, email) were given in the chat.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
