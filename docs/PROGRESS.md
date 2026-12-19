@@ -633,3 +633,8 @@
 ## TODO ticks (branch `docs/todo-tick-launch-setup`)
 
 - Ticked L1, L2 and L3 (domain in use, Supabase URL configuration done, Turnstile working) and added H1 about Vercel Hobby being non-commercial, to decide before real ads. Docs only.
+
+## Home leaderboard: no extra text (branch `fix/home-leaderboard-text`)
+
+- The home leaderboard now shows only the title "المتصدرون" when there are no players yet, while loading, or when loading fails; the "كن الأول!" / loading / error lines were removed. Players still show when there are any. No SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

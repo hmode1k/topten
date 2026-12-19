@@ -9,12 +9,11 @@ type HomeLeaderboardProps = {
   onOpenPlayer: (publicId: number) => void
 }
 
-/** The top three of this week on the home screen, kept small; tap a player for the profile, or the title for the full board. */
+/** The top three of this week on the home screen, kept small; tap a player for the profile, or the title for the full board. With no players (or while loading) only the title shows, with no extra text. */
 function HomeLeaderboard({ onOpenAll, onOpenPlayer }: HomeLeaderboardProps) {
   const { user } = useAuth()
   const userId = user?.id ?? null
   const [top, setTop] = useState<LeaderboardEntry[] | null>(null)
-  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (!userId) {
@@ -22,12 +21,10 @@ function HomeLeaderboard({ onOpenAll, onOpenPlayer }: HomeLeaderboardProps) {
       return
     }
     let current = true
-    setFailed(false)
     fetchLeaderboard('weekly')
       .then((board) => { if (current) setTop(board.entries.slice(0, 3)) })
       .catch((error: unknown) => {
         console.error('Could not load the home leaderboard:', error)
-        if (current) setFailed(true)
       })
     return () => { current = false }
   }, [userId])
@@ -55,11 +52,7 @@ function HomeLeaderboard({ onOpenAll, onOpenPlayer }: HomeLeaderboardProps) {
             </li>
           ))}
         </ol>
-      ) : (
-        <p className="home-lb__note">
-          {failed ? 'تعذّر التحميل.' : top ? 'كن الأول!' : '…'}
-        </p>
-      )}
+      ) : null}
     </section>
   )
 }
