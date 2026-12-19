@@ -615,3 +615,8 @@
 
 - Added `public/robots.txt` (blocks /admin from search engines, points to the sitemap) and `public/sitemap.xml` for https://playtopten.me. Sign-in redirects already use `window.location.origin`, so no code change was needed there; share previews use `VITE_SITE_URL` (set it to https://playtopten.me in Vercel). Dashboard steps (Vercel, Supabase URL configuration, Turnstile, email) were given in the chat.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Offline bar no longer gets stuck (branch `fix/offline-banner-real-check`)
+
+- The "no internet" bar trusted `navigator.onLine`, which can stay false after a VPN is switched off even though the connection works (the bar then survived page refreshes). Now, when the browser says offline, the bar makes a tiny real request to the site (`/favicon.svg`, HEAD) and only shows if it fails; it re-checks every 5 s while really offline, every 15 s while the browser flag is stuck, and on focus / online / offline events. Frontend only, no SQL.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
