@@ -644,3 +644,7 @@
 - Privacy policy and terms (dated December 19, 2026): contact is now support@playtopten.me (the personal Gmail address is gone from the public pages); added the public profile and leaderboard, suggestions and votes, problem reports with screenshots, the Turnstile CAPTCHA, Resend email delivery, Google Fonts, and self-service account deletion with the 7 day wait.
 - Settings also shows the support address as plain text under the support links, so it can be copied when no mail app opens from the mailto link.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Ad provider site verification, third tag (branch `feat/ad-site-verification-2`)
+
+- Added a third `6a97888e-site-verification` meta tag (content `d56951fa...`) to `index.html`, for the domain playtopten.me. Remove the old tags once verification is done.
