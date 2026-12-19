@@ -6,7 +6,7 @@ Tick the box when an item is merged to `main`.
 ## Tier 1 — must be done before launch
 
 - [x] 2. **Guest account abuse protection.** (Code done; the dashboard steps are in `docs/plans/captcha.md`.) CAPTCHA (e.g. Turnstile) on anonymous sign-in, plus limits so new guests can't farm hearts or ad rewards.
-- [ ] 3. **Email confirmation back on + custom SMTP.** Supabase's built-in email has a very low hourly limit. Test sign-up, guest upgrade, **password reset** and the redirect links on the real domain, with a real (non-team) email. Steps: pick a provider (Brevo: 300/day free), add its DNS records to the domain, enter SMTP host/port/user/password/sender in Supabase (Authentication, SMTP), raise the email rate limit (30/hour after custom SMTP), turn "Confirm email" on, add the domain to Redirect URLs, and optionally set Arabic email templates.
+- [x] 3. **Email confirmation back on + custom SMTP.** Done: Resend with the domain playtopten.me (SMTP host `smtp.resend.com`, port 465, user `resend`), sending works. Still to test on the real domain: sign-up, guest upgrade and password reset links; optionally Arabic email templates.
 - [x] 5. **Fix sizing for mobile phones.** (Done for home, games, how to play, play screen and suggestions; phone-only rules in `src/mobile.css`.) Test small and tall/short screens; make sure each page still fits one screen with no scrolling.
 
 ## Tier 2 — should be done for launch
@@ -37,7 +37,7 @@ Tick the box when an item is merged to `main`.
 
 ## Added by the owner (in this order)
 
-- [ ] 28. **Fix the ads filter.** (Details to confirm: what exactly is wrong with it.)
+- [ ] 28. **Fix the ads filter.** The ad network shows unwanted ads (dance, bikini) even with the adult filter on. Plan: fetch the VAST response first and only play acceptable ads; when choosing a new network, ask whether categories can be blocked. Can be combined with a second network's VAST tag as a fallback.
 - [x] 29. **Hearts refill: 1 heart every 2 hours** instead of 3 hearts every 12 hours (server refill rule, the timer on home and profile, and the text that mentions 12 hours).
 - [x] 32. **Rewrite all the texts in the game.** Many of the Arabic texts read oddly or need changing: go through every screen (home, game, results, settings, auth, profile, errors, admin is optional) and rewrite them in natural, consistent Arabic (the owner's Syrian/simple tone where it fits). Collect all texts first, agree on the list with the owner, then change them in one pass.
 - [x] 33. **Fix the challenge playing screen on PC.** The game screen is built for phones; check and fix the layout on wide screens (sizes, centering, keyboard use).
@@ -51,8 +51,8 @@ Tick the box when an item is merged to `main`.
 
 ## Notes
 
-- When the student-pack domain is linked, add it to Supabase Site URL and Redirect URLs (Authentication, URL Configuration) and keep only real domains there.
-- Ads can only be judged on the real domain; the network verified the Vercel domain. Re-verify when the student-pack domain is connected.
+- The domain is playtopten.me (Namecheap student-pack .me, hosted on Vercel). Sign-in redirects use the address the player is on, so no code depends on the domain except share previews (`VITE_SITE_URL`) and `public/robots.txt` / `sitemap.xml`.
+- The ad network is being replaced (the app plays any VAST tag; the tag is one line in `src/features/ads/adConfig.ts`). Wanted: VAST video, crypto payout, category blocking. ExoClick rejected the vercel.app address; retry with the real domain. Telegram-only AdsGram was ruled out.
 - Decided by the owner: no guess rate limit or anti-cheat delay (item 45 removed). Guesses stay as fast as the server allows so the game can be speedrun; wrong guesses are limited by strikes and runs cost hearts (or ads, which is the intended way to earn).
 - Decided by the owner: no smarter typo matching on the server (item 51 removed); the AI-generated aliases cover it.
 - Not run here (no network): `npm run typecheck`, `npm run build`, `npm test`. Run them before relying on any change.
@@ -91,6 +91,17 @@ Tick the box when an item is merged to `main`.
 
 - [x] B1. **The admin dashboard refreshes when you change browser tab and come back,** which loses what you were typing or editing.
 - [x] B2. **The Cloudflare check (Turnstile) takes too long and appears in the wrong place.**
+
+## Launch setup on playtopten.me
+
+- [ ] L1. **Vercel:** make playtopten.me the production domain, redirect www and the old vercel.app address to it, set `VITE_SITE_URL=https://playtopten.me` and redeploy.
+- [ ] L2. **Supabase URL configuration:** Site URL = https://playtopten.me; Redirect URLs `https://playtopten.me/**`; remove the old vercel.app entry after testing.
+- [ ] L3. **Turnstile:** keep only the real hostnames; retest guest, sign-up and password reset (the red X seen while testing was probably the VPN).
+- [ ] L4. **Support email:** Namecheap free email forwarding (`support@playtopten.me` to the owner's inbox; needs Namecheap BasicDNS) and `VITE_SUPPORT_EMAIL` in Vercel.
+- [ ] L5. **Google sign-in:** enable it now that the domain exists; publish the Google consent screen (not "Testing"), add the privacy page link and the domain as an authorized origin.
+- [ ] L6. **New ad network:** apply with the real domain, get a VAST tag, put it in `adConfig.ts`, then add `ads.txt` if the network asks and clean up the old site-verification meta tags in `index.html`.
+- [ ] L7. **Privacy page update:** mention the ad network, cookies and account deletion (7 day grace period).
+- [ ] L8. **Before opening:** real content, remove test challenges/accounts/reports, stronger admin password, soft launch with a few friends first.
 
 ## Right before launch / after launch (far down the list)
 

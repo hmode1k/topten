@@ -625,3 +625,7 @@
 
 - After switching a VPN the browser's online flag (navigator.onLine) can stay on "offline". The app trusted it in two places: `isNetworkError` (every error became "no connection") and the top bar. Now `isNetworkError` looks only at the error text, and `OfflineBanner` shows the bar only after two real failed requests to the site (10 s timeout each, GET not HEAD); the browser's events only trigger a check. No SQL.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## TODO update after the domain and email setup (branch `docs/todo-domain-smtp`)
+
+- Ticked item 3 (Resend SMTP on playtopten.me works), clarified item 28 (the ad filter), updated the Notes, and added a "Launch setup on playtopten.me" section (L1 to L8). Docs only.
