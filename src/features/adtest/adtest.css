@@ -93,3 +93,20 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+
+.adtest__block {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 3px solid #4c2d94;
+}
+
+.adtest__block h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #ffe27a;
+}

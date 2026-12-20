@@ -671,3 +671,7 @@
 
 - The outstream tag showed no ads, so `/ad-test` now requests the VAST tag `https://s.magsrv.com/v1/vast.php?idz=6142432` and plays it with the same Google IMA player as the game's ad window (nothing from the game's own ad flow is changed and no reward is given). The button "إعلان جديد" starts a fresh request; the page shows the phase (requesting, playing, completed, skipped, failed), and a log with the ad's title, advertiser, duration, skippable state and any IMA or VAST error code. Still unlinked and noindex. Delete it when the ad testing is over.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Ad test page: two networks (branch `feat/ad-test-two-networks`)
+
+- `/ad-test` now has two separate test players: ExoClick (VAST zone 6142432) and HilltopAds (the tag the game uses today, from `adConfig.ts`). The player code moved to `src/features/adtest/AdTester.tsx` and takes a title and a VAST tag, so another network is one more line. Each block has its own button, status, counter and log. The game's own ad flow is untouched. Not run (skipped at the user's request): lint, typecheck, tests, build.
