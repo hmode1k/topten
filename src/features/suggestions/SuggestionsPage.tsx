@@ -257,7 +257,6 @@ function SuggestionsPage({ onNavigate }: SuggestionsPageProps) {
       )}
       {showAuth && user && (
         <AuthDialog
-         
           onClose={() => { setShowAuth(false); setShowGuestDialog(false) }}
           user={user}
         />

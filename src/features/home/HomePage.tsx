@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import PlayerStatusBar from '../../components/PlayerStatusBar'
-import { useAuth } from '../../auth/AuthContext'
 import AuthDialog from '../auth/AuthDialog'
 import { fetchTodayChallenge, type TodayChallenge } from '../games/catalog'
 import { formatTimeUntil, type GameChallenge } from '../games/data'
@@ -24,7 +23,6 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
   const { user } = useAuth()
   const userId = user?.id ?? null
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const { user } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
   const isGuest = user?.is_anonymous === true
   const [today, setToday] = useState<TodayChallenge | null>(null)
