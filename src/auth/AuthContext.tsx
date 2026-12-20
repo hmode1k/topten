@@ -13,6 +13,8 @@ type AuthContextValue = {
   finishPasswordRecovery: () => void
   /** Set when the automatic guest sign-in failed (no connection, failed check); the player can try again. */
   guestError: string
+  /** Technical detail of the failure (which step, what error), shown small so it can be reported. */
+  guestDetail: string
   retryGuest: () => void
 }
 
@@ -31,19 +33,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [recoveryStarted, setRecoveryStarted] = useState(openedFromRecoveryLink)
   // Visitors without an account are signed in as a guest automatically, so the game opens straight away.
   const [guestError, setGuestError] = useState('')
+  const [guestDetail, setGuestDetail] = useState('')
   const guestInFlight = useRef(false)
 
   const createGuest = useCallback(async () => {
     if (guestInFlight.current) return
     guestInFlight.current = true
     setGuestError('')
+    setGuestDetail('')
+    let step = 'robot check'
     try {
-      const captchaToken = await getCaptchaToken()
-      const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
+      let captchaToken: string | undefined
+      try {
+        captchaToken = await getCaptchaToken()
+      } catch {
+        // The hidden check did not answer: try once more with the check shown on screen.
+        step = 'robot check (visible)'
+        captchaToken = await getCaptchaToken({ visible: true })
+      }
+      step = 'sign-in request'
+      const request = supabase.auth.signInAnonymously({ options: { captchaToken } })
+      const timeout = new Promise<never>((_, reject) => {
+        window.setTimeout(() => reject(new Error('sign-in timed out after 20 s')), 20_000)
+      })
+      const { error } = await Promise.race([request, timeout])
       if (error) throw error
     } catch (error) {
-      console.error('Could not sign in as a guest:', error)
+      console.error(`Could not sign in as a guest (${step}):`, error)
       setGuestError(isNetworkError(error) ? NETWORK_ERROR_MESSAGE : 'تعذّر بدء اللعب الآن. أعد المحاولة بعد قليل.')
+      setGuestDetail(`${step}: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       guestInFlight.current = false
     }
@@ -83,11 +101,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Still "loading" while the automatic guest sign-in runs, so no screen flashes without a player.
     loading: loading || (user === null && !guestError),
     guestError,
+    guestDetail,
     retryGuest: () => { void createGuest() },
     // Without a signed-in player (for example the link had expired) there is nothing to set a password for.
     passwordRecovery: recoveryStarted && user !== null,
     finishPasswordRecovery: () => setRecoveryStarted(false),
-  }), [user, loading, recoveryStarted, guestError, createGuest])
+  }), [user, loading, recoveryStarted, guestError, guestDetail, createGuest])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

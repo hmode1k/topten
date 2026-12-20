@@ -485,6 +485,13 @@
 
 .auth-loading__box p { margin: 0; }
 
+.auth-loading__detail {
+  color: #b9a8e6;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .auth-loading__wait {
   color: #d9ccf5;
   font-size: 16px;

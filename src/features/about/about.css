@@ -26,15 +26,27 @@
   text-align: start;
 }
 
-.about__links {
+
+.about__start { margin-block-start: 12px; width: 100%; }
+
+/* Privacy and terms: small links at the very bottom (of the popup, or of the whole screen with .legal-footer). */
+.legal-links {
   display: flex;
   justify-content: center;
   gap: 18px;
+  margin-block-start: 12px;
+  font-size: 13px;
 }
 
-.about__links a {
+.legal-links a {
   color: #ffe27a;
-  font-weight: 800;
+  font-weight: 700;
 }
 
-.about__start { margin-block-start: 12px; width: 100%; }
+.legal-footer {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 10px;
+}
+
+.legal-footer .legal-links { margin: 0; }

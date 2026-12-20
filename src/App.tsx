@@ -3,6 +3,7 @@ import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import { useAuth } from './auth/AuthContext'
 import AboutContent from './features/about/AboutContent'
+import LegalLinks from './features/about/LegalLinks'
 import './features/about/about.css'
 import LinkExpiredNotice from './features/auth/LinkExpiredNotice'
 import PasswordRecoveryDialog from './features/auth/PasswordRecoveryDialog'
@@ -18,7 +19,7 @@ import type { GameChallenge } from './features/games/data'
 import { openedWithExpiredLink } from './lib/supabase'
 
 function AppScreens() {
-  const { user, loading, passwordRecovery, guestError, retryGuest } = useAuth()
+  const { user, loading, passwordRecovery, guestError, guestDetail, retryGuest } = useAuth()
   const [page, setPage] = useState<AppPage>('home')
   // Today's daily challenge chosen on the home screen; the games page starts it and then clears this.
   const [dailyToStart, setDailyToStart] = useState<GameChallenge | null>(null)
@@ -67,6 +68,7 @@ function AppScreens() {
           <AboutContent />
           <p className="auth-loading__wait">لحظة من فضلك…</p>
         </div>
+        <footer className="legal-footer"><LegalLinks /></footer>
       </main>
     )
   }
@@ -79,7 +81,9 @@ function AppScreens() {
           <AboutContent />
           <p role="alert">{guestError || 'تعذّر بدء اللعب الآن.'}</p>
           <button className="auth-primary" onClick={retryGuest} type="button">إعادة المحاولة</button>
+          {guestDetail && <p className="auth-loading__detail" dir="ltr">{guestDetail}</p>}
         </div>
+        <footer className="legal-footer"><LegalLinks /></footer>
       </main>
     )
   }

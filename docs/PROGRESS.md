@@ -704,3 +704,8 @@
 ## 2026-12-21 — About text on the loading screen, shorter wording
 - The loading screen (shown while the session and the automatic guest sign-in are set up) now shows `AboutContent` plus «لحظة من فضلك…», so a checker that runs the page's scripts still sees the name, the description and the legal links instead of an empty "please wait".
 - The description is shorter (also in the raw HTML in `index.html`).
+
+## 2026-12-21 — Guest sign-in could hang on the loading screen
+- The automatic guest sign-in used a hidden Turnstile check with no time limit, so if it never answered the loading screen stayed forever (seen after logging out and in a private window).
+- `getCaptchaToken` now gives up after 12 s (hidden) / 90 s (visible); `AuthContext.createGuest` retries once with the check shown on screen, puts a 20 s limit on the sign-in request, and records which step failed. The retry screen shows that detail in small text so it can be reported.
+- About text shortened again (guest/Google wording removed); privacy and terms moved to a small footer at the very bottom (popup, loading screen, retry screen, raw HTML).

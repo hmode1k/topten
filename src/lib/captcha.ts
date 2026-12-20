@@ -31,12 +31,18 @@ export function loadTurnstile(): Promise<TurnstileApi> {
   return scriptPromise
 }
 
+const HIDDEN_TIMEOUT_MS = 12_000
+const VISIBLE_TIMEOUT_MS = 90_000
+
 /**
  * Gets a fresh one-time token (they cannot be reused, so ask again for every request).
- * Returns undefined when Turnstile is not set up. The widget only appears if Cloudflare needs the player to tap it.
+ * Returns undefined when Turnstile is not set up. By default the widget stays hidden unless Cloudflare needs the
+ * player to tap it; with `visible` it is always shown (the fallback when the hidden check does not answer).
+ * Gives up with an error instead of waiting forever.
  */
-export async function getCaptchaToken(): Promise<string | undefined> {
+export async function getCaptchaToken(options: { visible?: boolean } = {}): Promise<string | undefined> {
   if (!CAPTCHA_SITE_KEY) return undefined
+  const visible = options.visible === true
   let api: TurnstileApi
   try {
     api = await loadTurnstile()
@@ -50,16 +56,27 @@ export async function getCaptchaToken(): Promise<string | undefined> {
 
   return new Promise<string>((resolve, reject) => {
     let widgetId = ''
-    const done = () => {
+    let settled = false
+    const finish = (action: () => void) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
       if (widgetId) api.remove(widgetId)
       container.remove()
+      action()
     }
+    const timer = window.setTimeout(
+      () => finish(() => reject(new Error(`${CAPTCHA_ERROR_MESSAGE} (timeout)`))),
+      visible ? VISIBLE_TIMEOUT_MS : HIDDEN_TIMEOUT_MS,
+    )
     widgetId = api.render(container, {
       sitekey: CAPTCHA_SITE_KEY,
-      appearance: 'interaction-only',
-      callback: (token: string) => { done(); resolve(token) },
-      'error-callback': () => { done(); reject(new Error(CAPTCHA_ERROR_MESSAGE)) },
-      'timeout-callback': () => { done(); reject(new Error(CAPTCHA_ERROR_MESSAGE)) },
+      appearance: visible ? 'always' : 'interaction-only',
+      theme: 'dark',
+      language: 'ar',
+      callback: (token: string) => finish(() => resolve(token)),
+      'error-callback': () => finish(() => reject(new Error(CAPTCHA_ERROR_MESSAGE))),
+      'timeout-callback': () => finish(() => reject(new Error(CAPTCHA_ERROR_MESSAGE))),
     })
   })
 }

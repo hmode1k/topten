@@ -1,5 +1,6 @@
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import AboutContent from './AboutContent'
+import LegalLinks from './LegalLinks'
 
 type AboutDialogProps = {
   onClose: () => void
@@ -28,6 +29,7 @@ function AboutDialog({ onClose }: AboutDialogProps) {
         <button className="auth-primary about__start" onClick={onClose} type="button">
           ابدأ اللعب
         </button>
+        <LegalLinks />
       </section>
     </div>
   )
