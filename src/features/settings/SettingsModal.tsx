@@ -120,8 +120,8 @@ function SettingsModal({ onClose }: SettingsModalProps) {
           </div>
 
           <div className="settings-links">
-            <a className="settings-link" href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a>
-            <a className="settings-link" href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
+            <a className="settings-link" href="/terms" rel="noopener" target="_blank">شروط الاستخدام</a>
+            <a className="settings-link" href="/privacy" rel="noopener" target="_blank">سياسة الخصوصية</a>
           </div>
 
           {isGuest ? (

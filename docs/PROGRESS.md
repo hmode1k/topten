@@ -696,3 +696,7 @@
 - `features/about/`: `AboutContent` (name, what the game is, why sign-in exists, privacy/terms links; Arabic + one English paragraph), `AboutDialog` (popup, shown once per browser on the home screen, flag in localStorage), settings entry «عن اللعبة».
 - The same text is in the retry screen (guest sign-in failed) and as plain HTML inside `#root` in `index.html`, so crawlers and reviewers see it.
 - To do by the user: set the consent screen name to exactly "Top Ten", verify the domain in Search Console, wait 24 hours, then "I have fixed the issues".
+
+## 2026-12-21 — Clean legal URLs
+- `vercel.json` `cleanUrls: true`: the legal pages are now `/privacy` and `/terms` (the old `.html` addresses redirect to them). All links, the sitemap and the raw HTML in `index.html` use the new addresses.
+- To do by the user: change the privacy policy / terms links on the Google consent screen (Branding tab) to https://playtopten.me/privacy and https://playtopten.me/terms.

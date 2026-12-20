@@ -10,8 +10,8 @@ function AboutContent() {
         Top Ten is a free Arabic guessing game. Every challenge hides ten answers: guess as many as you can before you run out of hearts, and climb the leaderboard. You can play as a guest. Signing in (email or Google) is used only to create your account and save your progress; from Google we only receive your name and email address.
       </p>
       <p className="about__links">
-        <a href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
-        <a href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a>
+        <a href="/privacy" rel="noopener" target="_blank">سياسة الخصوصية</a>
+        <a href="/terms" rel="noopener" target="_blank">شروط الاستخدام</a>
       </p>
     </div>
   )

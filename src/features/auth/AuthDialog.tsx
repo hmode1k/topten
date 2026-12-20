@@ -309,7 +309,7 @@ function AuthDialog({ user, onClose }: AuthDialogProps) {
                     type="checkbox"
                   />
                   <span>
-                    أوافق على <a href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a> و<a href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
+                    أوافق على <a href="/terms" rel="noopener" target="_blank">شروط الاستخدام</a> و<a href="/privacy" rel="noopener" target="_blank">سياسة الخصوصية</a>
                   </span>
                 </label>
               )}
@@ -331,7 +331,7 @@ function AuthDialog({ user, onClose }: AuthDialogProps) {
             </button>
             {mode === 'sign-in' && (
               <p className="auth-legal-note">
-                بالمتابعة توافق على <a href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a> و<a href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
+                بالمتابعة توافق على <a href="/terms" rel="noopener" target="_blank">شروط الاستخدام</a> و<a href="/privacy" rel="noopener" target="_blank">سياسة الخصوصية</a>
               </p>
             )}
           </>

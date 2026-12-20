@@ -69,7 +69,7 @@ Tick the box when an item is merged to `main`.
 - Stats freeze after a win (migrations `202611300005` and `202612010001` run in Supabase).
 - Warning before leaving an unfinished challenge (in-app back, nav, browser back, tab close).
 - Settings modal on the home screen: gear button, sound switch, language buttons (English disabled), log in / log out.
-- English Privacy Policy and Terms of Use as public pages (`/privacy.html`, `/terms.html`), linked from settings.
+- English Privacy Policy and Terms of Use as public pages (`/privacy`, `/terms`), linked from settings.
 
 ## Later
 
