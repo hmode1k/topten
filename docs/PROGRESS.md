@@ -675,3 +675,6 @@
 ## Ad test page: two networks (branch `feat/ad-test-two-networks`)
 
 - `/ad-test` now has two separate test players: ExoClick (VAST zone 6142432) and HilltopAds (the tag the game uses today, from `adConfig.ts`). The player code moved to `src/features/adtest/AdTester.tsx` and takes a title and a VAST tag, so another network is one more line. Each block has its own button, status, counter and log. The game's own ad flow is untouched. Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## 2026-12-20 — ads.txt for Playgama
+- Added `public/ads.txt` with the Playgama Ad line so the site can be verified at https://playtopten.me/ads.txt.
