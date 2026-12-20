@@ -27,18 +27,24 @@
   text-align: center;
 }
 
-.adtest__slot {
+.adtest__stage {
+  position: relative;
   width: 100%;
   max-width: 720px;
-  min-height: 260px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 8px;
-  border: 2px dashed #4c2d94;
-  background: #1a0f33;
-  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 2px solid #4c2d94;
 }
+
+.adtest__video,
+.adtest__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.adtest__layer { z-index: 1; }
 
 .adtest__status {
   margin: 0;
@@ -46,9 +52,9 @@
   text-align: center;
 }
 
-.adtest__status--shown { color: #8bf04b; }
-.adtest__status--script-failed,
-.adtest__status--no-ad { color: #ff8fb0; }
+.adtest__status--playing,
+.adtest__status--completed { color: #8bf04b; }
+.adtest__status--failed { color: #ff8fb0; }
 
 .adtest__button {
   min-width: 180px;
@@ -59,4 +65,31 @@
   font: inherit;
   font-weight: 900;
   cursor: pointer;
+}
+
+.adtest__log {
+  width: 100%;
+  max-width: 720px;
+  color: #d9ccf5;
+}
+
+.adtest__log summary { cursor: pointer; font-weight: 700; }
+
+.adtest__log pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  max-height: 260px;
+  overflow: auto;
+  background: #1a0f33;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.adtest__tag {
+  margin: 8px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: text;
 }

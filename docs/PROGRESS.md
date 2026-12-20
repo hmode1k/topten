@@ -666,3 +666,8 @@
 
 - New private page `/ad-test` (not linked, noindex, blocked in robots.txt and with an X-Robots-Tag header, no sign-in needed) that loads the ExoClick outstream tag (zone 6142426, script `https://a.magsrv.com/ad-provider.js`) and has an "إعلان جديد" button that requests a new ad in a fresh element. It shows a status line (script blocked, waiting, ad shown, or no ad after 6 seconds) and a request counter. `vercel.json` got the rewrite and header for it. The game's own ad flow is untouched. Delete the page when the ad testing is over.
 - Not run (skipped at the user's request): lint, typecheck, tests, build.
+
+## Ad test page now plays a VAST tag (branch `feat/ad-test-vast`)
+
+- The outstream tag showed no ads, so `/ad-test` now requests the VAST tag `https://s.magsrv.com/v1/vast.php?idz=6142432` and plays it with the same Google IMA player as the game's ad window (nothing from the game's own ad flow is changed and no reward is given). The button "إعلان جديد" starts a fresh request; the page shows the phase (requesting, playing, completed, skipped, failed), and a log with the ad's title, advertiser, duration, skippable state and any IMA or VAST error code. Still unlinked and noindex. Delete it when the ad testing is over.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
