@@ -16,6 +16,10 @@ import './mobile.css'
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 const isAdminPage = /^\/admin(\/|$)/.test(window.location.pathname)
 
+// /ad-test is a private page for trying an ad tag. It is not linked anywhere and needs no account.
+const AdTestPage = lazy(() => import('./features/adtest/AdTestPage'))
+const isAdTestPage = /^\/ad-test\/?$/.test(window.location.pathname)
+
 // Load the robot check script right away (not when a dialog opens), so the check is ready sooner.
 if (CAPTCHA_SITE_KEY) loadTurnstile().catch(() => { /* the dialog shows an error with a retry */ })
 
@@ -23,6 +27,12 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {supabaseConfigError ? (
       <ConfigErrorScreen />
+    ) : isAdTestPage ? (
+      <ErrorBoundary>
+        <Suspense fallback={null}>
+          <AdTestPage />
+        </Suspense>
+      </ErrorBoundary>
     ) : isAdminPage ? (
       <ErrorBoundary>
         <Suspense fallback={null}>

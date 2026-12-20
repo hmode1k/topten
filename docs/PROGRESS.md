@@ -661,3 +661,8 @@
 ## TODO: Google sign-in done, branding parked (branch `docs/todo-google-parked`)
 
 - Ticked L5 (Google sign-in works) and noted the brand verification as parked. Docs only.
+
+## Ad test page (branch `feat/ad-test-page`)
+
+- New private page `/ad-test` (not linked, noindex, blocked in robots.txt and with an X-Robots-Tag header, no sign-in needed) that loads the ExoClick outstream tag (zone 6142426, script `https://a.magsrv.com/ad-provider.js`) and has an "إعلان جديد" button that requests a new ad in a fresh element. It shows a status line (script blocked, waiting, ad shown, or no ad after 6 seconds) and a request counter. `vercel.json` got the rewrite and header for it. The game's own ad flow is untouched. Delete the page when the ad testing is over.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.

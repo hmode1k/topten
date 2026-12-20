@@ -1,0 +1,62 @@
+/* The game locks the page from scrolling, so this page scrolls inside its own container. */
+.adtest {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 40px;
+  background: #100820;
+  color: #f2ecff;
+}
+
+.adtest h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.adtest__note,
+.adtest__count {
+  margin: 0;
+  color: #d9ccf5;
+  font-size: 14px;
+  text-align: center;
+}
+
+.adtest__slot {
+  width: 100%;
+  max-width: 720px;
+  min-height: 260px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px;
+  border: 2px dashed #4c2d94;
+  background: #1a0f33;
+  overflow: hidden;
+}
+
+.adtest__status {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.adtest__status--shown { color: #8bf04b; }
+.adtest__status--script-failed,
+.adtest__status--no-ad { color: #ff8fb0; }
+
+.adtest__button {
+  min-width: 180px;
+  padding: 12px 20px;
+  border: 3px solid #8bf04b;
+  background: #8bf04b;
+  color: #100820;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
