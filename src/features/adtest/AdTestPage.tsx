@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { VAST_TAG_URL } from '../ads/adConfig'
 import { loadImaSdk } from '../ads/loadImaSdk'
 import AdTester from './AdTester'
+import PlaygamaTester from './PlaygamaTester'
 import './adtest.css'
 
 // A private test page for VAST video ad tags. Each block uses the same Google IMA player as the game's ad window,
@@ -26,6 +27,7 @@ function AdTestPage() {
       <h1>تجربة الإعلان</h1>
       <p className="adtest__note">صفحة تجريبية خاصة، غير مرتبطة بالموقع، ولا تعطي أي مكافأة. كل ضغطة تطلب إعلاناً جديداً. جرّب كل شبكة على حدة.</p>
 
+      <PlaygamaTester />
       <AdTester title="ExoClick" vastTag={EXOCLICK_VAST_TAG} />
       <AdTester title="HilltopAds (الإعلان الحالي في اللعبة)" vastTag={VAST_TAG_URL} />
     </main>

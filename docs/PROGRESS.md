@@ -678,3 +678,6 @@
 
 ## 2026-12-20 — ads.txt for Playgama
 - Added `public/ads.txt` with the Playgama Ad line so the site can be verified at https://playtopten.me/ads.txt.
+
+## 2026-12-20 — Playgama Ad block on /ad-test
+- `PlaygamaTester.tsx`: loads Playgama SDK v0.3 (`playgama.com/ads/v0.3.js?clid=…`), `init()`, `requestOutOfPageAd('rewarded')`, handles ready/rewarded/closed/empty, logs every event. Test page only; the game's ad flow is unchanged.
