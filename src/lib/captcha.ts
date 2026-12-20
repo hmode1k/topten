@@ -31,7 +31,7 @@ export function loadTurnstile(): Promise<TurnstileApi> {
   return scriptPromise
 }
 
-const HIDDEN_TIMEOUT_MS = 12_000
+const HIDDEN_TIMEOUT_MS = 4_000
 const VISIBLE_TIMEOUT_MS = 90_000
 
 /**

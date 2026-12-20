@@ -6,7 +6,7 @@ type AboutDialogProps = {
   onClose: () => void
 }
 
-/** The "what is this game" popup: shown once to first-time visitors, and from the settings window any time. */
+/** The "what is this game" popup, opened from the settings window. */
 function AboutDialog({ onClose }: AboutDialogProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
 
@@ -27,7 +27,7 @@ function AboutDialog({ onClose }: AboutDialogProps) {
       >
         <AboutContent />
         <button className="auth-primary about__start" onClick={onClose} type="button">
-          ابدأ اللعب
+          إغلاق
         </button>
         <LegalLinks />
       </section>

@@ -709,3 +709,8 @@
 - The automatic guest sign-in used a hidden Turnstile check with no time limit, so if it never answered the loading screen stayed forever (seen after logging out and in a private window).
 - `getCaptchaToken` now gives up after 12 s (hidden) / 90 s (visible); `AuthContext.createGuest` retries once with the check shown on screen, puts a 20 s limit on the sign-in request, and records which step failed. The retry screen shows that detail in small text so it can be reported.
 - About text shortened again (guest/Google wording removed); privacy and terms moved to a small footer at the very bottom (popup, loading screen, retry screen, raw HTML).
+
+## 2026-12-21 — Animated wait, no first-visit popup
+- The loading screen's "لحظة من فضلك" has three animated dots.
+- The hidden robot check now waits 4 s (was 12 s) before the visible check is shown.
+- The first-visit about popup is removed (the loading screen carries the description); the settings entry «عن اللعبة» stays (button now says «إغلاق»). `aboutSeen.ts` deleted.

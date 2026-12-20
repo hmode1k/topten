@@ -66,7 +66,10 @@ function AppScreens() {
       <main className="auth-loading" lang="ar" dir="rtl">
         <div className="auth-loading__box">
           <AboutContent />
-          <p className="auth-loading__wait">لحظة من فضلك…</p>
+          <p className="auth-loading__wait" role="status">
+            لحظة من فضلك
+            <span aria-hidden="true" className="auth-loading__dots"><span>.</span><span>.</span><span>.</span></span>
+          </p>
         </div>
         <footer className="legal-footer"><LegalLinks /></footer>
       </main>
