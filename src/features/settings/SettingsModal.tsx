@@ -156,7 +156,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
       )}
       {showReport && <ReportDialog onClose={() => setShowReport(false)} />}
       {showAuth && isGuest && user && (
-        <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />
+        <AuthDialog onClose={() => setShowAuth(false)} user={user} />
       )}
     </>
   )

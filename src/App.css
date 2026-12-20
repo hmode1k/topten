@@ -159,11 +159,44 @@
   box-shadow: inset 0 0 0 2px #805bd2;
 }
 
-.home-player-status {
+.home-player-corner {
   position: absolute;
   z-index: 2;
   inset-block-start: 10px;
   inset-inline-start: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100vw - 20px);
+}
+
+/* Guests only: a small button under the player card. */
+.home-login-button {
+  padding: 6px 12px;
+  border: 3px solid var(--ink);
+  background: #8bf04b;
+  box-shadow: 0 3px 0 #080510;
+  color: #100820;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.home-login-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #080510;
+}
+
+.home-login-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.home-player-status {
+  position: static;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -438,6 +471,18 @@
   font-size: 20px;
   font-weight: 800;
 }
+
+.auth-loading__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 320px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.auth-loading__box p { margin: 0; }
 
 .auth-overlay {
   position: fixed;

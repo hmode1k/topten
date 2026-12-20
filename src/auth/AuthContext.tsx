@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { getCaptchaToken } from '../lib/captcha'
+import { isNetworkError, NETWORK_ERROR_MESSAGE } from '../lib/errors'
 import { openedFromRecoveryLink, supabase } from '../lib/supabase'
 
 type AuthContextValue = {
@@ -10,7 +11,9 @@ type AuthContextValue = {
   passwordRecovery: boolean
   /** Ends the "choose a new password" step (after saving it, or after cancelling). */
   finishPasswordRecovery: () => void
-  continueAsGuest: () => Promise<void>
+  /** Set when the automatic guest sign-in failed (no connection, failed check); the player can try again. */
+  guestError: string
+  retryGuest: () => void
 }
 
 function sameUser(a: User | null, b: User | null): boolean {
@@ -26,6 +29,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   // The reset link signs the player in with a temporary session; this remembers they still need a new password.
   const [recoveryStarted, setRecoveryStarted] = useState(openedFromRecoveryLink)
+  // Visitors without an account are signed in as a guest automatically, so the game opens straight away.
+  const [guestError, setGuestError] = useState('')
+  const guestInFlight = useRef(false)
+
+  const createGuest = useCallback(async () => {
+    if (guestInFlight.current) return
+    guestInFlight.current = true
+    setGuestError('')
+    try {
+      const captchaToken = await getCaptchaToken()
+      const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
+      if (error) throw error
+    } catch (error) {
+      console.error('Could not sign in as a guest:', error)
+      setGuestError(isNetworkError(error) ? NETWORK_ERROR_MESSAGE : 'تعذّر بدء اللعب الآن. أعد المحاولة بعد قليل.')
+    } finally {
+      guestInFlight.current = false
+    }
+  }, [])
+
+  // No saved session once the check has finished (first visit, or after signing out): start a guest session.
+  useEffect(() => {
+    if (!loading && user === null && !guestError) void createGuest()
+  }, [loading, user, guestError, createGuest])
 
   useEffect(() => {
     let active = true
@@ -53,16 +80,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
-    loading,
+    // Still "loading" while the automatic guest sign-in runs, so no screen flashes without a player.
+    loading: loading || (user === null && !guestError),
+    guestError,
+    retryGuest: () => { void createGuest() },
     // Without a signed-in player (for example the link had expired) there is nothing to set a password for.
     passwordRecovery: recoveryStarted && user !== null,
     finishPasswordRecovery: () => setRecoveryStarted(false),
-    continueAsGuest: async () => {
-      const captchaToken = await getCaptchaToken()
-      const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
-      if (error) throw error
-    },
-  }), [user, loading, recoveryStarted])
+  }), [user, loading, recoveryStarted, guestError, createGuest])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

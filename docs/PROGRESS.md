@@ -681,3 +681,9 @@
 
 ## 2026-12-20 — Playgama Ad block on /ad-test
 - `PlaygamaTester.tsx`: loads Playgama SDK v0.3 (`playgama.com/ads/v0.3.js?clid=…`), `init()`, `requestOutOfPageAd('rewarded')`, handles ready/rewarded/closed/empty, logs every event. Test page only; the game's ad flow is unchanged.
+
+## 2026-12-20 — Automatic guest sign-in
+- Visitors with no session are signed in as a guest automatically (`AuthContext`, with the Turnstile check); the "welcome" choice dialog is gone, and `AuthDialog` is now only the login / sign-up / forgot-password form, opened by the player.
+- If the automatic sign-in fails (no connection, failed check) `App.tsx` shows a message with a retry button.
+- Guests get a green "تسجيل الدخول" button under the player card on the home screen (also still on the profile page and in settings).
+- Why: the site opens straight to the game, as Google's brand verification expects, and new players are not stopped by a choice.

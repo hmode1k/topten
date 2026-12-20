@@ -7,9 +7,11 @@ import AccountControl from './AccountControl'
 
 type PlayerStatusBarProps = {
   onOpenProfile: () => void
+  /** Given only to guests: shows a "log in" button under the card. */
+  onLogin?: () => void
 }
 
-function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
+function PlayerStatusBar({ onOpenProfile, onLogin }: PlayerStatusBarProps) {
   const { user } = useAuth()
   const { avatarId } = useAvatars()
   const { hearts, loadFailed, refillAt, refreshHearts } = useHearts()
@@ -22,6 +24,7 @@ function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
     : user?.email?.split('@')[0] || 'ضيف'
 
   return (
+    <div className="home-player-corner">
     <button aria-label="الملف الشخصي" className="home-player-status" dir="rtl" onClick={onOpenProfile} type="button">
       {avatarId ? (
         <div aria-hidden="true" className="account-control account-control--profile">
@@ -63,6 +66,12 @@ function PlayerStatusBar({ onOpenProfile }: PlayerStatusBarProps) {
         </div>
       </div>
     </button>
+    {onLogin && (
+      <button className="home-login-button" onClick={onLogin} type="button">
+        تسجيل الدخول
+      </button>
+    )}
+    </div>
   )
 }
 

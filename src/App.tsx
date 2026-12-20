@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import { useAuth } from './auth/AuthContext'
-import AuthDialog from './features/auth/AuthDialog'
 import LinkExpiredNotice from './features/auth/LinkExpiredNotice'
 import PasswordRecoveryDialog from './features/auth/PasswordRecoveryDialog'
 import GamesPage from './features/games/GamesPage'
@@ -17,7 +16,7 @@ import type { GameChallenge } from './features/games/data'
 import { openedWithExpiredLink } from './lib/supabase'
 
 function AppScreens() {
-  const { user, loading, passwordRecovery } = useAuth()
+  const { user, loading, passwordRecovery, guestError, retryGuest } = useAuth()
   const [page, setPage] = useState<AppPage>('home')
   // Today's daily challenge chosen on the home screen; the games page starts it and then clears this.
   const [dailyToStart, setDailyToStart] = useState<GameChallenge | null>(null)
@@ -62,6 +61,18 @@ function AppScreens() {
     return <main className="auth-loading" lang="ar" dir="rtl">لحظة من فضلك…</main>
   }
 
+  // The automatic guest sign-in failed (no connection, failed check): there is no player yet, so offer to retry.
+  if (!user) {
+    return (
+      <main className="auth-loading" lang="ar" dir="rtl">
+        <div className="auth-loading__box">
+          <p role="alert">{guestError || 'تعذّر بدء اللعب الآن.'}</p>
+          <button className="auth-primary" onClick={retryGuest} type="button">إعادة المحاولة</button>
+        </div>
+      </main>
+    )
+  }
+
   // The player opened the reset link from the email: choose a new password before anything else.
   if (passwordRecovery) {
     return (
@@ -74,7 +85,6 @@ function AppScreens() {
   if (viewedPlayer !== null) {
     return <>
       <PublicProfilePage onBack={closePlayer} onNavigate={leavePlayerTo} publicId={viewedPlayer} />
-      {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }
 
@@ -85,7 +95,6 @@ function AppScreens() {
         onDailyStartHandled={() => setDailyToStart(null)}
         onNavigate={setPage}
       />
-      {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }
 
@@ -93,7 +102,6 @@ function AppScreens() {
     return (
       <>
         <ProfilePage onBack={() => setPage('home')} />
-        {!user && <AuthDialog initialView="welcome" user={user} />}
       </>
     )
   }
@@ -101,21 +109,18 @@ function AppScreens() {
   if (page === 'suggestions') {
     return <>
       <SuggestionsPage onNavigate={setPage} />
-      {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }
 
   if (page === 'leaders') {
     return <>
       <LeaderboardPage onNavigate={setPage} onOpenPlayer={openPlayer} />
-      {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }
 
   if (page === 'how-to-play') {
     return <>
       <HowToPlayPage onNavigate={setPage} />
-      {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   }
 
@@ -127,7 +132,6 @@ function AppScreens() {
         onNavigate={setPage}
         onOpenPlayer={openPlayer}
       />
-      {!user && <AuthDialog initialView="welcome" user={user} />}
     </>
   )
 }

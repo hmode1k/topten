@@ -163,7 +163,7 @@ function ProfilePage({ onBack }: ProfilePageProps) {
         </section>
         )}
       </div>
-      {showAuth && isGuest && user && <AuthDialog initialView="form" onClose={() => setShowAuth(false)} user={user} />}
+      {showAuth && isGuest && user && <AuthDialog onClose={() => setShowAuth(false)} user={user} />}
       {pickingAvatar && <AvatarPicker onClose={() => setPickingAvatar(false)} />}
       {renaming && <NameDialog currentName={typeof metadataName === 'string' ? metadataName.trim() : ''} onClose={() => setRenaming(false)} />}
     </main>

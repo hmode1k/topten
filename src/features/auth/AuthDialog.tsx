@@ -7,9 +7,8 @@ import { isNetworkError, NETWORK_ERROR_MESSAGE } from '../../lib/errors'
 import { supabase } from '../../lib/supabase'
 
 type AuthDialogProps = {
-  initialView: 'welcome' | 'form'
   user: User | null
-  onClose?: () => void
+  onClose: () => void
 }
 
 type FormMode = 'sign-in' | 'sign-up'
@@ -60,9 +59,9 @@ function CaptchaSlot({ captcha }: CaptchaSlotProps) {
   )
 }
 
-function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
+function AuthDialog({ user, onClose }: AuthDialogProps) {
   const dialogRef = useDialogFocus<HTMLElement>()
-  const [view, setView] = useState<'welcome' | 'form' | 'forgot'>(initialView)
+  const [view, setView] = useState<'form' | 'forgot'>('form')
   const [resetSent, setResetSent] = useState(false)
   const [mode, setMode] = useState<FormMode>('sign-in')
   const [displayName, setDisplayName] = useState('')
@@ -78,20 +77,6 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
   const captchaKey = view === 'form' && mode === 'sign-up' && isGuestUser ? '' : `${view}${resetSent ? '-sent' : ''}`
   const captcha = useCaptcha(view === 'forgot' && resetSent ? '' : captchaKey)
   const captchaPending = captcha.status === 'loading'
-
-  async function handleGuest() {
-    setBusy(true)
-    setError('')
-    const captchaToken = captcha.consume()
-    if (captcha.status !== 'off' && !captchaToken) {
-      setError(CAPTCHA_ERROR_MESSAGE)
-      setBusy(false)
-      return
-    }
-    const { error: guestError } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
-    if (guestError) setError(accountErrorMessage(guestError))
-    setBusy(false)
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -205,29 +190,10 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
         lang="ar"
         role="dialog"
       >
-        {onClose && (
-          <button aria-label="إغلاق" className="auth-dialog__close" onClick={onClose} type="button">
-            ×
-          </button>
-        )}
-        {!onClose && initialView === 'welcome' && view === 'form' && (
-          <button aria-label="رجوع" className="auth-dialog__close" onClick={() => setView('welcome')} type="button">
-            ‹
-          </button>
-        )}
-        {view === 'welcome' ? (
-          <div className="auth-welcome">
-            <h2 id="auth-title">أهلاً بك!</h2>
-            <p>سجّل دخولك لحفظ نتائجك، أو ابدأ اللعب كضيف.</p>
-            <button className="auth-primary" onClick={() => setView('form')} type="button">
-              تسجيل الدخول أو إنشاء حساب
-            </button>
-            <button className="auth-secondary" disabled={busy || captchaPending} onClick={handleGuest} type="button">
-              {busy ? 'لحظة من فضلك…' : captchaPending ? 'جارٍ التحقق…' : 'المتابعة كضيف'}
-            </button>
-            <CaptchaSlot captcha={captcha} />
-          </div>
-        ) : view === 'forgot' ? (
+        <button aria-label="إغلاق" className="auth-dialog__close" onClick={onClose} type="button">
+          ×
+        </button>
+        {view === 'forgot' ? (
           <>
             <header className="auth-dialog__header">
               <h2 id="auth-title">نسيت كلمة السر؟</h2>
@@ -370,7 +336,6 @@ function AuthDialog({ initialView, user, onClose }: AuthDialogProps) {
             )}
           </>
         )}
-        {error && view === 'welcome' && <p aria-live="polite" className={noticeClass(error)}>{error}</p>}
       </section>
     </div>
   )

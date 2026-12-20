@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import PlayerStatusBar from '../../components/PlayerStatusBar'
+import { useAuth } from '../../auth/AuthContext'
+import AuthDialog from '../auth/AuthDialog'
 import { fetchTodayChallenge, type TodayChallenge } from '../games/catalog'
 import { formatTimeUntil, type GameChallenge } from '../games/data'
 import HomeLeaderboard from './HomeLeaderboard'
@@ -22,6 +24,9 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
   const { user } = useAuth()
   const userId = user?.id ?? null
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const { user } = useAuth()
+  const [authOpen, setAuthOpen] = useState(false)
+  const isGuest = user?.is_anonymous === true
   const [today, setToday] = useState<TodayChallenge | null>(null)
   const [todayLoading, setTodayLoading] = useState(false)
   const [todayFailed, setTodayFailed] = useState(false)
@@ -74,7 +79,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
 
   return (
     <main className="home-page" lang="ar" dir="rtl">
-      <PlayerStatusBar onOpenProfile={() => onNavigate('profile')} />
+      <PlayerStatusBar onLogin={isGuest ? () => setAuthOpen(true) : undefined} onOpenProfile={() => onNavigate('profile')} />
       <SettingsButton onClick={() => setSettingsOpen(true)} />
       <section className="arcade" aria-label="توب تن">
         <div className="arcade__screen">
@@ -109,6 +114,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
       </section>
       <BottomNavigation activePage="home" onNavigate={onNavigate} />
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {authOpen && isGuest && user && <AuthDialog onClose={() => setAuthOpen(false)} user={user} />}
     </main>
   )
 }
