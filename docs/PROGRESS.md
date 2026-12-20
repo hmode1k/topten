@@ -648,3 +648,8 @@
 ## Ad provider site verification, third tag (branch `feat/ad-site-verification-2`)
 
 - Added a third `6a97888e-site-verification` meta tag (content `d56951fa...`) to `index.html`, for the domain playtopten.me. Remove the old tags once verification is done.
+
+## One game name: Top Ten (branch `fix/unify-game-name`)
+
+- The name is now "Top Ten" in Latin text (page title, share tags, web manifest, admin tab title, legal pages) and "توب تن" in the Arabic game screens, so Google's brand verification sees the same name on the homepage and on the consent screen. The share image is only the "10" logo, so it needed no change. The Google consent screen app name must also be set to "Top Ten" in Google Cloud.
+- Not run (skipped at the user's request): lint, typecheck, tests, build.
