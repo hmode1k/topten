@@ -60,7 +60,15 @@ function AppScreens() {
   }
 
   if (loading) {
-    return <main className="auth-loading" lang="ar" dir="rtl">لحظة من فضلك…</main>
+    // The name and a short description show here too, so a visitor (or a checker) who sees this screen still learns what the site is.
+    return (
+      <main className="auth-loading" lang="ar" dir="rtl">
+        <div className="auth-loading__box">
+          <AboutContent />
+          <p className="auth-loading__wait">لحظة من فضلك…</p>
+        </div>
+      </main>
+    )
   }
 
   // The automatic guest sign-in failed (no connection, failed check): there is no player yet, so offer to retry.

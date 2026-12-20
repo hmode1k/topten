@@ -4,10 +4,10 @@ function AboutContent() {
   return (
     <div className="about">
       <h2 className="about__name" dir="ltr" lang="en">Top Ten</h2>
-      <p>«توب تن» لعبة تخمين عربية مجانية: في كل تحدٍّ عشر إجابات مخفية، خمّن أكبر عدد منها قبل أن تخسر قلوبك، وتنافس على قائمة المتصدرين.</p>
-      <p>يمكنك اللعب كضيف دون حساب. تسجيل الدخول (بالبريد الإلكتروني أو بحساب Google) يُستخدم فقط لإنشاء حسابك وحفظ نتائجك وتقدّمك، ولا نحصل من Google إلا على اسمك وبريدك الإلكتروني.</p>
+      <p>«توب تن» لعبة تخمين عربية مجانية: لكل تحدٍّ عشر إجابات مخفية، خمّن أكبر عدد منها قبل أن تخسر قلوبك، وتنافس على المتصدرين.</p>
+      <p>يمكنك اللعب كضيف. تسجيل الدخول (بالبريد أو Google) لحفظ تقدّمك فقط، ولا نأخذ من Google إلا اسمك وبريدك.</p>
       <p className="about__en" dir="ltr" lang="en">
-        Top Ten is a free Arabic guessing game. Every challenge hides ten answers: guess as many as you can before you run out of hearts, and climb the leaderboard. You can play as a guest. Signing in (email or Google) is used only to create your account and save your progress; from Google we only receive your name and email address.
+        Top Ten is a free Arabic guessing game: every challenge hides ten answers, so guess as many as you can before your hearts run out. Play as a guest, or sign in (email or Google) only to save your progress; from Google we get just your name and email.
       </p>
       <p className="about__links">
         <a href="/privacy" rel="noopener" target="_blank">سياسة الخصوصية</a>

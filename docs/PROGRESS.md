@@ -700,3 +700,7 @@
 ## 2026-12-21 — Clean legal URLs
 - `vercel.json` `cleanUrls: true`: the legal pages are now `/privacy` and `/terms` (the old `.html` addresses redirect to them). All links, the sitemap and the raw HTML in `index.html` use the new addresses.
 - To do by the user: change the privacy policy / terms links on the Google consent screen (Branding tab) to https://playtopten.me/privacy and https://playtopten.me/terms.
+
+## 2026-12-21 — About text on the loading screen, shorter wording
+- The loading screen (shown while the session and the automatic guest sign-in are set up) now shows `AboutContent` plus «لحظة من فضلك…», so a checker that runs the page's scripts still sees the name, the description and the legal links instead of an empty "please wait".
+- The description is shorter (also in the raw HTML in `index.html`).

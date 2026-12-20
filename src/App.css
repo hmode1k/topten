@@ -480,9 +480,20 @@
   max-width: 420px;
   padding: 0 16px;
   text-align: center;
+  animation: auth-loading-in 0.3s ease-out;
 }
 
 .auth-loading__box p { margin: 0; }
+
+.auth-loading__wait {
+  color: #d9ccf5;
+  font-size: 16px;
+}
+
+@keyframes auth-loading-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 .auth-overlay {
   position: fixed;
