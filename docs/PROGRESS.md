@@ -687,3 +687,6 @@
 - If the automatic sign-in fails (no connection, failed check) `App.tsx` shows a message with a retry button.
 - Guests get a green "تسجيل الدخول" button under the player card on the home screen (also still on the profile page and in settings).
 - Why: the site opens straight to the game, as Google's brand verification expects, and new players are not stopped by a choice.
+
+## 2026-12-21 — Category deletion with old suggestions
+- Migration `202612210001_delete_category_clears_old_suggestions.sql`: `admin_delete_category` now deletes approved/rejected suggestions of the category along with it; only pending suggestions still block it (with a clear message).
