@@ -5,6 +5,8 @@ import { supabase } from '../../lib/supabase'
 import { SUPPORT_EMAIL } from '../../lib/support'
 import { cancelAccountDeletion, fetchAccountDeletion, formatDeletionDate, type AccountDeletion } from '../account/api'
 import DeleteAccountDialog from '../account/DeleteAccountDialog'
+import AboutDialog from '../about/AboutDialog'
+import '../about/about.css'
 import AuthDialog from '../auth/AuthDialog'
 import ReportDialog from '../reports/ReportDialog'
 import { setVolume, useVolume } from './soundSettings'
@@ -20,6 +22,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
   const volume = useVolume()
   const [showAuth, setShowAuth] = useState(false)
   const [showReport, setShowReport] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const isGuest = !user || user.is_anonymous === true
   // Account deletion: null until loaded (and for guests, who cannot delete).
@@ -113,6 +116,10 @@ function SettingsModal({ onClose }: SettingsModalProps) {
           {SUPPORT_EMAIL ? <p className="settings-support-address" dir="ltr">{SUPPORT_EMAIL}</p> : null}
 
           <div className="settings-links">
+            <button className="settings-link" onClick={() => setShowAbout(true)} type="button">عن اللعبة</button>
+          </div>
+
+          <div className="settings-links">
             <a className="settings-link" href="/terms.html" rel="noopener" target="_blank">شروط الاستخدام</a>
             <a className="settings-link" href="/privacy.html" rel="noopener" target="_blank">سياسة الخصوصية</a>
           </div>
@@ -154,6 +161,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
           onRequested={(deleteAt) => setDeletion((old) => (old ? { ...old, deleteAt } : old))}
         />
       )}
+      {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
       {showReport && <ReportDialog onClose={() => setShowReport(false)} />}
       {showAuth && isGuest && user && (
         <AuthDialog onClose={() => setShowAuth(false)} user={user} />

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import BottomNavigation, { type AppPage } from '../../components/BottomNavigation'
 import PlayerStatusBar from '../../components/PlayerStatusBar'
+import AboutDialog from '../about/AboutDialog'
+import { hasSeenAbout, markAboutSeen } from '../about/aboutSeen'
+import '../about/about.css'
 import AuthDialog from '../auth/AuthDialog'
 import { fetchTodayChallenge, type TodayChallenge } from '../games/catalog'
 import { formatTimeUntil, type GameChallenge } from '../games/data'
@@ -24,6 +27,8 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
   const userId = user?.id ?? null
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
+  // First visit in this browser: explain what the game is.
+  const [aboutOpen, setAboutOpen] = useState(() => !hasSeenAbout())
   const isGuest = user?.is_anonymous === true
   const [today, setToday] = useState<TodayChallenge | null>(null)
   const [todayLoading, setTodayLoading] = useState(false)
@@ -79,14 +84,14 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
     <main className="home-page" lang="ar" dir="rtl">
       <PlayerStatusBar onLogin={isGuest ? () => setAuthOpen(true) : undefined} onOpenProfile={() => onNavigate('profile')} />
       <SettingsButton onClick={() => setSettingsOpen(true)} />
-      <section className="arcade" aria-label="توب تن">
+      <section className="arcade" aria-label="Top Ten">
         <div className="arcade__screen">
           <div className="hero-art" aria-hidden="true">
             <span className="sparkle sparkle--top">+</span>
             <img className="mascot" src="/assets/mascot.png" alt="" />
             <span className="sparkle sparkle--bottom">+</span>
           </div>
-          <h1 className="game-title">توب تن</h1>
+          <h1 className="game-title" dir="ltr" lang="en">Top Ten</h1>
         </div>
         <div className="home-controls">
           <div className="home-actions">
@@ -112,6 +117,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
       </section>
       <BottomNavigation activePage="home" onNavigate={onNavigate} />
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {aboutOpen && <AboutDialog onClose={() => { markAboutSeen(); setAboutOpen(false) }} />}
       {authOpen && isGuest && user && <AuthDialog onClose={() => setAuthOpen(false)} user={user} />}
     </main>
   )

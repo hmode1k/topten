@@ -1,0 +1,40 @@
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.about__name {
+  margin: 0;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 3px 3px 0 #090515;
+}
+
+.about p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.about__en {
+  color: #d9ccf5;
+  font-size: 13px;
+  text-align: start;
+}
+
+.about__links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.about__links a {
+  color: #ffe27a;
+  font-weight: 800;
+}
+
+.about__start { margin-block-start: 12px; width: 100%; }

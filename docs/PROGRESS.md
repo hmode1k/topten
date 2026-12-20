@@ -690,3 +690,9 @@
 
 ## 2026-12-21 — Category deletion with old suggestions
 - Migration `202612210001_delete_category_clears_old_suggestions.sql`: `admin_delete_category` now deletes approved/rejected suggestions of the category along with it; only pending suggestions still block it (with a clear message).
+
+## 2026-12-21 — About popup and English name (Google branding verification)
+- Home screen title is now "Top Ten" (English), matching the Google consent screen name.
+- `features/about/`: `AboutContent` (name, what the game is, why sign-in exists, privacy/terms links; Arabic + one English paragraph), `AboutDialog` (popup, shown once per browser on the home screen, flag in localStorage), settings entry «عن اللعبة».
+- The same text is in the retry screen (guest sign-in failed) and as plain HTML inside `#root` in `index.html`, so crawlers and reviewers see it.
+- To do by the user: set the consent screen name to exactly "Top Ten", verify the domain in Search Console, wait 24 hours, then "I have fixed the issues".

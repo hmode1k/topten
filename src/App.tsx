@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { AppPage } from './components/BottomNavigation'
 import './App.css'
 import { useAuth } from './auth/AuthContext'
+import AboutContent from './features/about/AboutContent'
+import './features/about/about.css'
 import LinkExpiredNotice from './features/auth/LinkExpiredNotice'
 import PasswordRecoveryDialog from './features/auth/PasswordRecoveryDialog'
 import GamesPage from './features/games/GamesPage'
@@ -66,6 +68,7 @@ function AppScreens() {
     return (
       <main className="auth-loading" lang="ar" dir="rtl">
         <div className="auth-loading__box">
+          <AboutContent />
           <p role="alert">{guestError || 'تعذّر بدء اللعب الآن.'}</p>
           <button className="auth-primary" onClick={retryGuest} type="button">إعادة المحاولة</button>
         </div>
