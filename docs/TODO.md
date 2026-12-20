@@ -98,7 +98,7 @@ Tick the box when an item is merged to `main`.
 - [x] L2. **Supabase URL configuration** (done by the owner): Site URL = https://playtopten.me; Redirect URLs `https://playtopten.me/**`; remove the old vercel.app entry after testing.
 - [x] L3. **Turnstile** (working on the real domain): keep only the real hostnames; retest guest, sign-up and password reset (the red X seen while testing was probably the VPN).
 - [ ] L4. **Support email:** Namecheap free email forwarding (`support@playtopten.me` to the owner's inbox; needs Namecheap BasicDNS) and `VITE_SUPPORT_EMAIL` in Vercel.
-- [ ] L5. **Google sign-in:** enable it now that the domain exists; publish the Google consent screen (not "Testing"), add the privacy page link and the domain as an authorized origin.
+- [x] L5. **Google sign-in** is enabled and working (set up by the owner). Parked for later (low priority): Google brand verification so the consent screen shows "Top Ten" instead of the long Supabase address (needs the domain verified in Google Search Console, then Verify branding in the Verification Center), or a Supabase custom domain (paid).
 - [ ] L6. **New ad network:** apply with the real domain, get a VAST tag, put it in `adConfig.ts`, then add `ads.txt` if the network asks and clean up the old site-verification meta tags in `index.html`.
 - [ ] L7. **Privacy page update:** mention the ad network, cookies and account deletion (7 day grace period).
 - [ ] L8. **Before opening:** real content, remove test challenges/accounts/reports, stronger admin password, soft launch with a few friends first.
