@@ -100,7 +100,7 @@ Tick the box when an item is merged to `main`.
 - [ ] L4. **Support email:** Namecheap free email forwarding (`support@playtopten.me` to the owner's inbox; needs Namecheap BasicDNS) and `VITE_SUPPORT_EMAIL` in Vercel.
 - [x] L5. **Google sign-in** is enabled and working (set up by the owner). Parked for later (low priority): Google brand verification so the consent screen shows "Top Ten" instead of the long Supabase address (needs the domain verified in Google Search Console, then Verify branding in the Verification Center), or a Supabase custom domain (paid).
 - [ ] L6. **New ad network:** apply with the real domain, get a VAST tag, put it in `adConfig.ts`, then add `ads.txt` if the network asks and clean up the old site-verification meta tags in `index.html`. Playgama: `public/ads.txt` added (account created, verifying site). Playgama wired into the game 2026-12-21.
-- [ ] L7. **Privacy page update:** mention the ad network, cookies and account deletion (7 day grace period).
+- [ ] L7. **Privacy page update:** mention the ad network, cookies and account deletion (7 day grace period). Updated 2026-12-21 for Playgama (consent banner for EU/UK still undecided).
 - [ ] L8. **Before opening:** real content, remove test challenges/accounts/reports, stronger admin password, soft launch with a few friends first.
 
 ## Open question: hosting plan

@@ -724,3 +724,7 @@
 - Removed from the modal: the IMA video player, the "leave without reward?" confirm and the unload warning (Playgama's own overlay has its close button). The back button now closes the ad screen.
 - Server side unchanged (5 s minimum between start and claim, 15 min expiry).
 - Left in place: IMA/VAST files, used only by `/ad-test`; delete with that page.
+
+## 2026-12-21 — Legal pages for Playgama
+- `privacy.html` / `terms.html` (updated December 21, 2026): name Playgama and its partners as the ad provider (IMA/Google ad player mention removed), ads are optional, what the ad provider may collect, ad choices and opt-out links, legal bases, fuller rights (EU/UK/US), no interest-based ads to children, ad-fraud rule and "reward only if finished" in the terms.
+- Open: Playgama's terms (5.4, 10.3) also ask for consent mechanisms (CMP/TCF) "when applicable", e.g. EU/UK visitors; the game has no consent banner yet.
