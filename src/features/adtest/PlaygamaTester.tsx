@@ -1,23 +1,10 @@
 import { useState } from 'react'
+import { loadPlaygama, PLAYGAMA_SCRIPT } from '../ads/playgama'
 
 // Test block for Playgama Ad (SDK v0.3, rewarded video). Playgama draws its own ad on top of the page, so there is no
 // player here: only a button, a status line and a log. No reward is given.
 
-const PLAYGAMA_CLID = 'p_e417ff54-8b1f-4fcc-a390-5f16bad13f05'
-const PLAYGAMA_SCRIPT = `https://playgama.com/ads/v0.3.js?clid=${PLAYGAMA_CLID}`
 const REQUEST_TIMEOUT_MS = 15_000
-
-type PgBanner = {
-  addEventListener: (event: string, callback: (...args: unknown[]) => void) => void
-  show: () => void | Promise<void>
-}
-
-type PgAds = {
-  init: (options?: { gameId?: string }) => Promise<void>
-  requestOutOfPageAd: (type: string) => Promise<PgBanner>
-}
-
-type PgWindow = Window & { pgAds?: PgAds; pgAdsCallbacks?: Array<() => void> }
 
 type Phase = 'idle' | 'requesting' | 'ready' | 'rewarded' | 'closed' | 'empty' | 'failed'
 
@@ -29,33 +16,6 @@ const PHASE_TEXT: Record<Phase, string> = {
   closed: 'أُغلق الإعلان.',
   empty: 'لا يوجد إعلان متاح الآن (no fill).',
   failed: 'فشل الطلب (التفاصيل في السجل).',
-}
-
-let sdkPromise: Promise<PgAds> | null = null
-
-/** Loads Playgama's script once and calls init() once. */
-function loadPlaygama(): Promise<PgAds> {
-  if (sdkPromise) return sdkPromise
-  sdkPromise = new Promise<PgAds>((resolve, reject) => {
-    const win = window as PgWindow
-    const script = document.createElement('script')
-    script.src = PLAYGAMA_SCRIPT
-    script.async = true
-    script.onerror = () => reject(new Error('Playgama script blocked or failed to load'))
-    script.onload = () => {
-      const start = () => {
-        const sdk = win.pgAds
-        if (!sdk) { reject(new Error('Playgama script loaded but window.pgAds is missing')); return }
-        sdk.init().then(() => resolve(sdk), reject)
-      }
-      if (win.pgAds) start()
-      else (win.pgAdsCallbacks = win.pgAdsCallbacks ?? []).push(start)
-    }
-    document.head.appendChild(script)
-  })
-  // Allow another try after a failure.
-  sdkPromise.catch(() => { sdkPromise = null })
-  return sdkPromise
 }
 
 function PlaygamaTester() {

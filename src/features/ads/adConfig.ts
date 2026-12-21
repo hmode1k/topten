@@ -1,3 +1,4 @@
+// The game now uses Playgama Ad (see playgama.ts). The VAST tag and IMA settings below are only used by the private /ad-test page.
 export const VAST_TAG_URL =
   'https://troubled-entertainment.com/dNmqFVzvd.GuNfvHZvGQUB/leEmP9zuxZ/UslzkzPhTxcM2/O-DIU/1ANrDBUVtaNuzjYr4/N/TBUa0BOQSnZcsKagW/1/pFd_DH0Qxo'
 

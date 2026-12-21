@@ -717,3 +717,10 @@
 
 ## 2026-12-21 — Fix 404 on /ad-test, /admin, /user
 - `cleanUrls: true` broke the rewrites to `/index.html` (404 on `/ad-test` and likely `/admin`, `/user/<n>`). Removed it; `/privacy` and `/terms` are now explicit rewrites to the `.html` files, so the `.html` addresses still work too.
+
+## 2026-12-21 — Playgama is the game's ad network
+- `features/ads/playgama.ts`: shared loader for the Playgama SDK (v0.3, client id in the file); the `/ad-test` block uses it too.
+- `RewardedAdModal` (hearts refill and hint ads) now asks Playgama for a rewarded ad: server session is started first (`beginAdReward`), the SDK draws the ad over the page, the reward is claimed (`onReward` → `rewarded-ad` function) only when Playgama sends `rewarded`; `closed` before that = no reward; `empty` / 15 s timeout = "no ad now".
+- Removed from the modal: the IMA video player, the "leave without reward?" confirm and the unload warning (Playgama's own overlay has its close button). The back button now closes the ad screen.
+- Server side unchanged (5 s minimum between start and claim, 15 min expiry).
+- Left in place: IMA/VAST files, used only by `/ad-test`; delete with that page.

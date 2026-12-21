@@ -97,6 +97,20 @@
   min-height: 0;
 }
 
+.ad-modal__stage {
+  display: grid;
+  place-items: center;
+}
+
+.ad-modal__message {
+  margin: 0;
+  color: #d9ccf5;
+  font-size: clamp(18px, 3svh, 26px);
+  text-align: center;
+}
+
+.ad-modal__close:disabled { opacity: 0.5; cursor: default; }
+
 .ad-modal__video {
   position: absolute;
   inset: 0;

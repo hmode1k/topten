@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { AD_START_TIMEOUT_MS, VAST_TAG_URL } from './adConfig'
+import { useEffect, useRef, useState } from 'react'
+import { AD_START_TIMEOUT_MS } from './adConfig'
 import { beginAdReward } from '../hearts/api'
 import { isProgrammaticPop, markProgrammaticBack, registerModalGuard } from '../../lib/navigationGuard'
 import { friendlyError } from '../../lib/errors'
-import { loadImaSdk } from './loadImaSdk'
+import { loadPlaygama } from './playgama'
 import './ads.css'
 
-type AdStatus = 'loading' | 'playing' | 'completed' | 'skipped' | 'unavailable' | 'blocked'
+type AdStatus = 'loading' | 'playing' | 'completed' | 'closed' | 'unavailable' | 'blocked'
 
 const STATUS_TEXT: Record<AdStatus, string> = {
   loading: 'جارٍ تحميل الإعلان…',
-  playing: 'شاهد الإعلان حتى يظهر زر التخطي واضغطه، أو أكمل الإعلان',
+  playing: 'شاهد الإعلان حتى النهاية لتحصل على المكافأة',
   completed: 'اكتمل الإعلان ✔',
-  skipped: 'تم تخطي الإعلان',
+  closed: 'أُغلق الإعلان قبل أن يكتمل، لذا لا مكافأة.',
   unavailable: 'لا يوجد إعلان متاح الآن، جرّب بعد قليل.',
   blocked: 'تعذّر تحميل الإعلان. ربما لديك مانع إعلانات.',
 }
@@ -23,52 +23,18 @@ type RewardedAdModalProps = {
 }
 
 function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<AdStatus>('loading')
   const [detail, setDetail] = useState('')
   const [rewardError, setRewardError] = useState('')
   const [claiming, setClaiming] = useState(false)
-  const [confirmLeave, setConfirmLeave] = useState(false)
-  const adsManagerRef = useRef<ImaAdsManager | null>(null)
-  const finished = status === 'completed' || status === 'skipped' || status === 'unavailable' || status === 'blocked'
-  // Leaving while the ad is still running means the reward is lost, so the player is asked first.
-  const guarded = !finished && !claiming
-  const guardedRef = useRef(guarded)
+  const finished = status === 'completed' || status === 'closed' || status === 'unavailable' || status === 'blocked'
   const onCloseRef = useRef(onClose)
 
   useEffect(() => {
-    guardedRef.current = guarded
     onCloseRef.current = onClose
-  }, [guarded, onClose])
+  }, [onClose])
 
-  const askToLeave = useCallback(() => {
-    setConfirmLeave(true)
-    try { adsManagerRef.current?.pause() } catch { /* the ad may not be pausable yet */ }
-  }, [])
-
-  function keepWatching() {
-    setConfirmLeave(false)
-    try { adsManagerRef.current?.resume() } catch { /* nothing to resume */ }
-  }
-
-  function requestClose() {
-    if (guarded) askToLeave()
-    else onClose()
-  }
-
-  // The browser asks before the tab is closed or reloaded while the ad is running.
-  useEffect(() => {
-    if (!guarded) return
-    function warn(event: BeforeUnloadEvent) {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [guarded])
-
-  // The browser's back button: stand on one extra history step; going back asks first (or closes the ad if it is over).
+  // The browser's back button closes the ad screen instead of leaving the game (one extra history step is pushed).
   useEffect(() => {
     const releaseGuard = registerModalGuard()
     let pushed = false
@@ -82,13 +48,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
       if (isProgrammaticPop(event)) return
       if (!pushed) return
       pushed = false
-      if (guardedRef.current) {
-        window.history.pushState({ adGuard: true }, '')
-        pushed = true
-        askToLeave()
-      } else {
-        onCloseRef.current()
-      }
+      onCloseRef.current()
     }
 
     window.addEventListener('popstate', handlePopState)
@@ -101,32 +61,13 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
         window.history.back()
       }
     }
-  }, [askToLeave])
+  }, [])
 
   useEffect(() => {
-    const container = containerRef.current
-    const video = videoRef.current
-    if (!container || !video) return
-
     let active = true
-    let adsManager: ImaAdsManager | null = null
-    let adsLoader: ImaAdsLoader | null = null
-    let displayContainer: ImaAdDisplayContainer | null = null
     let startTimer: number | undefined
     let rewardClaimed = false
-    let adStartedAt = 0
     let rewardSessionId: string | null = null
-
-    function fail(source: string, event?: ImaEvent) {
-      const error = event?.getError?.()
-      const vastCode = error?.getVastErrorCode?.()
-      const text = error
-        ? `${source}: IMA ${error.getErrorCode()}${vastCode ? ` / VAST ${vastCode}` : ''} ${error.getMessage()}`
-        : source
-      console.error('Ad error:', text)
-      if (active) setDetail(text)
-      finish('unavailable')
-    }
 
     function finish(next: AdStatus) {
       if (!active) return
@@ -134,92 +75,73 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
       setStatus(next)
     }
 
-    const prepareAd = onReward
-      ? beginAdReward().then((sessionId) => { rewardSessionId = sessionId })
-      : Promise.resolve()
+    function fail(source: string) {
+      console.error('Ad error:', source)
+      if (active) setDetail(source)
+      finish('unavailable')
+    }
 
-    prepareAd.then(() => loadImaSdk())
-      .then((ima) => {
-        if (!active || !container || !video) return
-        if (!VAST_TAG_URL) throw new Error('VAST ad tag is not configured.')
+    // Playgama says the video was watched to the end: now (and only now) the server is asked for the reward.
+    async function claim() {
+      if (!active || rewardClaimed) return
+      rewardClaimed = true
+      setClaiming(true)
+      try {
+        if (onReward) {
+          if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
+          await onReward(rewardSessionId)
+        }
+        setClaiming(false)
+        finish('completed')
+      } catch (error) {
+        rewardClaimed = false
+        setClaiming(false)
+        setRewardError(friendlyError(error, 'تعذّر احتساب المكافأة.'))
+        finish('unavailable')
+      }
+    }
 
-        // Must run inside a user gesture on iOS; the modal opens from a tap, so this is fine.
-        displayContainer = new ima.AdDisplayContainer(container, video)
-        displayContainer.initialize()
-        adsLoader = new ima.AdsLoader(displayContainer)
-
-        adsLoader.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (event) => fail('loader', event))
-
-        adsLoader.addEventListener(ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, (event) => {
-          if (!active || !event.getAdsManager) return
-          adsManager = event.getAdsManager(video)
-          adsManagerRef.current = adsManager
-
-          adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, (errorEvent) => fail('manager', errorEvent))
-          adsManager.addEventListener(ima.AdEvent.Type.STARTED, () => {
-            window.clearTimeout(startTimer)
-            adStartedAt = Date.now()
-            if (active) setStatus('playing')
+    async function run() {
+      if (onReward) {
+        try {
+          rewardSessionId = await beginAdReward()
+        } catch (error) {
+          setRewardError(friendlyError(error, 'تعذّر بدء الإعلان.'))
+          finish('unavailable')
+          return
+        }
+      }
+      if (!active) return
+      startTimer = window.setTimeout(() => fail('timeout: no ad started'), AD_START_TIMEOUT_MS)
+      try {
+        const sdk = await loadPlaygama()
+        const banner = await sdk.requestOutOfPageAd('rewarded')
+        if (!active) return
+        banner.addEventListener('ready', () => {
+          window.clearTimeout(startTimer)
+          if (!active) return
+          setStatus('playing')
+          Promise.resolve(banner.show()).catch((error: unknown) => {
+            fail(`show: ${error instanceof Error ? error.message : String(error)}`)
           })
-          async function qualifyAd(outcome: 'completed' | 'skipped') {
-            if (!active || rewardClaimed || !adStartedAt) return
-            if (outcome === 'skipped' && Date.now() - adStartedAt < 5_000) {
-              setRewardError('يجب مشاهدة الإعلان حتى يظهر زر التخطي ثم الضغط عليه.')
-              finish('unavailable')
-              return
-            }
-            rewardClaimed = true
-            setClaiming(true)
-            try {
-              if (onReward) {
-                if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
-                await onReward(rewardSessionId)
-              }
-              finish(outcome)
-            } catch (error) {
-              rewardClaimed = false
-              setClaiming(false)
-              setRewardError(friendlyError(error, 'تعذّر احتساب المكافأة.'))
-              finish('unavailable')
-            }
-          }
-          adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => { void qualifyAd('completed') })
-          adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => { void qualifyAd('skipped') })
-          adsManager.addEventListener(ima.AdEvent.Type.ALL_ADS_COMPLETED, () => {
-            if (!adStartedAt) {
-              setDetail('IMA returned no playable ad (no fill or an empty response).')
-              finish('unavailable')
-            }
-          })
-
-          try {
-            adsManager.init(container.clientWidth, container.clientHeight, ima.ViewMode.NORMAL)
-            adsManager.start()
-          } catch (error) {
-            fail(`start: ${error instanceof Error ? error.message : String(error)}`)
-          }
         })
-
-        const request = new ima.AdsRequest()
-        request.adTagUrl = VAST_TAG_URL
-        request.linearAdSlotWidth = container.clientWidth
-        request.linearAdSlotHeight = container.clientHeight
-        adsLoader.requestAds(request)
-
-        startTimer = window.setTimeout(() => fail('timeout: no ad started'), AD_START_TIMEOUT_MS)
-      })
-      .catch((error: unknown) => {
-        const message = `sdk: ${error instanceof Error ? error.message : String(error)}`
-        setDetail(message)
+        banner.addEventListener('rewarded', () => { void claim() })
+        banner.addEventListener('closed', () => {
+          // Closed before the reward was earned: nothing is given.
+          if (active && !rewardClaimed) finish('closed')
+        })
+        banner.addEventListener('empty', () => fail('no ad available (no fill)'))
+      } catch (error) {
+        setDetail(`sdk: ${error instanceof Error ? error.message : String(error)}`)
         finish('blocked')
-      })
+      }
+    }
+
+    void run()
 
     return () => {
       active = false
       window.clearTimeout(startTimer)
-      adsManager?.destroy()
-      adsLoader?.destroy()
-      displayContainer?.destroy()
     }
   }, [])
 
@@ -227,50 +149,18 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
     <div className="ad-modal" role="dialog" aria-modal="true" aria-label="إعلان" dir="rtl" lang="ar">
       <div className="ad-modal__bar">
         <span className="ad-modal__status" role="status">{STATUS_TEXT[status]}</span>
-        <button className="ad-modal__close" onClick={requestClose} type="button">
+        <button className="ad-modal__close" disabled={claiming} onClick={onClose} type="button">
           {finished ? 'إغلاق' : 'إلغاء'}
         </button>
       </div>
       {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
       {rewardError && <p className="ad-modal__detail" role="alert">{rewardError}</p>}
+      {/* The ad itself is drawn over the page by Playgama; this screen is only the background and the status. */}
       <div className="ad-modal__stage">
-        <video className="ad-modal__video" playsInline ref={videoRef} />
-        {/* Google draws the ad controls (skip, learn more) inside this layer, so it must sit above the video. */}
-        <div className="ad-modal__layer" ref={containerRef} />
+        <p className="ad-modal__message">
+          {status === 'completed' ? 'تمت إضافة المكافأة ✔' : status === 'loading' || status === 'playing' ? 'لحظة من فضلك…' : ''}
+        </p>
       </div>
-      {confirmLeave && guarded && (
-        <div
-          className="leave-confirm leave-confirm--above-ad"
-          onKeyDown={(event) => { if (event.key === 'Escape') keepWatching() }}
-          role="presentation"
-        >
-          <section
-            aria-describedby="ad-leave-body"
-            aria-labelledby="ad-leave-title"
-            aria-modal="true"
-            className="leave-confirm__card"
-            role="dialog"
-          >
-            <h2 id="ad-leave-title">هل تريد الخروج؟</h2>
-            <p id="ad-leave-body">إذا خرجت الآن من الإعلان فلن تحصل على المكافأة.</p>
-            <button
-              autoFocus
-              className="pixel-button pixel-button--play leave-confirm__button"
-              onClick={keepWatching}
-              type="button"
-            >
-              تابع الإعلان
-            </button>
-            <button
-              className="pixel-button leave-confirm__button leave-confirm__button--leave"
-              onClick={onClose}
-              type="button"
-            >
-              اخرج دون مكافأة
-            </button>
-          </section>
-        </div>
-      )}
     </div>
   )
 }
