@@ -741,3 +741,8 @@
 ## 2026-12-21 — Audit fix: never replace a saved account with a new guest because of a bad connection
 - If the saved sign-in could not be restored only because the network failed (for example while the token needed a refresh), the app used to start a new guest over it. `AuthContext.restoreSession` now shows the retry screen instead (retry reads the saved session again); the first `INITIAL_SESSION` event is ignored so the two sources cannot disagree; old failure messages are cleared when a player arrives.
 - Audit notes (not changed): guest accounts are created for every first visit including bots (cleanup keeps them 30 days: `delete_inactive_guests`); `/ad-test` and its IMA files are still in the repo.
+
+## 2026-12-21 — Old ad code removed
+- Deleted the private `/ad-test` page (`features/adtest/`), its route in `main.tsx`, its `vercel.json` header and rewrite and the robots.txt line; deleted the Google IMA player files (`ima.d.ts`, `loadImaSdk.ts`) and the HilltopAds VAST tag / IMA URL from `adConfig.ts`; removed unused video-player CSS.
+- `index.html`: removed the HilltopAds meta tag and the two older ExoClick verification tags (the newest ExoClick tag is kept until that account is closed).
+- The game's only ad path is now `RewardedAdModal` + `features/ads/playgama.ts` + the `rewarded-ad` edge function.

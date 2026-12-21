@@ -147,13 +147,6 @@
   font-weight: 400;
 }
 
-.ad-modal__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 .ad-modal__detail {
   margin: 0;
   padding: 8px 14px;
@@ -164,38 +157,3 @@
   overflow-wrap: anywhere;
 }
 
-.ad-modal__raw {
-  max-height: 45svh;
-  margin: 0;
-  overflow: auto;
-  padding: 8px 14px;
-  background: #170d33;
-  color: #d8ceff;
-  font-size: 12px;
-  font-weight: 400;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.ad-modal__video {
-  z-index: 0;
-}
-
-.ad-modal__layer {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-}
-
-.ad-modal__log {
-  max-height: 22svh;
-  margin: 0;
-  overflow: auto;
-  padding: 6px 14px;
-  background: #0d2a1c;
-  color: #9af0bf;
-  font-size: 11px;
-  font-weight: 400;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}

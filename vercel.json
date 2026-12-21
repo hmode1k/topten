@@ -37,19 +37,6 @@
           "value": "no-store"
         }
       ]
-    },
-    {
-      "source": "/ad-test",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
     }
   ],
   "rewrites": [
@@ -63,10 +50,6 @@
     },
     {
       "source": "/user/(.*)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/ad-test",
       "destination": "/index.html"
     },
     {

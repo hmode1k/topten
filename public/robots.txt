@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /ad-test
 
 Sitemap: https://playtopten.me/sitemap.xml
