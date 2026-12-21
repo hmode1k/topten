@@ -714,3 +714,6 @@
 - The loading screen's "لحظة من فضلك" has three animated dots.
 - The hidden robot check now waits 4 s (was 12 s) before the visible check is shown.
 - The first-visit about popup is removed (the loading screen carries the description); the settings entry «عن اللعبة» stays (button now says «إغلاق»). `aboutSeen.ts` deleted.
+
+## 2026-12-21 — Fix 404 on /ad-test, /admin, /user
+- `cleanUrls: true` broke the rewrites to `/index.html` (404 on `/ad-test` and likely `/admin`, `/user/<n>`). Removed it; `/privacy` and `/terms` are now explicit rewrites to the `.html` files, so the `.html` addresses still work too.
