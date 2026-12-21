@@ -116,7 +116,29 @@
 
 .ad-modal__retry {
   min-width: 200px;
+  min-height: 48px;
   padding: 0 24px;
+  border: 4px solid #090515;
+  background: #42dc7f;
+  box-shadow: 0 5px 0 #150b2f, inset 0 -4px 0 rgb(9 5 21 / 22%);
+  color: #090515;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.ad-modal__retry:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #150b2f, inset 0 -3px 0 rgb(9 5 21 / 22%);
+}
+
+.ad-modal__retry:disabled {
+  background: #6f7f77;
+}
+
+.ad-modal__retry:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
 .ad-modal__detail--tech {

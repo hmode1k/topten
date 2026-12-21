@@ -239,9 +239,15 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
       {/* The ad itself is drawn over the page by Playgama; this screen is only the background and the status. */}
       <div className="ad-modal__stage">
         {status === 'completed' && <p className="ad-modal__message">تمت إضافة المكافأة ✔</p>}
-        {(status === 'loading' || status === 'playing') && <p className="ad-modal__message">لحظة من فضلك…</p>}
+        {(status === 'loading' || status === 'playing') && (
+          <p className="ad-modal__message" role="status">
+            لحظة من فضلك
+            {/* The same moving dots as the loading screen (styles in App.css). */}
+            <span aria-hidden="true" className="auth-loading__dots"><span>.</span><span>.</span><span>.</span></span>
+          </p>
+        )}
         {canRetry && (
-          <button className="pixel-button pixel-button--play ad-modal__retry" disabled={claiming} onClick={retry} type="button">
+          <button className="ad-modal__retry" disabled={claiming} onClick={retry} type="button">
             {earned ? 'أعد محاولة إضافة المكافأة' : status === 'closed' ? 'شاهد إعلانًا' : 'حاول مرة أخرى'}
           </button>
         )}

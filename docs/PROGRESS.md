@@ -733,3 +733,7 @@
 - `RewardedAdModal`: no fill, a failed request or a 15 s timeout is retried quietly (`AD_MAX_ATTEMPTS` = 3 tries, 1.2 s apart, in `adConfig.ts`); the same server reward session is reused for all tries.
 - After the last try: "لا يوجد إعلان متاح الآن" with a «حاول مرة أخرى» button. Separate messages for: script blocked (ad blocker), server would not start a session, ad closed early (button «شاهد إعلانًا»), ad watched but reward call failed (button re-claims the reward without showing another ad).
 - A `closed` event waits 1.5 s so a late `rewarded` event still counts.
+
+## 2026-12-21 — Ad screen polish
+- The ad screen's wait text has the same moving three dots as the loading screen.
+- The retry button had no colour (it used `--green`, which is not defined there); it now has its own green pixel style.
