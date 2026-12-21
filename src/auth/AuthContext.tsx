@@ -35,6 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [guestError, setGuestError] = useState('')
   const [guestDetail, setGuestDetail] = useState('')
   const guestInFlight = useRef(false)
+  // True when the saved session could not be restored only because of a connection problem (see restoreSession).
+  const restoreFailed = useRef(false)
 
   const createGuest = useCallback(async () => {
     if (guestInFlight.current) return
@@ -67,23 +69,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Reads the saved session. If that fails only because the connection dropped (for example while the sign-in has to
+  // be refreshed), the player may well have a real account: do NOT start a new guest over it, offer a retry instead.
+  const restoreSession = useCallback(async () => {
+    const { data, error } = await supabase.auth.getSession()
+    if (error) console.error('Could not restore the Supabase session:', error.message)
+    if (error && !data.session && isNetworkError(error)) {
+      restoreFailed.current = true
+      setGuestError(NETWORK_ERROR_MESSAGE)
+      setGuestDetail(`restoring the saved sign-in: ${error.message}`)
+    } else {
+      restoreFailed.current = false
+    }
+    setUser(data.session?.user ?? null)
+    setLoading(false)
+  }, [])
+
   // No saved session once the check has finished (first visit, or after signing out): start a guest session.
   useEffect(() => {
     if (!loading && user === null && !guestError) void createGuest()
   }, [loading, user, guestError, createGuest])
 
   useEffect(() => {
-    let active = true
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return
-      if (error) console.error('Could not restore the Supabase session:', error.message)
-      setUser(data.session?.user ?? null)
-      setLoading(false)
-    })
+    void restoreSession()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session: Session | null) => {
+      // The first answer comes from restoreSession above, which also knows if it failed for lack of a connection.
+      if (event === 'INITIAL_SESSION') return
       if (event === 'PASSWORD_RECOVERY') setRecoveryStarted(true)
       if (event === 'SIGNED_OUT') setRecoveryStarted(false)
+      if (session?.user) {
+        // A player arrived (for example the connection came back and the saved sign-in refreshed): forget old failures.
+        restoreFailed.current = false
+        setGuestError('')
+        setGuestDetail('')
+      }
       // Refreshing the token (for example when the tab is opened again) hands over a new object for the same
       // person; keep the old one so screens do not reload for nothing.
       setUser((previous) => sameUser(previous, session?.user ?? null) ? previous : session?.user ?? null)
@@ -91,10 +111,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     return () => {
-      active = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [restoreSession])
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
@@ -102,11 +121,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: loading || (user === null && !guestError),
     guestError,
     guestDetail,
-    retryGuest: () => { void createGuest() },
+    retryGuest: () => {
+      if (restoreFailed.current) {
+        setGuestError('')
+        setGuestDetail('')
+        setLoading(true)
+        void restoreSession()
+      } else {
+        void createGuest()
+      }
+    },
     // Without a signed-in player (for example the link had expired) there is nothing to set a password for.
     passwordRecovery: recoveryStarted && user !== null,
     finishPasswordRecovery: () => setRecoveryStarted(false),
-  }), [user, loading, recoveryStarted, guestError, guestDetail, createGuest])
+  }), [user, loading, recoveryStarted, guestError, guestDetail, createGuest, restoreSession])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

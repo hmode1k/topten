@@ -737,3 +737,7 @@
 ## 2026-12-21 — Ad screen polish
 - The ad screen's wait text has the same moving three dots as the loading screen.
 - The retry button had no colour (it used `--green`, which is not defined there); it now has its own green pixel style.
+
+## 2026-12-21 — Audit fix: never replace a saved account with a new guest because of a bad connection
+- If the saved sign-in could not be restored only because the network failed (for example while the token needed a refresh), the app used to start a new guest over it. `AuthContext.restoreSession` now shows the retry screen instead (retry reads the saved session again); the first `INITIAL_SESSION` event is ignored so the two sources cannot disagree; old failure messages are cleared when a player arrives.
+- Audit notes (not changed): guest accounts are created for every first visit including bots (cleanup keeps them 30 days: `delete_inactive_guests`); `/ad-test` and its IMA files are still in the repo.
