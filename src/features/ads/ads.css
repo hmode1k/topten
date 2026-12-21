@@ -98,8 +98,11 @@
 }
 
 .ad-modal__stage {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
 }
 
 .ad-modal__message {
@@ -110,6 +113,17 @@
 }
 
 .ad-modal__close:disabled { opacity: 0.5; cursor: default; }
+
+.ad-modal__retry {
+  min-width: 200px;
+  padding: 0 24px;
+}
+
+.ad-modal__detail--tech {
+  background: #1f1640;
+  color: #b9a8e6;
+  font-weight: 400;
+}
 
 .ad-modal__video {
   position: absolute;

@@ -728,3 +728,8 @@
 ## 2026-12-21 — Legal pages for Playgama
 - `privacy.html` / `terms.html` (updated December 21, 2026): name Playgama and its partners as the ad provider (IMA/Google ad player mention removed), ads are optional, what the ad provider may collect, ad choices and opt-out links, legal bases, fuller rights (EU/UK/US), no interest-based ads to children, ad-fraud rule and "reward only if finished" in the terms.
 - Open: Playgama's terms (5.4, 10.3) also ask for consent mechanisms (CMP/TCF) "when applicable", e.g. EU/UK visitors; the game has no consent banner yet.
+
+## 2026-12-21 — Ad retries and clearer messages
+- `RewardedAdModal`: no fill, a failed request or a 15 s timeout is retried quietly (`AD_MAX_ATTEMPTS` = 3 tries, 1.2 s apart, in `adConfig.ts`); the same server reward session is reused for all tries.
+- After the last try: "لا يوجد إعلان متاح الآن" with a «حاول مرة أخرى» button. Separate messages for: script blocked (ad blocker), server would not start a session, ad closed early (button «شاهد إعلانًا»), ad watched but reward call failed (button re-claims the reward without showing another ad).
+- A `closed` event waits 1.5 s so a late `rewarded` event still counts.

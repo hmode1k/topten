@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { AD_START_TIMEOUT_MS } from './adConfig'
+import { AD_MAX_ATTEMPTS, AD_RETRY_DELAY_MS, AD_START_TIMEOUT_MS } from './adConfig'
 import { beginAdReward } from '../hearts/api'
 import { isProgrammaticPop, markProgrammaticBack, registerModalGuard } from '../../lib/navigationGuard'
 import { friendlyError } from '../../lib/errors'
 import { loadPlaygama } from './playgama'
 import './ads.css'
 
-type AdStatus = 'loading' | 'playing' | 'completed' | 'closed' | 'unavailable' | 'blocked'
+type AdStatus =
+  | 'loading'        // asking for an ad (this includes the quiet retries)
+  | 'playing'        // Playgama is showing the ad
+  | 'completed'      // watched and rewarded
+  | 'closed'         // the ad was closed before the reward was earned
+  | 'unavailable'    // no ad after all the tries
+  | 'blocked'        // the ad script could not load (often an ad blocker)
+  | 'startFailed'    // the server would not start a reward session (offline, daily limit...)
+  | 'rewardFailed'   // the ad was watched but adding the reward failed
 
 const STATUS_TEXT: Record<AdStatus, string> = {
   loading: 'جارٍ تحميل الإعلان…',
@@ -14,12 +22,29 @@ const STATUS_TEXT: Record<AdStatus, string> = {
   completed: 'اكتمل الإعلان ✔',
   closed: 'أُغلق الإعلان قبل أن يكتمل، لذا لا مكافأة.',
   unavailable: 'لا يوجد إعلان متاح الآن، جرّب بعد قليل.',
-  blocked: 'تعذّر تحميل الإعلان. ربما لديك مانع إعلانات.',
+  blocked: 'تعذّر تحميل الإعلان. إذا كان لديك مانع إعلانات فأوقفه ثم أعد المحاولة.',
+  startFailed: 'تعذّر بدء الإعلان.',
+  rewardFailed: 'شاهدت الإعلان لكن تعذّرت إضافة المكافأة.',
 }
+
+// What one request for an ad ended with.
+type Outcome =
+  | { kind: 'rewarded' }
+  | { kind: 'closed' }
+  | { kind: 'noad'; reason: string }   // no fill, timeout or a failed request: worth trying again
+  | { kind: 'blocked'; reason: string } // the script itself did not load
 
 type RewardedAdModalProps = {
   onClose: () => void
   onReward?: (sessionId: string) => Promise<void>
+}
+
+function wait(ms: number) {
+  return new Promise<void>((resolve) => { window.setTimeout(resolve, ms) })
+}
+
+function errorText(error: unknown) {
+  return error instanceof Error ? error.message : String(error)
 }
 
 function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
@@ -27,12 +52,21 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
   const [detail, setDetail] = useState('')
   const [rewardError, setRewardError] = useState('')
   const [claiming, setClaiming] = useState(false)
-  const finished = status === 'completed' || status === 'closed' || status === 'unavailable' || status === 'blocked'
+  const [earned, setEarned] = useState(false)
+  const [runId, setRunId] = useState(0)
   const onCloseRef = useRef(onClose)
+  const onRewardRef = useRef(onReward)
+  // Kept between tries: the same reward session is used for every attempt, and once the ad was watched the reward
+  // is claimed again (not the ad shown again) if the first claim failed.
+  const sessionIdRef = useRef<string | null>(null)
+  const earnedRef = useRef(false)
+  const finished = status !== 'loading' && status !== 'playing'
+  const canRetry = status === 'unavailable' || status === 'blocked' || status === 'closed' || status === 'startFailed' || status === 'rewardFailed'
 
   useEffect(() => {
     onCloseRef.current = onClose
-  }, [onClose])
+    onRewardRef.current = onReward
+  }, [onClose, onReward])
 
   // The browser's back button closes the ad screen instead of leaving the game (one extra history step is pushed).
   useEffect(() => {
@@ -65,85 +99,132 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
 
   useEffect(() => {
     let active = true
-    let startTimer: number | undefined
-    let rewardClaimed = false
-    let rewardSessionId: string | null = null
 
-    function finish(next: AdStatus) {
-      if (!active) return
-      window.clearTimeout(startTimer)
-      setStatus(next)
+    function show(next: AdStatus) {
+      if (active) setStatus(next)
     }
 
-    function fail(source: string) {
-      console.error('Ad error:', source)
-      if (active) setDetail(source)
-      finish('unavailable')
+    // Asks Playgama for one rewarded ad and says how it ended.
+    function requestOnce(): Promise<Outcome> {
+      return new Promise<Outcome>((resolve) => {
+        let settled = false
+        let startTimer = 0
+        const done = (outcome: Outcome) => {
+          if (settled) return
+          settled = true
+          window.clearTimeout(startTimer)
+          resolve(outcome)
+        }
+        startTimer = window.setTimeout(() => done({ kind: 'noad', reason: 'timeout: no ad started' }), AD_START_TIMEOUT_MS)
+
+        loadPlaygama().then(
+          (sdk) => {
+            if (!active) { done({ kind: 'noad', reason: 'cancelled' }); return }
+            sdk.requestOutOfPageAd('rewarded').then(
+              (banner) => {
+                banner.addEventListener('ready', () => {
+                  window.clearTimeout(startTimer)
+                  if (!active) return
+                  show('playing')
+                  Promise.resolve(banner.show()).catch((error: unknown) => {
+                    done({ kind: 'noad', reason: `show: ${errorText(error)}` })
+                  })
+                })
+                banner.addEventListener('rewarded', () => done({ kind: 'rewarded' }))
+                // A moment's grace: if the SDK reports the close just before the reward, the reward still counts.
+                banner.addEventListener('closed', () => { window.setTimeout(() => done({ kind: 'closed' }), 1_500) })
+                banner.addEventListener('empty', () => done({ kind: 'noad', reason: 'no ad available (no fill)' }))
+              },
+              (error: unknown) => done({ kind: 'noad', reason: `request: ${errorText(error)}` }),
+            )
+          },
+          (error: unknown) => done({ kind: 'blocked', reason: `sdk: ${errorText(error)}` }),
+        )
+      })
     }
 
-    // Playgama says the video was watched to the end: now (and only now) the server is asked for the reward.
+    // The video was watched to the end: only now is the server asked for the reward.
     async function claim() {
-      if (!active || rewardClaimed) return
-      rewardClaimed = true
       setClaiming(true)
       try {
-        if (onReward) {
-          if (!rewardSessionId) throw new Error('تعذّر بدء جلسة الإعلان.')
-          await onReward(rewardSessionId)
+        const reward = onRewardRef.current
+        if (reward) {
+          if (!sessionIdRef.current) throw new Error('تعذّر بدء جلسة الإعلان.')
+          await reward(sessionIdRef.current)
         }
-        setClaiming(false)
-        finish('completed')
+        if (active) { setClaiming(false); show('completed') }
       } catch (error) {
-        rewardClaimed = false
-        setClaiming(false)
-        setRewardError(friendlyError(error, 'تعذّر احتساب المكافأة.'))
-        finish('unavailable')
+        console.error('Ad reward failed:', error)
+        if (active) {
+          setClaiming(false)
+          setRewardError(friendlyError(error, 'تعذّر احتساب المكافأة.'))
+          show('rewardFailed')
+        }
       }
     }
 
     async function run() {
-      if (onReward) {
+      // The ad was already watched on an earlier try and only the reward call failed: do not show another ad.
+      if (earnedRef.current) {
+        await claim()
+        return
+      }
+
+      if (onRewardRef.current && !sessionIdRef.current) {
         try {
-          rewardSessionId = await beginAdReward()
+          sessionIdRef.current = await beginAdReward()
         } catch (error) {
+          if (!active) return
           setRewardError(friendlyError(error, 'تعذّر بدء الإعلان.'))
-          finish('unavailable')
+          show('startFailed')
           return
         }
       }
-      if (!active) return
-      startTimer = window.setTimeout(() => fail('timeout: no ad started'), AD_START_TIMEOUT_MS)
-      try {
-        const sdk = await loadPlaygama()
-        const banner = await sdk.requestOutOfPageAd('rewarded')
+
+      let lastReason = ''
+      for (let attempt = 1; attempt <= AD_MAX_ATTEMPTS && active; attempt += 1) {
+        const outcome = await requestOnce()
         if (!active) return
-        banner.addEventListener('ready', () => {
-          window.clearTimeout(startTimer)
-          if (!active) return
-          setStatus('playing')
-          Promise.resolve(banner.show()).catch((error: unknown) => {
-            fail(`show: ${error instanceof Error ? error.message : String(error)}`)
-          })
-        })
-        banner.addEventListener('rewarded', () => { void claim() })
-        banner.addEventListener('closed', () => {
-          // Closed before the reward was earned: nothing is given.
-          if (active && !rewardClaimed) finish('closed')
-        })
-        banner.addEventListener('empty', () => fail('no ad available (no fill)'))
-      } catch (error) {
-        setDetail(`sdk: ${error instanceof Error ? error.message : String(error)}`)
-        finish('blocked')
+        if (outcome.kind === 'rewarded') {
+          earnedRef.current = true
+          setEarned(true)
+          await claim()
+          return
+        }
+        if (outcome.kind === 'closed') {
+          show('closed')
+          return
+        }
+        if (outcome.kind === 'blocked') {
+          console.error('Ad error:', outcome.reason)
+          setDetail(outcome.reason)
+          show('blocked')
+          return
+        }
+        // No ad this time: stay on "loading" and quietly try again.
+        lastReason = outcome.reason
+        console.warn(`Ad attempt ${attempt}/${AD_MAX_ATTEMPTS}:`, lastReason)
+        if (attempt < AD_MAX_ATTEMPTS) {
+          show('loading')
+          await wait(AD_RETRY_DELAY_MS)
+        }
       }
+      if (!active) return
+      setDetail(lastReason)
+      show('unavailable')
     }
 
     void run()
 
-    return () => {
-      active = false
-      window.clearTimeout(startTimer)
-    }
-  }, [])
+    return () => { active = false }
+  }, [runId])
+
+  function retry() {
+    setDetail('')
+    setRewardError('')
+    setStatus('loading')
+    setRunId((id) => id + 1)
+  }
 
   return (
     <div className="ad-modal" role="dialog" aria-modal="true" aria-label="إعلان" dir="rtl" lang="ar">
@@ -153,13 +234,17 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
           {finished ? 'إغلاق' : 'إلغاء'}
         </button>
       </div>
-      {detail && <p className="ad-modal__detail" dir="ltr">{detail}</p>}
       {rewardError && <p className="ad-modal__detail" role="alert">{rewardError}</p>}
+      {detail && <p className="ad-modal__detail ad-modal__detail--tech" dir="ltr">{detail}</p>}
       {/* The ad itself is drawn over the page by Playgama; this screen is only the background and the status. */}
       <div className="ad-modal__stage">
-        <p className="ad-modal__message">
-          {status === 'completed' ? 'تمت إضافة المكافأة ✔' : status === 'loading' || status === 'playing' ? 'لحظة من فضلك…' : ''}
-        </p>
+        {status === 'completed' && <p className="ad-modal__message">تمت إضافة المكافأة ✔</p>}
+        {(status === 'loading' || status === 'playing') && <p className="ad-modal__message">لحظة من فضلك…</p>}
+        {canRetry && (
+          <button className="pixel-button pixel-button--play ad-modal__retry" disabled={claiming} onClick={retry} type="button">
+            {earned ? 'أعد محاولة إضافة المكافأة' : status === 'closed' ? 'شاهد إعلانًا' : 'حاول مرة أخرى'}
+          </button>
+        )}
       </div>
     </div>
   )
