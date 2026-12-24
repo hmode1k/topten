@@ -1,0 +1,192 @@
+/* The guided tour on the home screen: a dimmed screen with one element lit up and a card next to it. */
+
+.tour-root {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  /* Everything behind is out of reach while the tour is open, so a tap never reaches the page. */
+}
+
+.tour-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 4 22 / 80%);
+}
+
+/* The lit-up element: this box is see-through, and its huge shadow dims everything else. */
+.tour-spot {
+  position: fixed;
+  border: 3px solid #42dc7f;
+  border-radius: 6px;
+  box-shadow: 0 0 0 100vmax rgb(8 4 22 / 80%);
+  pointer-events: none;
+  transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
+}
+
+.tour-card {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  padding: 14px 16px 16px;
+  border: 3px solid #090515;
+  background: #2b155d;
+  box-shadow: 0 5px 0 #150b2f, inset 0 0 0 2px #40296f;
+  color: #f4edff;
+}
+
+.tour-card__arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 3px solid #090515;
+  background: #2b155d;
+  transform: rotate(45deg);
+}
+
+.tour-card--below .tour-card__arrow {
+  inset-block-start: -10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.tour-card--above .tour-card__arrow {
+  inset-block-end: -10px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.tour-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 6px;
+}
+
+.tour-card__count {
+  color: #b9a8e6;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.tour-card__skip {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: #b9a8e6;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tour-card__title {
+  margin: 0 0 6px;
+  color: #42dc7f;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.tour-card__text {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.tour-card__dots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-block: 12px 12px;
+}
+
+.tour-card__dots span {
+  width: 8px;
+  height: 8px;
+  background: #5421a1;
+}
+
+.tour-card__dots span.is-active {
+  background: #42dc7f;
+}
+
+.tour-card__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.tour-card__next,
+.tour-card__back {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 3px solid #090515;
+  border-bottom-width: 5px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tour-card__next {
+  flex: 1;
+  background: #42dc7f;
+  color: #090515;
+}
+
+.tour-card__back {
+  background: #5421a1;
+  color: #f4edff;
+}
+
+.tour-card__next:active,
+.tour-card__back:active {
+  transform: translateY(2px);
+}
+
+.tour-card__next:focus-visible,
+.tour-card__back:focus-visible,
+.tour-card__skip:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* The question mark button next to the settings gear. */
+.help-button {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 10px;
+  inset-inline-end: 74px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 3px solid #090515;
+  background: rgb(18 8 32 / 92%);
+  box-shadow: 0 4px 0 #080510, inset 0 0 0 2px #40296f;
+  cursor: pointer;
+}
+
+.help-button svg {
+  width: 24px;
+  height: 28px;
+}
+
+.help-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #080510, inset 0 0 0 2px #40296f;
+}
+
+.help-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot {
+    transition: none;
+  }
+}

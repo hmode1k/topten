@@ -5,7 +5,7 @@
   inset-block-end: clamp(8px, 2svh, 20px);
   display: grid;
   width: min(640px, calc(100% - 32px));
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: clamp(4px, 1svh, 8px) 4px clamp(5px, 1.5svh, 12px);
   transform: translateX(50%);

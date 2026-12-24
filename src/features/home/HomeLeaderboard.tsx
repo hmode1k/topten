@@ -30,7 +30,7 @@ function HomeLeaderboard({ onOpenAll, onOpenPlayer }: HomeLeaderboardProps) {
   }, [userId])
 
   return (
-    <section className="leaderboard home-lb" aria-labelledby="leaderboard-title">
+    <section className="leaderboard home-lb" aria-labelledby="leaderboard-title" data-tour="leaderboard">
       <button className="home-lb__title" onClick={onOpenAll} type="button">
         <h2 id="leaderboard-title">المتصدرون</h2>
         <span aria-hidden="true">›</span>

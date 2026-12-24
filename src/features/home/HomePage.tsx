@@ -8,6 +8,9 @@ import { formatTimeUntil, type GameChallenge } from '../games/data'
 import HomeLeaderboard from './HomeLeaderboard'
 import SettingsButton from '../settings/SettingsButton'
 import SettingsModal from '../settings/SettingsModal'
+import HelpButton from '../tour/HelpButton'
+import HomeTour from '../tour/HomeTour'
+import { hasSeenTour, markTourSeen } from '../tour/tourSeen'
 
 type HomePageProps = {
   onStartPlaying: () => void
@@ -30,6 +33,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
   const [todayFailed, setTodayFailed] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [dailyNotice, setDailyNotice] = useState('')
+  const [tourOpen, setTourOpen] = useState(false)
 
   useEffect(() => {
     if (!userId) {
@@ -48,6 +52,17 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
       .finally(() => { if (current) setTodayLoading(false) })
     return () => { current = false }
   }, [userId, reloadKey])
+
+  // The first time the game is opened, the tour starts by itself (a moment later, so the screen has settled).
+  // It is marked as seen right away, so closing the page half way never makes it come back again and again.
+  useEffect(() => {
+    if (hasSeenTour()) return
+    const timer = window.setTimeout(() => {
+      markTourSeen()
+      setTourOpen(true)
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (!dailyNotice) return
@@ -79,6 +94,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
     <main className="home-page" lang="ar" dir="rtl">
       <PlayerStatusBar onLogin={isGuest ? () => setAuthOpen(true) : undefined} onOpenProfile={() => onNavigate('profile')} />
       <SettingsButton onClick={() => setSettingsOpen(true)} />
+      <HelpButton onClick={() => setTourOpen(true)} />
       <section className="arcade" aria-label="Top Ten">
         <div className="arcade__screen">
           <div className="hero-art" aria-hidden="true">
@@ -90,10 +106,10 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
         </div>
         <div className="home-controls">
           <div className="home-actions">
-            <button className="pixel-button pixel-button--play" type="button" onClick={onStartPlaying}>
+            <button className="pixel-button pixel-button--play" data-tour="play" type="button" onClick={onStartPlaying}>
               ابدأ اللعب
             </button>
-            <button className="pixel-button pixel-button--challenge" type="button" onClick={handleDailyClick}>
+            <button className="pixel-button pixel-button--challenge" data-tour="daily" type="button" onClick={handleDailyClick}>
               {today?.result && (
                 <span
                   aria-label={today.result === 'won' ? 'فزت بتحدي اليوم' : 'خسرت تحدي اليوم'}
@@ -112,6 +128,7 @@ function HomePage({ onStartPlaying, onStartDaily, onNavigate, onOpenPlayer }: Ho
       </section>
       <BottomNavigation activePage="home" onNavigate={onNavigate} />
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {tourOpen && <HomeTour onClose={() => setTourOpen(false)} />}
       {authOpen && isGuest && user && <AuthDialog onClose={() => setAuthOpen(false)} user={user} />}
     </main>
   )

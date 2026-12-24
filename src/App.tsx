@@ -14,7 +14,6 @@ import SuggestionsPage from './features/suggestions/SuggestionsPage'
 import PublicProfilePage from './features/player/PublicProfilePage'
 import { parsePlayerPath } from './features/player/api'
 import LeaderboardPage from './features/leaderboard/LeaderboardPage'
-import HowToPlayPage from './features/how-to-play/HowToPlayPage'
 import type { GameChallenge } from './features/games/data'
 import { openedWithExpiredLink } from './lib/supabase'
 
@@ -133,12 +132,6 @@ function AppScreens() {
   if (page === 'leaders') {
     return <>
       <LeaderboardPage onNavigate={setPage} onOpenPlayer={openPlayer} />
-    </>
-  }
-
-  if (page === 'how-to-play') {
-    return <>
-      <HowToPlayPage onNavigate={setPage} />
     </>
   }
 

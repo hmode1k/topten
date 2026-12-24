@@ -24,7 +24,7 @@ function PlayerStatusBar({ onOpenProfile, onLogin }: PlayerStatusBarProps) {
     : user?.email?.split('@')[0] || 'ضيف'
 
   return (
-    <div className="home-player-corner">
+    <div className="home-player-corner" data-tour="profile">
     <button aria-label="الملف الشخصي" className="home-player-status" dir="rtl" onClick={onOpenProfile} type="button">
       {avatarId ? (
         <div aria-hidden="true" className="account-control account-control--profile">
@@ -35,7 +35,7 @@ function PlayerStatusBar({ onOpenProfile, onLogin }: PlayerStatusBarProps) {
       )}
       <div className="home-player-status__details">
         <span className="home-player-status__name" title={displayName}>{displayName}</span>
-        <div className="home-player-status__meter">
+        <div className="home-player-status__meter" data-tour="hearts">
           {hearts === null ? (
             <span
               aria-label={loadFailed ? 'تعذّر تحميل القلوب' : 'جارٍ تحميل القلوب'}
