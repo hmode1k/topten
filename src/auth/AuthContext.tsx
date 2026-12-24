@@ -21,7 +21,9 @@ type AuthContextValue = {
 function sameUser(a: User | null, b: User | null): boolean {
   if (a === b) return true
   if (!a || !b) return false
+  // The profile data counts too: changing the display name does not change `updated_at`, but the new name has to show.
   return a.id === b.id && a.updated_at === b.updated_at && a.is_anonymous === b.is_anonymous && a.email === b.email
+    && JSON.stringify(a.user_metadata ?? {}) === JSON.stringify(b.user_metadata ?? {})
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
