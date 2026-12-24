@@ -53,6 +53,9 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [activeChallenge, setActiveChallenge] = useState<GameChallenge | null>(null)
   const [activeRunId, setActiveRunId] = useState<string | null>(null)
+  // The newest run that is open. A retry inside the play page starts a new run without changing `activeRunId`
+  // (changing it would reload the whole play page), so leaving abandons this one.
+  const latestRunId = useRef<string | null>(null)
   const [startingChallenge, setStartingChallenge] = useState(false)
   const [startError, setStartError] = useState('')
   const [challengeAwaitingHeart, setChallengeAwaitingHeart] = useState<GameChallenge | null>(null)
@@ -144,6 +147,22 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     void handleStartChallenge(dailyToStart).finally(() => setStartingDaily(false))
   }, [dailyToStart, onDailyStartHandled])
 
+  // Shows the play page for a run that has already started (and cost a heart) on the server.
+  function openRun(runId: string, challenge: GameChallenge) {
+    latestRunId.current = runId
+    setActiveRunId(runId)
+    setActiveChallenge(challenge)
+  }
+
+  // The check marks on the challenge cards. A failed refresh must never undo a run that has already started,
+  // so it is not waited for and its errors are ignored (the marks update the next time the list loads).
+  function refreshChallengeResults() {
+    // Merged under what is already shown, so a result recorded in the meantime is not overwritten by older data.
+    fetchChallengeProgress().then((progress) => setChallengeResults((current) => ({ ...progress, ...current }))).catch((error: unknown) => {
+      console.error('Could not refresh challenge progress:', error)
+    })
+  }
+
   async function handleStartChallenge(challenge: GameChallenge) {
     if (startPending.current) return
     startPending.current = true
@@ -159,9 +178,8 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
       // Starting a challenge takes a heart. The hearts are not read from the server here: that read
       // closes every open run, including the one just started. They are refreshed when the run ends.
       adjustHearts(-1)
-      setChallengeResults(await fetchChallengeProgress())
-      setActiveRunId(runId)
-      setActiveChallenge(challenge)
+      openRun(runId, challenge)
+      refreshChallengeResults()
     } catch (error) {
       setStartError(friendlyError(error, 'تعذّر بدء التحدي.'))
     } finally {
@@ -177,9 +195,8 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
     const runId = await startChallengeRun(challenge.id, crypto.randomUUID())
     if (!runId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
     adjustHearts(-1) // no server read here, it would close the run just started
-    setChallengeResults(await fetchChallengeProgress())
-    setActiveRunId(runId)
-    setActiveChallenge(challenge)
+    openRun(runId, challenge)
+    refreshChallengeResults()
     setChallengeAwaitingHeart(null)
     setWatchingHeartAd(false)
   }
@@ -193,11 +210,13 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
   }
 
   function leaveActiveRun() {
-    if (activeRunId) {
-      void abandonChallengeRun(activeRunId).catch((error: unknown) => {
+    const runToAbandon = latestRunId.current ?? activeRunId
+    if (runToAbandon) {
+      void abandonChallengeRun(runToAbandon).catch((error: unknown) => {
         console.error('Could not abandon challenge run:', error)
       })
     }
+    latestRunId.current = null
     // Leaving an unfinished run counts as a loss on the server, so show it on the card straight away.
     // A run that already ended keeps its result (a loss stays lost, a win stays won).
     if (activeChallenge) recordResult(activeChallenge.id, 'lost')
@@ -223,6 +242,7 @@ function GamesPage({ onNavigate, dailyToStart = null, onDailyStartHandled }: Gam
         onBack={leaveActiveRun}
         onNavigate={(page) => { leaveActiveRun(); onNavigate(page) }}
         onResult={recordResult}
+        onRunChange={(runId) => { latestRunId.current = runId }}
       />
     )
   }

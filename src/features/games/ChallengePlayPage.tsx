@@ -27,9 +27,11 @@ type ChallengePlayPageProps = {
   onBack: () => void
   onNavigate: (page: AppPage) => void
   onResult: (challengeId: string, result: ChallengeResult) => void
+  /** Called when a retry starts a new run, so the page above always knows which run is open. */
+  onRunChange?: (runId: string) => void
 }
 
-function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, onNavigate, onResult }: ChallengePlayPageProps) {
+function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, onNavigate, onResult, onRunChange }: ChallengePlayPageProps) {
   const [runId, setRunId] = useState(initialRunId)
   const [answers, setAnswers] = useState<Array<string | null>>(() => Array(answerSlotCount).fill(null))
   const [strikes, setStrikes] = useState(0)
@@ -51,6 +53,9 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
   const [pendingLeave, setPendingLeave] = useState<{ run: () => void } | null>(null)
   const outcomeRef = useRef<ChallengeResult | null>(null)
   const onBackRef = useRef(onBack)
+  // The latest board, readable inside async code. A guess and a hint can finish in any order, so neither may
+  // build the new board from the one it saw when it started.
+  const answersRef = useRef(answers)
 
   // While the run is open, the hearts are not re-read automatically: reading them on the server closes open runs.
   useEffect(() => {
@@ -62,6 +67,10 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     outcomeRef.current = outcome
     onBackRef.current = onBack
   }, [outcome, onBack])
+
+  useEffect(() => {
+    answersRef.current = answers
+  }, [answers])
 
   // After a loss, read the hearts the player has left so the lost one can be shown breaking.
   useEffect(() => {
@@ -135,7 +144,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
 
     // An answer already on the board, typed exactly as shown, needs no trip to the server.
     const typed = guess.trim().toLowerCase()
-    if (answers.some((answer) => answer !== null && answer.toLowerCase() === typed)) return 'duplicate'
+    if (answersRef.current.some((answer) => answer !== null && answer.toLowerCase() === typed)) return 'duplicate'
 
     const feedback = await checkChallengeGuess(runId, guess)
     setStrikes(feedback.strikes)
@@ -144,11 +153,11 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     if (feedback.correct && feedback.slot && feedback.answer) {
       const answerIndex = feedback.slot - 1
       if (answerIndex < 0 || answerIndex >= answerSlotCount) return null
-      if (answers[answerIndex] !== null) return 'duplicate'
+      // A hint may have revealed this very answer while the guess was on its way.
+      if (answersRef.current[answerIndex] !== null) return 'duplicate'
 
-      const nextAnswers = [...answers]
-      nextAnswers[answerIndex] = feedback.answer
-      setAnswers(nextAnswers)
+      const found = feedback.answer
+      setAnswers((current) => current.map((answer, index) => (index === answerIndex ? found : answer)))
 
       if (feedback.won) {
         setOutcome('won')
@@ -237,6 +246,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
       }
       adjustHearts(-1) // no server read here, it would close the run just started
       setRunId(nextRunId)
+      onRunChange?.(nextRunId)
       setAnswers(Array(answerSlotCount).fill(null))
       setStrikes(0)
       setWrongGuesses([])
@@ -256,6 +266,7 @@ function ChallengePlayPage({ challenge, category, runId: initialRunId, onBack, o
     if (!nextRunId) throw new Error('تعذّر بدء التحدي بعد إضافة القلب.')
     adjustHearts(-1) // no server read here, it would close the run just started
     setRunId(nextRunId)
+    onRunChange?.(nextRunId)
     setAnswers(Array(answerSlotCount).fill(null))
     setStrikes(0)
     setWrongGuesses([])
