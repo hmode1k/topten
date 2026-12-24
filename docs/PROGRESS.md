@@ -752,3 +752,12 @@
 - Cookie-free, so no consent banner is needed. `public/privacy.html` has a new "Visit statistics" line (updated December 24, 2026).
 - To see numbers: Vercel dashboard > the project > Analytics > Enable (once). Data appears after the next deploy and some visits. Ad blockers hide a small share of visitors.
 - Game numbers (players, rounds, ad completions) in the admin dashboard are postponed by the owner.
+
+## 2026-12-24 — Audit fixes (7 bugs found by reading the code and running the migrations on a local Postgres)
+- The full audit found no critical problems: all 37 migrations apply cleanly, every table has RLS, every security-definer function pins `search_path`, all 22 `admin_*` functions refuse guests and players, account deletion leaves no rows behind, no secret was ever committed. Not changed yet (to discuss): ad farming / unlimited open ad sessions, reserved display names, CSP and the admin page sharing an origin with the ad script, raw error text from `rewarded-ad`, unpinned supabase-js import in the edge functions.
+- `useCaptcha`: the check's box now exists in the render where the check appears (status derived from the key) and the widget looks again if the box is missing; before, switching from "create account" to "sign in" or back from password reset could leave the button on "checking" forever.
+- `SuggestionsPage`: the sign-in dialog only shows while the player is still a guest, so it closes after signing in.
+- `AuthContext.sameUser` also compares the profile data, so a renamed display name shows at once.
+- `GamesPage`: a failed progress refresh after a run started no longer drops the run (and its heart); the play page opens first and the card marks refresh in the background (merged under newer local results).
+- `ChallengePlayPage`: guesses update the board with a functional update and read the latest board from a ref, so a hint revealed at the same moment is not lost; a retry reports its new run (`onRunChange`) so leaving abandons the open run, not the finished one.
+- `RewardedAdModal`: the back button cannot close the screen while the reward is being added; the reward session request is remembered so it is not created twice.
