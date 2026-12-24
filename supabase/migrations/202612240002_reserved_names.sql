@@ -73,7 +73,7 @@ revoke all on function private.validate_display_name_value(text) from public, an
 
 -- A name set while creating an account.
 create or replace function private.validate_new_user_name()
-returns trigger language plpgsql set search_path = '' as $$
+returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   perform private.validate_display_name_value(btrim(coalesce(new.raw_user_meta_data ->> 'display_name', '')));
   return new;
@@ -87,7 +87,7 @@ create trigger validate_new_user_name
 
 -- The existing guard now also checks a first name that is set directly (for example when a guest becomes an account).
 create or replace function private.protect_display_name()
-returns trigger language plpgsql set search_path = '' as $$
+returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   old_name text := coalesce(old.raw_user_meta_data ->> 'display_name', '');
   new_name text := coalesce(new.raw_user_meta_data ->> 'display_name', '');
