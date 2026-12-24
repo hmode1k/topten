@@ -15,6 +15,7 @@ type FormMode = 'sign-in' | 'sign-up'
 
 const MIN_PASSWORD_LENGTH = 8
 const MAX_DISPLAY_NAME_LENGTH = 20
+const NAME_NOT_ALLOWED_MESSAGE = 'هذا الاسم غير متاح، اختر اسماً آخر.'
 const ACCEPT_TERMS_ERROR = 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب.'
 
 // Supabase limits how often the same address can be sent an email.
@@ -42,6 +43,8 @@ function accountErrorMessage(error: AuthError): string {
   if (/already (been )?registered|already exists|already linked/i.test(error.message)) {
     return 'هذا الحساب موجود مسبقاً. استخدم تسجيل الدخول بدلاً من إنشاء حساب.'
   }
+  // The server's own refusal of a reserved or invalid name arrives as a generic database error.
+  if (/database error/i.test(error.message)) return 'تعذّر حفظ الحساب. جرّب اسماً آخر أو أعد المحاولة.'
   return error.message
 }
 
@@ -94,6 +97,19 @@ function AuthDialog({ user, onClose }: AuthDialogProps) {
     }
     setBusy(true)
     setError('')
+
+    // Ask first whether the chosen name is allowed (names like "Admin" are reserved), so the player gets a clear
+    // message: at sign-up the server would only answer with a generic database error. If this check itself fails
+    // the request goes on, and the server still refuses a reserved name.
+    const chosenName = displayName.trim()
+    if (mode === 'sign-up' && chosenName) {
+      const { data: nameAllowed } = await supabase.rpc('check_display_name', { p_name: chosenName })
+      if (nameAllowed === false) {
+        setError(NAME_NOT_ALLOWED_MESSAGE)
+        setBusy(false)
+        return
+      }
+    }
 
     const isGuest = user?.is_anonymous === true
     // updateUser (guest upgrade) is not checked by Supabase's CAPTCHA; the other requests are.

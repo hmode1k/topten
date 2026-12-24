@@ -12,6 +12,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   'That is already your name.': 'هذا هو اسمك الحالي بالفعل.',
   'You can change your name again later.': 'لا يمكنك تغيير اسمك الآن. انتظر انتهاء المدة.',
   'An account is required.': 'تحتاج إلى حساب لتغيير الاسم.',
+  'That name is not allowed.': 'هذا الاسم غير متاح، اختر اسماً آخر.',
 }
 
 function daysLeft(nextChangeAt: string): number {
