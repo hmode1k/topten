@@ -19,7 +19,11 @@ export function useCaptcha(key: string) {
   const slotRef = useRef<HTMLDivElement>(null)
   const widgetId = useRef('')
   const [token, setToken] = useState<string | null>(null)
-  const [status, setStatus] = useState<CaptchaStatus>(CAPTCHA_SITE_KEY && key ? 'loading' : 'off')
+  const [state, setStatus] = useState<CaptchaStatus>(CAPTCHA_SITE_KEY && key ? 'loading' : 'off')
+  // Derived from the key as well, so that in the very render where a check appears (the key changes from empty to
+  // something) the status is already "loading" and the screen draws the empty box the widget needs. With only the
+  // state, that render still said "off", the box was missing when the widget tried to start, and it never showed.
+  const status: CaptchaStatus = !CAPTCHA_SITE_KEY || !key ? 'off' : state === 'off' ? 'loading' : state
   const retryTimer = useRef(0)
 
   useEffect(() => {
@@ -36,8 +40,13 @@ export function useCaptcha(key: string) {
     const start = () => {
       loadTurnstile()
       .then((api) => {
+        if (cancelled) return
         const slot = slotRef.current
-        if (cancelled || !slot) return
+        if (!slot) {
+          // The box is not on the page yet: look again in a moment instead of giving up with a check that never shows.
+          retryTimer.current = window.setTimeout(start, 100)
+          return
+        }
         // The widget is 300 px wide; it is shown smaller, and smaller still on a narrow dialog so it never overflows.
         const scale = Math.min(MAX_SCALE, slot.clientWidth / WIDGET_WIDTH || MAX_SCALE)
         slot.style.height = `${Math.round(WIDGET_HEIGHT * scale)}px`
