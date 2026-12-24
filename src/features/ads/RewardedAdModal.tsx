@@ -59,7 +59,13 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
   // Kept between tries: the same reward session is used for every attempt, and once the ad was watched the reward
   // is claimed again (not the ad shown again) if the first claim failed.
   const sessionIdRef = useRef<string | null>(null)
+  // The request for that session, kept so that running the effect twice (React StrictMode in development) or
+  // retrying does not open a second session while the first is still being created.
+  const sessionRequestRef = useRef<Promise<string> | null>(null)
   const earnedRef = useRef(false)
+  // True from the moment the ad was finished until the reward is added: the back button must not close the
+  // screen then, or the reward would be added on the server while this screen is gone.
+  const claimingRef = useRef(false)
   const finished = status !== 'loading' && status !== 'playing'
   const canRetry = status === 'unavailable' || status === 'blocked' || status === 'closed' || status === 'startFailed' || status === 'rewardFailed'
 
@@ -81,6 +87,11 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
     function handlePopState(event: PopStateEvent) {
       if (isProgrammaticPop(event)) return
       if (!pushed) return
+      if (claimingRef.current) {
+        // Stay on this screen: put the history step back and wait for the reward to be added.
+        window.history.pushState({ adGuard: true }, '')
+        return
+      }
       pushed = false
       onCloseRef.current()
     }
@@ -145,6 +156,7 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
 
     // The video was watched to the end: only now is the server asked for the reward.
     async function claim() {
+      claimingRef.current = true
       setClaiming(true)
       try {
         const reward = onRewardRef.current
@@ -152,9 +164,11 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
           if (!sessionIdRef.current) throw new Error('تعذّر بدء جلسة الإعلان.')
           await reward(sessionIdRef.current)
         }
+        claimingRef.current = false
         if (active) { setClaiming(false); show('completed') }
       } catch (error) {
         console.error('Ad reward failed:', error)
+        claimingRef.current = false
         if (active) {
           setClaiming(false)
           setRewardError(friendlyError(error, 'تعذّر احتساب المكافأة.'))
@@ -172,8 +186,10 @@ function RewardedAdModal({ onClose, onReward }: RewardedAdModalProps) {
 
       if (onRewardRef.current && !sessionIdRef.current) {
         try {
-          sessionIdRef.current = await beginAdReward()
+          sessionRequestRef.current ??= beginAdReward()
+          sessionIdRef.current = await sessionRequestRef.current
         } catch (error) {
+          sessionRequestRef.current = null
           if (!active) return
           setRewardError(friendlyError(error, 'تعذّر بدء الإعلان.'))
           show('startFailed')
