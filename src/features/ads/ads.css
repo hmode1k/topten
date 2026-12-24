@@ -141,12 +141,6 @@
   outline-offset: 3px;
 }
 
-.ad-modal__detail--tech {
-  background: #1f1640;
-  color: #b9a8e6;
-  font-weight: 400;
-}
-
 .ad-modal__detail {
   margin: 0;
   padding: 8px 14px;

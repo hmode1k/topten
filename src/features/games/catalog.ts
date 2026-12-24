@@ -151,6 +151,9 @@ const HINT_ERROR_MESSAGES: Record<string, string> = {
   'Ad watch time is too short.': 'يجب مشاهدة الإعلان لمدة أطول قبل الحصول على التلميح.',
   'Reward session expired.': 'انتهت جلسة الإعلان. افتح إعلاناً جديداً.',
   'This challenge run has ended.': 'انتهت هذه المحاولة.',
+  'Challenge run was not found.': 'تعذّر العثور على هذه المحاولة.',
+  'There is nothing left to reveal.': 'لا توجد إجابات متبقية لكشفها.',
+  'Sign in is required.': 'يجب تسجيل الدخول أولاً.',
 }
 
 /** Reveals one random answer that was not found yet (the server picks it). */
