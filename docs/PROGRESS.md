@@ -761,3 +761,9 @@
 - `GamesPage`: a failed progress refresh after a run started no longer drops the run (and its heart); the play page opens first and the card marks refresh in the background (merged under newer local results).
 - `ChallengePlayPage`: guesses update the board with a functional update and read the latest board from a ref, so a hint revealed at the same moment is not lost; a retry reports its new run (`onRunChange`) so leaving abandons the open run, not the finished one.
 - `RewardedAdModal`: the back button cannot close the screen while the reward is being added; the reward session request is remembered so it is not created twice.
+
+## 2026-12-24 — One open ad session per player + cleanup (migration `202612240001_one_open_ad_session.sql`)
+- `start_ad_reward_session` now deletes the player's own unclaimed sessions before creating one, so there is at most one open session per player (before, one guest could create thousands of unused rows). Claimed sessions are kept. Closing an ad and tapping again simply replaces the session.
+- `private.cleanup_ad_sessions()` runs daily at 03:47 UTC (pg_cron job `cleanup-ad-sessions`): removes unclaimed sessions older than 1 hour (claims are only allowed for 15 minutes) and claimed sessions older than 90 days. Added an index on `rewarded_ad_sessions(user_id)`.
+- Tested on a local Postgres 16: 200 starts leave 1 open row; claim still works; a replaced session cannot be claimed; cleanup removes exactly the old rows; players cannot call the cleanup function.
+- Run the migration in the Supabase SQL editor (needs pg_cron, already enabled). Not done on purpose: a minimum gap between claims and ad verification (decided by the owner).
