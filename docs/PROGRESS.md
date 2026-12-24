@@ -779,3 +779,8 @@
 - `hearts/api.ts`: a request that never got an answer shows the connection message; a relay failure shows «الخدمة غير متاحة مؤقتاً»; an invalid session shows «انتهت جلستك…»; unknown server text is no longer shown (fallback message instead). The unused daily-limit message was removed.
 - `games/catalog.ts`: hint errors «Challenge run was not found.», «There is nothing left to reveal.», «Sign in is required.» now have Arabic messages.
 - `RewardedAdModal`: the small English line with the ad network's own error text is gone (it still goes to the browser console). New messages: no ad available, the ad took too long (check the connection), the ad network reported a problem, script blocked (check the connection or ad blocker).
+
+## 2026-12-25 — Hotfix: guests could not be created (migration `202612250001_fix_auth_trigger_permissions.sql`)
+- Cause: the two triggers from `202612240002_reserved_names.sql` (`validate_new_user_name`, `protect_display_name`) ran with the rights of the caller, Supabase's login service, which cannot use the `private` schema: every new guest or sign-up failed with "permission denied for schema private". My local tests missed it because they ran as a superuser.
+- Fix: both functions are now `security definer` (`alter function` in the new migration; the reserved-names migration was changed too, so a fresh database gets it right). Reproduced and verified on the local Postgres by inserting and updating `auth.users` as a login-service-like role (guest insert, sign-up, reserved name refused, guest upgrade, unrelated metadata update).
+- Lesson: test triggers and functions on `auth` tables as the role that really calls them, not as a superuser.
