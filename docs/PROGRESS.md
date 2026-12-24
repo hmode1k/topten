@@ -746,3 +746,9 @@
 - Deleted the private `/ad-test` page (`features/adtest/`), its route in `main.tsx`, its `vercel.json` header and rewrite and the robots.txt line; deleted the Google IMA player files (`ima.d.ts`, `loadImaSdk.ts`) and the HilltopAds VAST tag / IMA URL from `adConfig.ts`; removed unused video-player CSS.
 - `index.html`: removed the HilltopAds meta tag and the two older ExoClick verification tags (the newest ExoClick tag is kept until that account is closed).
 - The game's only ad path is now `RewardedAdModal` + `features/ads/playgama.ts` + the `rewarded-ad` edge function.
+
+## 2026-12-24 — Visit statistics with Vercel Web Analytics
+- New `src/lib/analytics.ts`: loads Vercel's own script (`/_vercel/insights/script.js`) in production only, skipped on `/admin`; same script the `@vercel/analytics` package injects, loaded directly so there is no new dependency and `package-lock.json` stays valid. Started from `main.tsx`.
+- Cookie-free, so no consent banner is needed. `public/privacy.html` has a new "Visit statistics" line (updated December 24, 2026).
+- To see numbers: Vercel dashboard > the project > Analytics > Enable (once). Data appears after the next deploy and some visits. Ad blockers hide a small share of visitors.
+- Game numbers (players, rounds, ad completions) in the admin dashboard are postponed by the owner.

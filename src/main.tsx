@@ -10,6 +10,7 @@ import OfflineBanner from './components/OfflineBanner'
 import ConfigErrorScreen from './components/ConfigErrorScreen'
 import { supabaseConfigError } from './lib/supabase'
 import { CAPTCHA_SITE_KEY, loadTurnstile } from './lib/captcha'
+import { startAnalytics } from './lib/analytics'
 import './mobile.css'
 
 // /admin is a separate page (its own sign-in, no guest account, no hearts). It loads only when opened.
@@ -18,6 +19,9 @@ const isAdminPage = /^\/admin(\/|$)/.test(window.location.pathname)
 
 // Load the robot check script right away (not when a dialog opens), so the check is ready sooner.
 if (CAPTCHA_SITE_KEY) loadTurnstile().catch(() => { /* the dialog shows an error with a retry */ })
+
+// Count visits to the game itself (not the admin page).
+if (!isAdminPage) startAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
