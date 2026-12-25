@@ -791,3 +791,9 @@
 - Opens by itself 0.7 s after the home screen first appears and is marked as seen at that moment, so it does not come back. Settings is not part of the tour on purpose.
 - The old "كيف ألعب" page and its bottom tab were removed (the nav now has 4 tabs), together with its CSS, its two icons and its rules in `mobile.css`. TODO item 47 ticked.
 - Not compiled or run: needs a look on the preview (phone and PC): card placement for every step, the help button next to the gear on a 360 px wide phone, the 4-tab nav.
+
+## Play screen header fix (phone and PC)
+- The play screen content was moved up 8px and the header had a fixed height, so a long game name or the "found x of 10" line spilled behind the hints and mistakes row.
+- Now the header grows with its content, the content is no longer shifted up, and the game name is smaller and stays on one line (cut with "…" if still too long).
+- Check: open a game with a long name on a phone; the name and the "found" line sit fully above the hints row.
+
