@@ -797,3 +797,8 @@
 - Now the header grows with its content, the content is no longer shifted up, and the game name is smaller and stays on one line (cut with "…" if still too long).
 - Check: open a game with a long name on a phone; the name and the "found" line sit fully above the hints row.
 
+
+## Long answers on the play screen
+- An answer longer than 14 letters is now written smaller on up to two lines inside the same box (no more "…" for most answers).
+- Tapping it (or hovering on PC) shows the full answer in a box above it; tapping again or tapping elsewhere closes it.
+- Check: find an answer with a long name; it fits in two lines, and a tap shows the whole text.

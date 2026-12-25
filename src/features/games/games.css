@@ -502,6 +502,52 @@
   white-space: nowrap;
 }
 
+/* A long answer: smaller, up to two lines inside the same box. Tap or hover shows it in full above the box. */
+.challenge-answer-slot.is-long {
+  position: relative;
+  cursor: pointer;
+}
+
+.challenge-answer-slot.is-long .challenge-answer-slot__placeholder {
+  display: -webkit-box;
+  min-width: 0;
+  font-size: clamp(12px, 2svh, 18px);
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.challenge-answer-slot.is-long:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.challenge-answer-slot.is-open {
+  z-index: 5;
+}
+
+.challenge-answer-slot.is-open::after,
+.challenge-answer-slot.is-long:hover::after {
+  content: attr(title);
+  position: absolute;
+  z-index: 6;
+  inset-inline: -2px;
+  bottom: calc(100% + 4px);
+  padding: 8px 10px;
+  border: 3px solid var(--games-green);
+  background: #0e1f1f;
+  box-shadow: 0 4px 0 #05030c;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
 .challenge-answer-slot.is-answered .challenge-answer-slot__number {
   background: var(--games-green);
   color: var(--games-ink);
